@@ -752,15 +752,14 @@ dialog::backdrop{background:rgba(8,42,48,.4);backdrop-filter:blur(7px);-webkit-b
           <b>Importar um plano de corte</b><span>Traga a lista do Excel, CSV ou Promob, ou abra um projeto salvo.</span>
         </button>
       </div>
-      <div class="opcs" style="margin-top:12px">
-        <button class="opc" data-op="foto"><svg viewBox="0 0 64 52" aria-hidden="true"><rect x="8" y="6" width="36" height="40" rx="3" fill="#fffdf9" stroke="#0e3b43" stroke-width="2.4"/><path d="M14 18h24M14 26h24M14 34h16" stroke="#c9b79a" stroke-width="3" stroke-linecap="round"/><path d="M40 44l16-16 5 5-16 16h-5z" fill="#91b391" stroke="#1b1007" stroke-width="2.4" stroke-linejoin="round"/></svg>
-          <b>Foto de plano à mão (teste)</b><span>Confira cada linha antes de usar. Não nos responsabilizamos por planos de corte gerados a partir de fotos.</span>
-        </button>
-        <button class="opc" data-op="audio"><svg viewBox="0 0 64 52" aria-hidden="true"><circle cx="32" cy="26" r="20" fill="#91b391"/><rect x="26" y="12" width="12" height="20" rx="6" fill="#fffdf9" stroke="#0e3b43" stroke-width="2.4"/><path d="M20 26a12 12 0 0 0 24 0M32 38v6" fill="none" stroke="#0e3b43" stroke-width="2.4" stroke-linecap="round"/></svg>
-          <b>Plano por áudio (teste)</b><span>Dite as medidas e confira cada linha antes de usar. Não nos responsabilizamos por planos de corte gerados por voz.</span>
-        </button>
+            <button class="opc cont" data-op="continuar" id="iniCont" hidden><b>Continuar de onde parei</b><span id="iniContT"></span></button>
+      <div class="tst-grp">
+        <span class="tst-h">Recursos em teste</span>
+        <div class="tst-row">
+          <button class="tst" data-op="foto" type="button"><svg viewBox="0 0 64 52" aria-hidden="true"><rect x="8" y="6" width="36" height="40" rx="3" fill="#fffdf9" stroke="#0e3b43" stroke-width="2.4"/><path d="M14 18h24M14 26h24M14 34h16" stroke="#c9b79a" stroke-width="3" stroke-linecap="round"/><path d="M40 44l16-16 5 5-16 16h-5z" fill="#91b391" stroke="#1b1007" stroke-width="2.4" stroke-linejoin="round"/></svg><span>Foto de plano à mão</span><em>TESTE</em></button>
+          <button class="tst" data-op="audio" type="button"><svg viewBox="0 0 64 52" aria-hidden="true"><circle cx="32" cy="26" r="20" fill="#91b391"/><rect x="26" y="12" width="12" height="20" rx="6" fill="#fffdf9" stroke="#0e3b43" stroke-width="2.4"/><path d="M20 26a12 12 0 0 0 24 0M32 38v6" fill="none" stroke="#0e3b43" stroke-width="2.4" stroke-linecap="round"/></svg><span>Plano por áudio</span><em>TESTE</em></button>
+        </div>
       </div>
-      <button class="opc cont" data-op="continuar" id="iniCont" hidden><b>Continuar de onde parei</b><span id="iniContT"></span></button>
     </div>
     <div id="ini2" hidden>
       <h2 style="margin-bottom:14px">Importar de onde?</h2>
@@ -953,41 +952,24 @@ dialog::backdrop{background:rgba(8,42,48,.4);backdrop-filter:blur(7px);-webkit-b
     </div>
   </div>
 </dialog>
-<dialog id="dFoto" aria-labelledby="dFotoT" style="width:min(760px,calc(100% - 24px))">
+<dialog id="dLeitura" aria-labelledby="leiT" style="width:min(760px,calc(100% - 24px))">
   <div class="dlg">
-    <div class="ch" style="margin:0">
-      <h2 id="dFotoT">Ler plano escrito à mão (teste)</h2>
-      <button class="ic" id="fotoFechar" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-    </div>
-    <div class="bx-alerta" role="alert"><b>Recurso em fase de testes.</b> A leitura pode errar números. Confira cada linha com o plano original e não utilize sem essa conferência. Não nos responsabilizamos por planos de corte gerados a partir de fotos.</div>
-    <label class="fld" style="margin-top:12px"><span>Foto do plano (de preferência com boa luz e sem sombra)</span><input id="fotoArq" type="file" accept="image/*" capture="environment"></label>
-    <div class="dact" style="justify-content:flex-start;align-items:center"><button class="btn p" id="fotoLer" type="button" disabled>Ler foto</button><span id="fotoStatus" class="hint" aria-live="polite"></span></div>
-    <p class="hint">Marque só as linhas conferidas e corretas. Só essas serão adicionadas à lista de peças.</p>
-    <div id="fotoLista" style="max-height:42vh;overflow:auto"></div>
+    <div class="ch" style="margin:0;align-items:center"><h2 id="leiT" style="margin:0">Plano</h2><span class="tst-tag">TESTE</span><button class="ic" id="leiFechar" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="bx-alerta" role="alert"><b>Recurso em fase de testes.</b> Confira cada linha com o plano original e não utilize sem essa conferência. Não nos responsabilizamos por planos de corte gerados por foto ou áudio.</div>
+    <div class="lei-ordem"><b>Ordem para escrever ou falar:</b> quantidade, largura, comprimento e chapa, uma peça por linha.<br>Exemplo: <i>2 · 215 · 2121 · Pau-ferro 15 mm</i></div>
+    <div class="lei-unid"><span>Medidas em</span><button type="button" id="leiMm" aria-pressed="true">mm</button><button type="button" id="leiCm" aria-pressed="false">cm</button></div>
+    <div id="leiAreaFoto" hidden><label class="fld"><span>Foto do plano (boa luz, sem sombra)</span><input id="leiArq" type="file" accept="image/*" capture="environment"></label><div class="dact" style="justify-content:flex-start;align-items:center"><button class="btn p" id="leiLer" type="button" disabled>Ler foto</button></div></div>
+    <div id="leiAreaAudio" hidden><button id="leiFala" class="lei-fala" type="button" aria-pressed="false">Segure para falar</button></div>
+    <p id="leiStatus" class="hint" aria-live="polite"></p>
+    <label class="fld"><span>Ou digite uma peça e aperte Enter</span><input id="leiDig" autocomplete="off" placeholder="Ex.: 2 · 215 · 2121 · Pau-ferro 15"></label>
+    <div id="leiLista" style="max-height:40vh;overflow:auto;margin-top:12px"></div>
     <div class="dact">
-      <button class="btn" id="fotoCancelar" type="button">Cancelar</button>
-      <button class="btn p" id="fotoAdd" type="button" disabled>Adicionar peças conferidas</button>
+      <button class="btn" id="leiCancelar" type="button">Cancelar</button>
+      <button class="btn p" id="leiAdd" type="button" disabled>Adicionar peças conferidas</button>
     </div>
   </div>
 </dialog>
-<dialog id="dAudio" aria-labelledby="dAudioT" style="width:min(760px,calc(100% - 24px))">
-  <div class="dlg">
-    <div class="ch" style="margin:0">
-      <h2 id="dAudioT">Plano por áudio (teste)</h2>
-      <button class="ic" id="audFechar" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-    </div>
-    <div class="bx-alerta" role="alert"><b>Recurso em fase de testes.</b> A leitura pode errar números. Confira cada linha com o plano original e não utilize sem essa conferência. Não nos responsabilizamos por planos de corte gerados a partir de áudio.</div>
-    <p class="hint" style="margin-top:12px">Diga uma peça por vez, por exemplo: "2 peças de 2121 por 215, pronto". Use "pronto" para encerrar cada peça. Também pode digitar ou corrigir o texto na caixa abaixo.</p>
-    <div class="dact" style="justify-content:flex-start;align-items:center"><button class="btn p" id="audOuvir" type="button">Ouvir</button><button class="btn" id="audInterpretar" type="button">Interpretar texto</button><span id="audStatus" class="hint" aria-live="polite"></span></div>
-    <label class="fld"><span>Texto ditado</span><textarea id="audTxt" rows="3" placeholder="Ex.: 2 peças de 2121 por 215, pronto, 1 peça de 620 por 215, pronto" style="width:100%"></textarea></label>
-    <div id="audioLista" style="max-height:40vh;overflow:auto;margin-top:10px"></div>
-    <div class="dact">
-      <button class="btn" id="audioCancelar" type="button">Cancelar</button>
-      <button class="btn p" id="audioAdd" type="button" disabled>Adicionar peças conferidas</button>
-    </div>
-  </div>
-</dialog>
-<dialog id="dPedido" aria-labelledby="dPedidoT" style="width:min(560px,calc(100% - 24px))">
+<dialog id="dPedido" aria-labelledby="dPedidoT"<dialog id="dPedido" aria-labelledby="dPedidoT" style="width:min(560px,calc(100% - 24px))">
   <div class="dlg">
     <div class="ch" style="margin:0">
       <h2 id="dPedidoT">Pedido copiado</h2>
@@ -3370,105 +3352,166 @@ $('#bPedido').addEventListener('click', async () => {
   $('#dPedido').showModal();
 });
 const TESS = { js: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js', worker: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js', core: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/', lang: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/por/4.0.0_best_int' };
-const REV = { foto: { linhas: [] }, audio: { linhas: [] } };
-let TESS_CARGA = null, REC = null;
+const REV = { linhas: [] };
+const LEI = { modo: 'audio', unidade: 'mm' };
+let REC = null, FALA_ON = false, TESS_CARGA = null;
+const NUM = { zero: 0, um: 1, uma: 1, dois: 2, duas: 2, três: 3, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, treze: 13, quatorze: 14, catorze: 14, quinze: 15, dezesseis: 16, dezessete: 17, dezoito: 18, dezenove: 19, vinte: 20, trinta: 30, quarenta: 40, cinquenta: 50, sessenta: 60, setenta: 70, oitenta: 80, noventa: 90, cem: 100, cento: 100, duzentos: 200, duzentas: 200, trezentos: 300, trezentas: 300, quatrocentos: 400, quatrocentas: 400, quinhentos: 500, quinhentas: 500, seiscentos: 600, seiscentas: 600, setecentos: 700, setecentas: 700, oitocentos: 800, oitocentas: 800, novecentos: 900, novecentas: 900, mil: 1000 };
+const temNum = t => Object.prototype.hasOwnProperty.call(NUM, t);
+const acumula = vals => { let total = 0, cur = 0; for (const v of vals) { if (v === 1000) { total += (cur || 1) * 1000; cur = 0; } else cur += v; } return total + cur; };
+function numerosPorExtenso(t) {
+  const toks = String(t).match(/\p{L}+|\d+|\s+|[^\p{L}\d\s]+/gu) || [];
+  const vazio = x => /^\s+$/.test(x);
+  let out = '';
+  for (let i = 0; i < toks.length; i++) {
+    const lw = toks[i].toLowerCase();
+    if (!temNum(lw)) { out += toks[i]; continue; }
+    const vals = [NUM[lw]]; let j = i;
+    for (;;) {
+      let k = j + 1; while (k < toks.length && vazio(toks[k])) k++;
+      if (k >= toks.length) break;
+      const nx = toks[k].toLowerCase();
+      if (temNum(nx)) { vals.push(NUM[nx]); j = k; continue; }
+      if (nx === 'e') { let m = k + 1; while (m < toks.length && vazio(toks[m])) m++; if (m < toks.length && temNum(toks[m].toLowerCase())) { vals.push(NUM[toks[m].toLowerCase()]); j = m; continue; } }
+      break;
+    }
+    out += String(acumula(vals)); i = j;
+  }
+  return out;
+}
+const normLei = s => norm(s).replace(/[-_]/g, ' ').replace(/\s+/g, ' ').trim();
+const matDaLinha = linha => { const n = normLei(linha); return S.mats.find(m => { const c = normLei(m.cor || ''); return c && n.includes(c); }) || null; };
+const matPadrao = () => { const ult = S.pecas[S.pecas.length - 1]; return mat(ult?.mat)?.id || S.mats[0]?.id || null; };
+const valida = l => +l.qtd > 0 && +l.larg > 0 && +l.comp > 0 && !!l.mat;
+function lerLinhas(texto, unidade) {
+  const base = numerosPorExtenso(String(texto).replace(/\bvírgula\b/gi, ',')).replace(/\b(pronto|pronta|próxima|próximo|ponto final)\b/gi, '\n');
+  const out = [];
+  for (const linha of base.split(/\r?\n/)) {
+    if (!/\d/.test(linha)) continue;
+    const un = /\bcm\b/i.test(linha) ? 'cm' : /\bmm\b/i.test(linha) ? 'mm' : unidade;
+    const m = matDaLinha(linha);
+    const nums = (linha.replace(/\b(cm|mm|peças?|pç|x)\b/gi, ' ').match(/\d+(?:[.,]\d+)?/g) || []).map(t => +t.replace(',', '.'));
+    if (m && nums.length === 4 && nums[3] <= 40) nums.pop();
+    if (nums.length < 2) continue;
+    let qtd = 1, larg, comp, duvida = false;
+    if (nums.length === 2) { [larg, comp] = nums; duvida = true; }
+    else { [qtd, larg, comp] = nums; duvida = nums.length > 3 || qtd > 99 || qtd !== Math.round(qtd); }
+    const conv = v => Math.round(v * (un === 'cm' ? 10 : 1));
+    out.push({ qtd: Math.round(qtd), larg: conv(larg), comp: conv(comp), mat: m ? m.id : matPadrao(), nome: '', ok: false, duvida });
+  }
+  return out;
+}
+function desenhaLei(destaque = -1) {
+  $('#leiLista').innerHTML = REV.linhas.map((l, i) => `<div class="lei-row${l.duvida ? ' duv' : ''}${l.ok ? ' ok' : ''}${i === destaque ? ' novo' : ''}" data-l="${i}">
+    <div class="lei-top"><span>Linha ${i + 1}${l.duvida ? ' · confira os números' : ''}</span><label><input type="checkbox" data-ok${l.ok ? ' checked' : ''}> Conferida</label></div>
+    <div class="lei-grid">
+      <label>Quantidade<input data-f="qtd" inputmode="numeric" value="${esc(l.qtd)}"></label>
+      <label>Largura (mm)<input data-f="larg" inputmode="numeric" value="${esc(l.larg)}"></label>
+      <label>Comprimento (mm)<input data-f="comp" inputmode="numeric" value="${esc(l.comp)}"></label>
+      <label>Chapa<select data-f="mat">${optsMat(l.mat)}</select></label>
+      <label class="full">Função da peça<input data-f="nome" value="${esc(l.nome)}" placeholder="Ex.: Lateral"></label>
+    </div>
+    <div class="lei-top" style="justify-content:flex-end;margin:8px 0 0"><button type="button" class="lei-del" data-del>Excluir linha</button></div>
+  </div>`).join('');
+  $('#leiAdd').disabled = !REV.linhas.some(l => l.ok && valida(l));
+  if (destaque >= 0) $('#leiLista').querySelector(`[data-l="${destaque}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function acrescenta(novas) {
+  if (!novas.length) return false;
+  REV.linhas.push(...novas); desenhaLei(REV.linhas.length - 1); return true;
+}
+function abrirLeitura(modo) {
+  LEI.modo = modo; REV.linhas = []; setUnidade('mm');
+  $('#leiT').textContent = modo === 'foto' ? 'Foto de plano à mão' : 'Plano por áudio';
+  $('#leiAreaFoto').hidden = modo !== 'foto'; $('#leiAreaAudio').hidden = modo !== 'audio';
+  $('#leiStatus').textContent = ''; $('#leiDig').value = ''; $('#leiArq').value = ''; $('#leiLer').disabled = true; $('#leiLista').innerHTML = ''; $('#leiAdd').disabled = true;
+  $('#dLeitura').showModal();
+}
+const abrirFoto = () => abrirLeitura('foto');
+const abrirAudio = () => abrirLeitura('audio');
+function setUnidade(u) { LEI.unidade = u; $('#leiMm').setAttribute('aria-pressed', String(u === 'mm')); $('#leiCm').setAttribute('aria-pressed', String(u === 'cm')); }
 function carregarTesseract() {
   if (window.Tesseract) return Promise.resolve();
   if (!TESS_CARGA) TESS_CARGA = new Promise((ok, err) => { const sc = document.createElement('script'); sc.src = TESS.js; sc.onload = () => ok(); sc.onerror = () => { TESS_CARGA = null; err(new Error('leitor')); }; document.head.append(sc); });
   return TESS_CARGA;
 }
-function lerLinhas(texto) {
-  const out = [];
-  for (const linha of String(texto).split(/\r?\n/)) {
-    const nums = (linha.match(/\d+(?:[.,]\d+)?/g) || []).map(t => Math.round(+t.replace(',', '.')));
-    if (nums.length < 2) continue;
-    let qtd = 1, comp, larg, duvida = false;
-    if (nums.length >= 3 && nums[0] <= 20 && nums[1] >= 50 && nums[2] >= 50) [qtd, comp, larg] = nums;
-    else if (nums.length >= 3 && nums[2] <= 20 && nums[0] >= 50 && nums[1] >= 50) [comp, larg, qtd] = nums;
-    else { [comp, larg] = nums; duvida = nums.length > 2; }
-    out.push({ qtd, comp, larg, nome: '', ok: false, duvida });
-  }
-  return out;
+function falaIniciar(e) {
+  e.preventDefault(); if (FALA_ON) return;
+  const btn = $('#leiFala'), SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { $('#leiStatus').textContent = 'Este navegador não tem reconhecimento de voz. Use o Chrome ou o Safari atualizados, ou digite a peça abaixo.'; return; }
+  FALA_ON = true; btn.setAttribute('aria-pressed', 'true'); btn.textContent = 'Solte para terminar';
+  const r = new SR(); REC = r; r.lang = 'pt-BR'; r.continuous = false; r.interimResults = true;
+  let fim = '', parcial = '', erro = false;
+  r.onresult = ev => { const res = Array.from(ev.results); fim = res.filter(x => x.isFinal).map(x => x[0].transcript).join(' '); parcial = res.filter(x => !x.isFinal).map(x => x[0].transcript).join(' '); $('#leiStatus').textContent = 'Ouvindo: ' + `${fim} ${parcial}`.trim(); };
+  r.onerror = ev => { erro = true; $('#leiStatus').textContent = ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? 'Permita o uso do microfone para continuar.' : 'Não consegui ouvir. Segure e fale de novo.'; };
+  r.onend = () => {
+    REC = null; FALA_ON = false; btn.setAttribute('aria-pressed', 'false'); btn.textContent = 'Segure para falar';
+    const txt = (fim || parcial).trim();
+    if (!txt) { if (!erro) $('#leiStatus').textContent = 'Não ouvi nada. Segure e fale de novo.'; return; }
+    if (!acrescenta(lerLinhas(txt, LEI.unidade))) $('#leiStatus').textContent = `Não encontrei medidas em "${txt}". Diga quantidade, largura e comprimento.`;
+    else $('#leiStatus').textContent = `Ouvi: "${txt}". Confira a linha destacada.`;
+  };
+  r.start();
+  $('#leiStatus').textContent = 'Ouvindo…';
 }
-const lerFala = t => lerLinhas(String(t).replace(/\b(pronto|pronta|próxima|próximo|ponto final)\b/gi, '\n').replace(/\b(por|vezes|mm)\b|\bx\b/gi, ' '));
-const linhaValida = l => +l.qtd > 0 && +l.comp > 0 && +l.larg > 0;
-const pendAtivos = p => REV[p].linhas.some(x => x.ok && linhaValida(x));
-function desenhaRev(p) {
-  $(`#${p}Lista`).innerHTML = REV[p].linhas.map((l, i) => `<div class="rv-l" data-l="${i}" style="display:grid;grid-template-columns:auto 64px 92px 92px 1fr;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);${l.duvida ? 'background:light-dark(#fff7e0,#3a3010);' : ''}">
-    <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-ok${l.ok ? ' checked' : ''} aria-label="Linha ${i + 1} conferida"> Conferida</label>
-    <input data-f="qtd" inputmode="numeric" value="${esc(l.qtd)}" aria-label="Quantidade, linha ${i + 1}">
-    <input data-f="comp" inputmode="decimal" value="${esc(l.comp)}" aria-label="Comprimento, linha ${i + 1}">
-    <input data-f="larg" inputmode="decimal" value="${esc(l.larg)}" aria-label="Largura, linha ${i + 1}">
-    <input data-f="nome" value="${esc(l.nome)}" placeholder="Função da peça" aria-label="Função da peça, linha ${i + 1}">
-    ${l.duvida ? '<small style="grid-column:1/-1;color:var(--mut)">Linha com mais de dois números. Confira a ordem: quantidade, comprimento e largura.</small>' : ''}</div>`).join('');
-  $(`#${p}Add`).disabled = !pendAtivos(p);
-}
-function abrirFoto() {
-  REV.foto = { linhas: [] }; $('#fotoArq').value = ''; $('#fotoLer').disabled = true; $('#fotoStatus').textContent = ''; $('#fotoLista').innerHTML = ''; $('#fotoAdd').disabled = true;
-  $('#dFoto').showModal();
-}
-function abrirAudio() {
-  REV.audio = { linhas: [] }; $('#audTxt').value = ''; $('#audStatus').textContent = ''; $('#audioLista').innerHTML = ''; $('#audioAdd').disabled = true;
-  $('#dAudio').showModal();
-}
-function ouvir() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { $('#audStatus').textContent = 'Este navegador não tem reconhecimento de voz. Use o Chrome ou o Safari atualizados, ou digite o texto.'; return; }
-  if (REC) { REC.stop(); return; }
-  REC = new SR(); REC.lang = 'pt-BR'; REC.continuous = true; REC.interimResults = false;
-  REC.onresult = e => { let t = ''; for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) t += e.results[i][0].transcript.trim() + '\n'; $('#audTxt').value = ($('#audTxt').value ? $('#audTxt').value.replace(/\s*$/, '\n') : '') + t; };
-  REC.onerror = e => { $('#audStatus').textContent = e.error === 'not-allowed' ? 'Permita o uso do microfone para continuar.' : 'Não foi possível ouvir agora. Tente de novo ou digite o texto.'; };
-  REC.onend = () => { REC = null; $('#audOuvir').textContent = 'Ouvir'; $('#audStatus').textContent = 'Parou de ouvir. Confira o texto e toque em Interpretar texto.'; };
-  REC.start(); $('#audOuvir').textContent = 'Parar'; $('#audStatus').textContent = 'Ouvindo…';
-}
+function falaSolta() { if (REC) { try { REC.stop(); } catch (e) {} } }
 $('#bFotoVazio').addEventListener('click', abrirFoto);
 $('#bAudioVazio').addEventListener('click', abrirAudio);
-$('#fotoArq').addEventListener('change', () => { $('#fotoLer').disabled = !$('#fotoArq').files.length; });
-$('#fotoFechar').addEventListener('click', () => $('#dFoto').close());
-$('#fotoCancelar').addEventListener('click', () => $('#dFoto').close());
-$('#audFechar').addEventListener('click', () => { if (REC) REC.stop(); $('#dAudio').close(); });
-$('#audioCancelar').addEventListener('click', () => { if (REC) REC.stop(); $('#dAudio').close(); });
-$('#audOuvir').addEventListener('click', ouvir);
-$('#audInterpretar').addEventListener('click', () => {
-  REV.audio.linhas = lerFala($('#audTxt').value); desenhaRev('audio');
-  $('#audStatus').textContent = REV.audio.linhas.length ? `${REV.audio.linhas.length} linha(s) encontrada(s). Confira antes de adicionar.` : 'Nenhuma medida encontrada. Diga ou digite comprimento e largura.';
-});
-$('#fotoLer').addEventListener('click', async () => {
-  const f = $('#fotoArq').files[0]; if (!f) return;
-  $('#fotoLer').disabled = true; $('#fotoStatus').textContent = 'Carregando o leitor…';
+$('#leiMm').addEventListener('click', () => setUnidade('mm'));
+$('#leiCm').addEventListener('click', () => setUnidade('cm'));
+$('#leiFala').addEventListener('pointerdown', falaIniciar);
+for (const t of ['pointerup', 'pointercancel', 'pointerleave']) $('#leiFala').addEventListener(t, falaSolta);
+$('#leiFala').addEventListener('contextmenu', e => e.preventDefault());
+$('#leiArq').addEventListener('change', () => { $('#leiLer').disabled = !$('#leiArq').files.length; });
+$('#leiLer').addEventListener('click', async () => {
+  const f = $('#leiArq').files[0]; if (!f) return;
+  $('#leiLer').disabled = true; $('#leiStatus').textContent = 'Carregando o leitor…';
   try {
     await carregarTesseract();
-    $('#fotoStatus').textContent = 'Lendo a foto. Pode levar alguns segundos…';
+    $('#leiStatus').textContent = 'Lendo a foto. Pode levar alguns segundos…';
     const w = await Tesseract.createWorker('por', 1, { langPath: TESS.lang, workerPath: TESS.worker, corePath: TESS.core });
     const r = await w.recognize(f); await w.terminate();
-    REV.foto.linhas = lerLinhas(r.data.text); desenhaRev('foto');
-    $('#fotoStatus').textContent = REV.foto.linhas.length ? `${REV.foto.linhas.length} linha(s) encontrada(s). Confira antes de adicionar.` : 'Nenhuma medida encontrada. Tente outra foto, com mais luz, ou digite as peças manualmente.';
+    if (!acrescenta(lerLinhas(r.data.text, LEI.unidade))) $('#leiStatus').textContent = 'Nenhuma medida encontrada. Tente outra foto, com mais luz, ou digite a peça abaixo.';
+    else $('#leiStatus').textContent = 'Confira cada linha antes de adicionar.';
   } catch (e) {
-    $('#fotoStatus').textContent = 'Não foi possível ler a foto agora. Verifique a conexão e tente de novo, ou digite as peças manualmente.';
-  } finally { $('#fotoLer').disabled = false; }
+    $('#leiStatus').textContent = 'Não foi possível ler a foto agora. Verifique a conexão e tente de novo, ou digite a peça abaixo.';
+  } finally { $('#leiLer').disabled = false; }
 });
-for (const p of ['foto', 'audio']) {
-  $(`#${p}Lista`).addEventListener('input', e => {
-    const row = e.target.closest('.rv-l'); if (!row) return; const l = REV[p].linhas[+row.dataset.l], f = e.target.dataset.f; if (!l || !f) return;
-    if (f === 'qtd') e.target.value = e.target.value.replace(/\D/g, '');
-    else if (f === 'comp' || f === 'larg') e.target.value = e.target.value.replace(/[^0-9.,]/g, '');
-    l[f] = e.target.value; $(`#${p}Add`).disabled = !pendAtivos(p);
-  });
-  $(`#${p}Lista`).addEventListener('change', e => {
-    if (!e.target.matches('[data-ok]')) return; const row = e.target.closest('.rv-l'); REV[p].linhas[+row.dataset.l].ok = e.target.checked;
-    $(`#${p}Add`).disabled = !pendAtivos(p);
-  });
-  $(`#${p}Add`).addEventListener('click', () => {
-    const pend = REV[p].linhas.filter(l => l.ok && linhaValida(l)); if (!pend.length) return;
-    for (const l of pend) {
-      const ult = S.pecas[S.pecas.length - 1], m = mat(ult?.mat) || S.mats[0];
-      S.pecas.push({ id: uid(), nome: l.nome || '', comp: String(l.comp), larg: String(l.larg), qtd: +l.qtd, mat: m.id, veio: m.veio, fita: [0, 0, 0, 0], fitaId: ult?.fitaId || S.fitas[0].id });
-    }
-    selRow = S.pecas.length - 1; mexeu(); renderPecas(); totais();
-    if (p === 'audio') { if (REC) REC.stop(); $('#dAudio').close(); } else $('#dFoto').close();
-    aviso(`${pend.length} peça(s) adicionada(s) ${p === 'foto' ? 'da foto' : 'pelo áudio'}. Confira antes de gerar o plano.`);
-  });
-}
+$('#leiDig').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return; e.preventDefault();
+  const v = e.target.value; if (!v.trim()) return;
+  if (acrescenta(lerLinhas(v, LEI.unidade))) { e.target.value = ''; $('#leiStatus').textContent = 'Linha adicionada. Confira antes de adicionar às peças.'; }
+  else $('#leiStatus').textContent = 'Não encontrei medidas nessa linha. Use: quantidade, largura, comprimento e chapa.';
+});
+$('#leiLista').addEventListener('input', e => {
+  const row = e.target.closest('.lei-row'); if (!row) return; const l = REV.linhas[+row.dataset.l], f = e.target.dataset.f; if (!l || !f) return;
+  if (f === 'qtd' || f === 'larg' || f === 'comp') e.target.value = e.target.value.replace(/\D/g, '');
+  l[f] = e.target.value; $('#leiAdd').disabled = !REV.linhas.some(x => x.ok && valida(x));
+});
+$('#leiLista').addEventListener('change', e => {
+  const row = e.target.closest('.lei-row'); if (!row) return; const l = REV.linhas[+row.dataset.l];
+  if (e.target.matches('[data-ok]')) l.ok = e.target.checked;
+  else if (e.target.matches('select[data-f=mat]') && e.target.value !== '__nova') l.mat = e.target.value;
+  else return;
+  row.classList.toggle('ok', l.ok); $('#leiAdd').disabled = !REV.linhas.some(x => x.ok && valida(x));
+});
+$('#leiLista').addEventListener('click', e => {
+  const b = e.target.closest('[data-del]'); if (!b) return; const row = b.closest('.lei-row');
+  REV.linhas.splice(+row.dataset.l, 1); desenhaLei();
+});
+$('#leiAdd').addEventListener('click', () => {
+  const pend = REV.linhas.filter(l => l.ok && valida(l)); if (!pend.length) return;
+  const fitaBase = S.pecas[S.pecas.length - 1]?.fitaId || S.fitas[0].id;
+  for (const l of pend) {
+    const m = mat(l.mat) || mat(matPadrao());
+    S.pecas.push({ id: uid(), nome: l.nome || '', comp: String(l.comp), larg: String(l.larg), qtd: +l.qtd, mat: m.id, veio: m.veio, fita: [0, 0, 0, 0], fitaId: fitaBase });
+  }
+  selRow = S.pecas.length - 1; mexeu(); renderPecas(); totais();
+  if (REC) REC.stop(); $('#dLeitura').close();
+  aviso(`${pend.length} peça(s) adicionada(s) ${LEI.modo === 'foto' ? 'da foto' : 'pelo áudio'}. Confira antes de gerar o plano.`);
+});
+$('#leiFechar').addEventListener('click', () => $('#dLeitura').close());
+$('#leiCancelar').addEventListener('click', () => $('#dLeitura').close());
+$('#dLeitura').addEventListener('close', () => { if (REC) REC.stop(); });
 $('#pdFechar').addEventListener('click', () => $('#dPedido').close()); $('#pdOk').addEventListener('click', () => $('#dPedido').close());
 
 { const a = $('#lnkOn'), d = $('#dBaixar'), fecha = () => d.close();
@@ -3701,6 +3744,32 @@ input,select,textarea{font-family:inherit;border-radius:9px}
   .opc .ov{display:none}
 }
 @media (max-width:700px){.menu .mn{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:8px!important;min-width:0!important;max-height:72vh!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}}
+.tst-grp{margin-top:6px}
+.tst-h{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 2px 6px}
+.tst-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tst{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border:1px dashed var(--line);border-radius:12px;background:transparent;color:var(--mut);opacity:.7;font:600 13px/1.2 EMSans,sans-serif;cursor:pointer;text-align:left}
+.tst:hover,.tst:focus-visible{opacity:1}
+.tst svg{width:24px;height:20px;flex:none}
+.tst span{flex:1;min-width:0}
+.tst em,.tst-tag{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.06em;border:1px solid var(--line);border-radius:999px;padding:2px 6px;color:var(--mut);white-space:nowrap}
+.tst-tag{font-size:11px;padding:3px 8px;align-self:center;margin-left:8px}
+.lei-ordem{font-size:14px;line-height:1.5;background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:12px;color:var(--ink)}
+.lei-unid{display:flex;align-items:center;gap:8px;margin:12px 0 4px;font-size:14px;color:var(--mut)}
+.lei-unid button{min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:600 14px EMSans,sans-serif;cursor:pointer}
+.lei-unid button[aria-pressed=true]{background:#2f7a5c;border-color:#2f7a5c;color:#fff}
+.lei-fala{width:100%;min-height:72px;border-radius:16px;border:0;background:#2f7a5c;color:#fff;font:700 18px EMSans,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;margin:8px 0}
+.lei-fala[aria-pressed=true]{background:#b3261e}
+.lei-row{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:var(--card)}
+.lei-row.duv{border-color:#e0b64a;background:light-dark(#fff8e6,#3a3010)}
+.lei-row.ok{border-color:#8fbf9c}
+.lei-row.novo{box-shadow:0 0 0 2px #8fbf9c}
+.lei-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-bottom:8px}
+.lei-top label{display:flex;align-items:center;gap:6px;font-weight:500}
+.lei-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.lei-grid label{display:grid;gap:4px;font-size:12.5px;color:var(--mut);min-width:0}
+.lei-grid input,.lei-grid select{width:100%;min-width:0;font:500 16px EMSans,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);box-sizing:border-box}
+.lei-grid .full{grid-column:1/-1}
+.lei-del{background:none;border:0;color:var(--mut);font:600 13px EMSans,sans-serif;text-decoration:underline;cursor:pointer;padding:4px}
 </style>
 
 <style>
