@@ -1334,14 +1334,15 @@ function faixasPack(its, Wu, Hu, k, mn, dir, giroPref, ordem) {
   });
 }
 const PERFIS = ['aprov', 'faixas', 'sobras'];
-function notas(bins) {
-  let u = 0, sb = 0, n = 0;
+function notas(bins, Wu = 0) {
+  let u = 0, sb = 0, n = 0, cp = 0;
   for (const b of bins) {
     u += (b.area / 1e6) ** 2;
-    for (const q of b.livres || []) if (Math.min(q.w, q.h) >= 100) sb += (q.w * q.h / 1e6) ** 2;
+    for (const q of b.livres || []) { if (Math.min(q.w, q.h) >= 100) sb += (q.w * q.h / 1e6) ** 2; if (Wu && q.w >= Wu - 1 && q.h >= 60) cp += q.w * q.h / 1e6; }
     n += b.n ?? (b.itens.length * 2 + (b.livres || []).length);
   }
-  return { aprov: [bins.length, -u, n], faixas: [bins.length, n, -sb], sobras: [bins.length, -sb, n] };
+  cp = Math.round(cp * 20) / 20;
+  return { aprov: [bins.length, -cp, -u, n], faixas: [bins.length, -cp, n, -sb], sobras: [bins.length, -cp, -sb, n] };
 }
 const menor3 = (a, b) => { for (let i = 0; i < a.length; i++) { if (a[i] < b[i] - E) return true; if (a[i] > b[i] + E) return false; } return false; };
 function otimizar(its, m, cfg, maq, tempo = 600) {
@@ -1369,9 +1370,9 @@ function otimizar(its, m, cfg, maq, tempo = 600) {
   const testar = (b, extra) => {
     if (!b) return;
     guardar(b);
-    const ns = notas(b);
+    const ns = notas(b, Wu);
     for (const p of PERFIS) if (!melhor[p] || menor3(ns[p], nota[p])) { melhor[p] = b; nota[p] = ns[p]; }
-    if (extra && (!notaBase || menor3(ns.aprov, notaBase))) { base = extra; notaBase = ns.aprov; }
+    const ku = [ns.aprov[0], ns.aprov[2]]; if (extra && (!notaBase || menor3(ku, notaBase))) { base = extra; notaBase = ku; }
   };
   const juntar = (pre, b) => b && [...copiaPre(pre), ...b];
   const pres = lims.map(lim => preLongos(longos, m, k, r, lim));
@@ -1395,11 +1396,11 @@ function otimizar(its, m, cfg, maq, tempo = 600) {
     }
     if (mn && melhor.aprov) {
       let bb = null, bn = null;
-      const tb = (b, ex) => { if (!b) return; const ns = notas(b); if (!bn || menor3(ns.aprov, bn)) { bb = ex; bn = ns.aprov; } if (b.length < melhor.aprov.length) guardar(b);
+      const tb = (b, ex) => { if (!b) return; const ns = notas(b, Wu); const ku = [ns.aprov[0], ns.aprov[2]]; if (!bn || menor3(ku, bn)) { bb = ex; bn = ku; } if (b.length < melhor.aprov.length) guardar(b);
         if (b.length < melhor.aprov.length) for (const p of PERFIS) if (b.length < melhor[p].length || (b.length === melhor[p].length && menor3(ns[p], nota[p]) && melhor[p].borda)) { melhor[p] = b; nota[p] = ns[p]; b.borda = true; } };
       for (const pre of pres.slice(0, 2)) for (const o of ordens) { const l = ok.slice().sort(o); for (const f of fits) for (const s of splits) tb(guilhotina(l, W, H, k, f, s, pre, mn, true), { l, f, s, pre }); }
       const t1 = Date.now(); let q = 0;
-      while (bb && ok.length > 2 && Date.now() - t1 < tempo * 0.4 && q < 3000) { q++; const l = bb.l.slice(), tr = 1 + Math.floor(Math.random() * 3); for (let z = 0; z < tr; z++) { const i = Math.floor(Math.random() * l.length), j = Math.floor(Math.random() * l.length); [l[i], l[j]] = [l[j], l[i]]; } tb(guilhotina(l, W, H, k, bb.f, bb.s, bb.pre, mn, true), { ...bb, l }); }
+      while (bb && ok.length > 2 && Date.now() - t1 < tempo * 0.8 && q < 6000) { q++; const l = bb.l.slice(), tr = 1 + Math.floor(Math.random() * 3); for (let z = 0; z < tr; z++) { const i = Math.floor(Math.random() * l.length), j = Math.floor(Math.random() * l.length); [l[i], l[j]] = [l[j], l[i]]; } tb(guilhotina(l, W, H, k, bb.f, bb.s, bb.pre, mn, true), { ...bb, l }); }
     }
   }
   const conv = bins => (bins || []).map(b => ({ id: uid(), itens: b.itens.map(i => ({ id: i.id, pid: i.pid, w: i.w, h: i.h, rot: i.rot, x: i.abs ? i.x : +(i.x + r).toFixed(2), y: i.abs ? i.y : +(i.y + r).toFixed(2) })) }));
@@ -1408,10 +1409,11 @@ function otimizar(its, m, cfg, maq, tempo = 600) {
     if (!cand.includes(melhor.aprov)) cand.push(melhor.aprov);
     let bF = null, nF = null, bS = null, nS = null;
     for (const b of cand) {
-      let cortes = 0, sb = 0, okk = true;
-      for (const ch of conv(b)) { const d = decompor(ch.itens, m.comp, m.larg, k, r); if (!d.ok) { okk = false; break; } cortes += d.cortes.length; for (const q of d.sobras) if (Math.min(q.w, q.h) >= 100) sb += (q.w * q.h / 1e6) ** 2; }
+      let cortes = 0, sb = 0, cp = 0, okk = true;
+      for (const ch of conv(b)) { const d = decompor(ch.itens, m.comp, m.larg, k, r); if (!d.ok) { okk = false; break; } cortes += d.cortes.length; for (const q of d.sobras) { if (Math.min(q.w, q.h) >= 100) sb += (q.w * q.h / 1e6) ** 2; if (q.w >= Wu - 1 && q.h >= 60) cp += q.w * q.h / 1e6; } }
       if (!okk) continue;
-      const f = [cortes, -sb], g = [-sb, cortes];
+      cp = Math.round(cp * 20) / 20;
+      const f = [-cp, cortes, -sb], g = [-cp, -sb, cortes];
       if (!nF || menor3(f, nF)) { bF = b; nF = f; }
       if (!nS || menor3(g, nS)) { bS = b; nS = g; }
     }
@@ -1426,9 +1428,9 @@ function decompor(itens0, C, L, k, r, dir1) {
   if (dir1) return decompor1(itens0, C, L, k, r, dir1);
   const a = decompor1(itens0, C, L, k, r, 'H'), b = decompor1(itens0, C, L, k, r, 'V');
   if (a.ok !== b.ok) return a.ok ? a : b;
-  const nota = d => { const sb = d.sobras.filter(q => Math.min(q.w, q.h) >= 50); return [d.cortes.length, -Math.max(0, ...sb.map(q => q.w * q.h)), sb.length]; };
+  const nota = d => { const sb = d.sobras.filter(q => Math.min(q.w, q.h) >= 50), cp = sb.filter(q => q.w >= C - 2 * r - 1 && q.h >= 60).reduce((t, q) => t + q.w * q.h, 0); return [-Math.round(cp / 5e4), d.cortes.length, -Math.max(0, ...sb.map(q => q.w * q.h)), sb.length]; };
   const na = nota(a), nb = nota(b);
-  for (let i = 0; i < 3; i++) { if (na[i] < nb[i]) return a; if (nb[i] < na[i]) return b; }
+  for (let i = 0; i < 4; i++) { if (na[i] < nb[i]) return a; if (nb[i] < na[i]) return b; }
   return a;
 }
 function decompor1(itens0, C, L, k, r, dir1 = 'H') {
