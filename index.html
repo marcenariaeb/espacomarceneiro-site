@@ -333,7 +333,7 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
         <h2>Desenha no SketchUp? Conheça o plugin Espaço Marceneiro.</h2>
         <p>Construtor de móveis por abas dentro do SketchUp. Em breve, as peças do seu projeto vão direto para o plano de corte deste site.</p>
       </div>
-      <a class="btn" href="#plugin">Ver o plugin</a>
+      <a class="btn" href="#plugin">Ver o plugin (em testes)</a>
     </div>
   </section>
 </section>
@@ -710,11 +710,13 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
         <li><b>Frentes por folga</b><span>Portas e frentes de gaveta definidas pela distância até a face externa.</span></li>
         <li><b>Edite depois de incluir</b><span>Confirmação clara a cada inclusão, e o móvel volta para o construtor quando precisar mudar.</span></li>
       </ul>
+      <div class="aviso w plg-av"><span><b>Plugin em fase de testes.</b> Ainda não é confiável para fabricação real. Use apenas para simulações e testes, e para colaborar com o desenvolvimento enviando sugestões e erros encontrados.</span></div>
       <div class="dls">
         <div>
           <h3>Edição online</h3>
           <p>Instale uma vez: as versões novas chegam pela internet, sem passar de novo pelo Gerenciador de Extensões.</p>
           <a class="btn p" id="lnkOn" href="#plugin" download>Baixar o plugin (.rbz)</a>
+          <p class="hint"><b>Versão de testes:</b> não use para cortar ou fabricar móveis de verdade.</p>
           <p class="hint">No SketchUp: Extensões › Gerenciador de Extensões › Instalar extensão, e escolha o arquivo baixado.</p>
         </div>
       </div>
@@ -999,6 +1001,22 @@ dialog::backdrop{background:rgba(8,42,48,.4);backdrop-filter:blur(7px);-webkit-b
 .opc .ov .sv{width:100%;height:auto;display:block;border-radius:6px}
 .opc .on2{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:13px;color:var(--mut)}.opc .on2 b{color:var(--ink);font-size:15px}
 @media (max-width:820px){.opcs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<dialog id="dTroca" aria-labelledby="dTrocaT" style="width:min(520px,calc(100% - 24px))">
+  <form method="dialog" class="dlg">
+    <h2 id="dTrocaT" style="font-size:26px">Trocar a chapa?</h2>
+    <p id="trocaTxt"></p>
+    <p class="hint" id="trocaSub"></p>
+    <div class="dact"><button class="btn" value="cancel">Cancelar</button><button class="btn p" value="ok">Trocar chapa</button></div>
+  </form>
+</dialog>
+<style>
+.mrow .l1{position:relative}
+.mpick{position:absolute;z-index:40;top:calc(100% + 4px);left:0;right:0;max-height:300px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 34px -14px rgba(0,0,0,.35);padding:4px}
+.mpick button{display:block;width:100%;text-align:left;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;cursor:pointer}
+.mpick button:hover{background:var(--soft)}.mpick b{display:block;font-size:15px}.mpick small{color:var(--mut);font-size:13px}
+.mpick .mph{font-size:12px;color:var(--mut);padding:6px 10px;margin:0}
+.plg-av{margin:0 0 20px}
 </style>
 <div id="toast" hidden></div>
 
@@ -1648,6 +1666,29 @@ function limparNome(s0) {
   if (s.length > 40) { s = s.slice(0, 40); const sp = s.lastIndexOf(' '); if (sp > 20) s = s.slice(0, sp); s += '…'; }
   return s || String(s0).trim().slice(0, 40);
 }
+const FAB_NOMES = /\b(arauco|duratex|greenplac|guararapes|eucatex|berneck|sudati|masisa|placas do brasil|fibraplac)\b/gi;
+const SINONIMOS = [[/^prateleiras? linear(es)?\b/i, 'Prateleira'], [/^portas? retas?\b/i, 'Porta'], [/^portas? lisas?\b/i, 'Porta']];
+function nomePeca(s0, matTxt) {
+  let s = String(s0 ?? '').replace(/\s+/g, ' ').trim();
+  if (!s) return '';
+  let partes = s.split(/\s+[\u2013\u2014-]\s+|\s*(?:>|»|\\|\|)\s*|\s\/\s/).map(x => x.trim()).filter(x => /[a-zà-ú]/i.test(x));
+  const ehMaterial = x => { const n = norm(x); return /^(\d+[.]?)+/.test(x) && /[.]/.test(x) || /\b(mdf|mdp|hdf)\b/.test(n) || FAB_NOMES.test(x) || (matTxt && n && norm(matTxt).includes(n)); };
+  if (partes.length > 1) { const boas = partes.filter(x => { FAB_NOMES.lastIndex = 0; return !ehMaterial(x); }); s = (boas.length ? boas[boas.length - 1] : partes[partes.length - 1]); }
+  else if (partes.length) s = partes[0];
+  const segs = s.split(/(?<!\d)\.|\.(?!\d)|_+/).map(x => x.trim()).filter(Boolean);
+  if (segs.length > 1) s = segs.filter(x => !/^[\d.,\s-]+$/.test(x)).join(' ');
+  s = s.replace(FAB_NOMES, ' ');
+  s = s.replace(/\b(mdf|mdp|hdf)\b/gi, ' ').replace(/\d+(?:[.,]\d+)?\s*mm\b/gi, ' ');
+  s = s.replace(/\b\d+(?:[.,]\d+)?\s*[x×]\s*\d+(?:[.,]\d+)?\b/gi, ' ');
+  s = s.replace(/[\[(][^\])]*[\])]/g, ' ');
+  s = s.replace(/(^|\s)[#nº°]*\d+(?:[.,]\d+)*(?=\s|$)/gi, ' ');
+  if (matTxt) { const mt = lerMaterial(matTxt).nome; if (mt && mt.length > 2) s = s.replace(new RegExp(mt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), ' '); }
+  s = s.replace(/\s+/g, ' ').replace(/^[-–:|,.\s]+|[-–:|,.\s…]+$/g, '').trim();
+  for (const [re, v] of SINONIMOS) if (re.test(s)) { s = s.replace(re, v).trim(); break; }
+  if (s.length > 2 && s === s.toUpperCase() && /[A-ZÀ-Ú]/.test(s)) s = s.charAt(0) + s.slice(1).toLowerCase();
+  if (s.length > 40) { s = s.slice(0, 40); const sp = s.lastIndexOf(' '); if (sp > 20) s = s.slice(0, sp); }
+  return s;
+}
 function normalizarNomeImportado(nome) {
   const original = String(nome ?? '').replace(/\s+/g, ' ').trim();
   if (!original) return '';
@@ -1779,6 +1820,7 @@ function normalizar(o) {
   if (!Array.isArray(s.pecas)) s.pecas = [];
   for (const p of s.pecas) {
     p.id = p.id || uid();
+    if (/^\d+(\.\d+)+\./.test(String(p.nome || '')) || /\b(prateleira linear|portas? retas?)\b/i.test(String(p.nome || ''))) { const nn = nomePeca(p.nome); if (nn) p.nome = nn; }
     p.fita = Array.isArray(p.fita) ? p.fita.slice(0, 4).concat([0, 0, 0, 0]).slice(0, 4) : [0, 0, 0, 0];
     if (!s.mats.some(m => m.id === p.mat)) p.mat = s.mats[0].id;
     if (!s.fitas.some(f => f.id === p.fitaId)) p.fitaId = s.fitas[0].id;
@@ -2194,12 +2236,53 @@ $('#mats').addEventListener('input', e => {
   const row = e.target.closest('.mrow'), k = e.target.dataset.k; if (!row || !k) return;
   const m = mat(row.dataset.m);
   if (k === 'veio') m.veio = e.target.checked;
-  else if (k === 'nome') m.nome = e.target.value;
+  else if (k === 'nome') { pickChapa(e.target, m); return; }
   else { const v = num(e.target.value); if (v > 0) m[k] = v; }
   mexeu();
   atualizarLimitesTabela();
   $$('#tbP select[data-k=mat]').forEach(s => { const v = s.value; s.innerHTML = optsMat(v); });
   revalidar();
+});
+function pickChapa(inp, m) {
+  const l1 = inp.closest('.l1'); let box = l1.querySelector('.mpick');
+  if (!box) { box = document.createElement('div'); box.className = 'mpick'; l1.append(box); }
+  const partes = norm(inp.value).split(/\s+/).filter(Boolean);
+  if (!partes.length || norm(inp.value).length < 2) { box.innerHTML = ''; box.hidden = true; return; }
+  const achou = CATALOGO_MDF.filter(r => partes.every(t => norm(camposBuscaMdf(r)).includes(t))).sort((a, b) => (Math.abs(a.esp - m.esp) < E ? 0 : 1) - (Math.abs(b.esp - m.esp) < E ? 0 : 1)).slice(0, 12);
+  box.innerHTML = achou.length ? achou.map(r => `<button type="button" data-troca="${esc(r.id)}"><b>${esc(r.cor)} · ${mm(r.esp)} mm</b><small>${esc(r.marca)} · ${esc(r.linha)} · ${r.comp} × ${r.larg}${r.veio ? ' · com veio' : ''}</small></button>`).join('') + '<p class="mph">Enter mantém o nome digitado. Clicar fora cancela.</p>' : '<p class="mph">Nada no catálogo. Enter mantém o nome digitado; clicar fora cancela.</p>';
+  box.hidden = false;
+}
+let TROCA = null;
+$('#mats').addEventListener('mousedown', e => { if (e.target.closest('.mpick')) e.preventDefault(); });
+$('#mats').addEventListener('focusin', e => { if (e.target.matches('input[data-k=nome]')) e.target.dataset.orig = e.target.value; });
+$('#mats').addEventListener('focusout', e => {
+  const inp = e.target; if (!inp.matches('input[data-k=nome]') || TROCA) return;
+  const row = inp.closest('.mrow'), m = mat(row.dataset.m); inp.value = m.nome;
+  const box = row.querySelector('.mpick'); if (box) box.hidden = true;
+});
+$('#mats').addEventListener('keydown', e => {
+  const inp = e.target; if (!inp.matches('input[data-k=nome]')) return;
+  const row = inp.closest('.mrow'), m = mat(row.dataset.m), box = row.querySelector('.mpick');
+  if (e.key === 'Enter') { e.preventDefault(); const v = inp.value.trim(); if (v && v !== m.nome) { m.nome = v; mexeu(); $$('#tbP select[data-k=mat]').forEach(sel => { const x = sel.value; sel.innerHTML = optsMat(x); }); aviso('Nome da chapa alterado.'); } if (box) box.hidden = true; inp.blur(); }
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); inp.value = m.nome; if (box) box.hidden = true; inp.blur(); }
+});
+$('#mats').addEventListener('click', e => {
+  const b = e.target.closest('[data-troca]'); if (!b) return;
+  const row = b.closest('.mrow'), m = mat(row.dataset.m), r = CATALOGO_MDF.find(x => x.id === b.dataset.troca); if (!m || !r) return;
+  const n = S.pecas.filter(p => p.mat === m.id).length;
+  TROCA = { m, r, inp: row.querySelector('input[data-k=nome]') };
+  $('#trocaTxt').innerHTML = `Trocar a chapa <b>${esc(nomeMat(m))}</b> (${m.comp} × ${m.larg} mm) por <b>${esc(r.cor)} · ${esc(r.marca)} · ${esc(r.linha)} · ${mm(r.esp)} mm</b> (${r.comp} × ${r.larg} mm${r.veio ? ', com veio' : ', sem veio'})?`;
+  $('#trocaSub').textContent = n ? `${n} ${n === 1 ? 'peça usa' : 'peças usam'} esta chapa e ${n === 1 ? 'passa' : 'passam'} a usar a nova. Gere o plano de novo depois de trocar.` : 'Nenhuma peça usa esta chapa ainda.';
+  $('#dTroca').returnValue = ''; $('#dTroca').showModal();
+});
+$('#dTroca').addEventListener('close', () => {
+  const t = TROCA; TROCA = null; if (!t) return;
+  if ($('#dTroca').returnValue === 'ok') {
+    const antes = JSON.stringify(S.mats), r = t.r;
+    Object.assign(t.m, { catalogoId: r.id, nome: nomeCat(r), comp: num(r.comp), larg: num(r.larg), esp: num(r.esp), veio: !!r.veio, fabricante: r.marca, cor: r.cor, linha: r.linha, ultra: !!r.ultra });
+    mexeu(); renderMats(); atualizarLimitesTabela(); renderPecas();
+    aviso('Chapa trocada.', 'Desfazer', () => { S.mats = JSON.parse(antes); salvar(); renderMats(); renderPecas(); });
+  } else { t.inp.value = t.m.nome; const box = t.inp.closest('.l1').querySelector('.mpick'); if (box) box.hidden = true; }
 });
 $('#mats').addEventListener('click', e => {
   const b = e.target.closest('[data-a=del]'); if (!b) return;
@@ -2984,7 +3067,7 @@ function renderConf() {
   const curto = v => { const t = String(v ?? ''); return t.length > 36 ? esc(t.slice(0, 34)) + '…' : esc(t); };
   let h = `<thead><tr><th>Linha</th>${iN >= 0 ? '<th>Fica como</th>' : ''}${map.map((_, i) => `<th>${sel(i)}</th>`).join('')}<th>Situação</th></tr></thead><tbody>`;
   if (cab) h += `<tr class="cabl"><td>1</td>${iN >= 0 ? '<td></td>' : ''}${Array.from({ length: nc }, (_, i) => `<td title="${esc(rows[0][i] ?? '')}">${curto(rows[0][i])}</td>`).join('')}<td>cabeçalho</td></tr>`;
-  for (const x of L.slice(0, 400)) h += `<tr class="${x.ok ? '' : 'ruim'}"><td>${x.n}</td>${iN >= 0 ? `<td><b>${esc(lim ? limparNome(x.nome) : x.nome)}</b></td>` : ''}${Array.from({ length: nc }, (_, i) => `<td title="${esc(x.r[i] ?? '')}">${curto(x.r[i])}</td>`).join('')}<td>${x.ok ? '<span class="okc">ok</span>' : `<span class="ruimc">${esc(x.msg)}</span>`}</td></tr>`;
+  for (const x of L.slice(0, 400)) h += `<tr class="${x.ok ? '' : 'ruim'}"><td>${x.n}</td>${iN >= 0 ? `<td><b>${esc(lim ? nomePeca(x.nome, x.matTxt) || '-' : x.nome)}</b></td>` : ''}${Array.from({ length: nc }, (_, i) => `<td title="${esc(x.r[i] ?? '')}">${curto(x.r[i])}</td>`).join('')}<td>${x.ok ? '<span class="okc">ok</span>' : `<span class="ruimc">${esc(x.msg)}</span>`}</td></tr>`;
   if (L.length > 400) h += `<tr><td colspan="${nc + 3}" class="hint">… mais ${L.length - 400} linhas</td></tr>`;
   $('#iTab').innerHTML = h + '</tbody>'; $('#iCab').checked = cab; botaoImp();
 }
@@ -3000,6 +3083,8 @@ function renderOpc() {
     const fab = adivinharFab(o.orig.join(' ') + ' ' + (o.nome || ''));
     if (fab) nome = nome.replace(new RegExp('\\b' + fab + '\\b', 'i'), '').replace(/\s+/g, ' ').replace(/^[\s·-]+|[\s·-]+$/g, '').trim() || nome;
     IMP.grp[k] = { nome, esp: esp || 18, ign: false, fab, cat: null };
+    const rg = !fab && regraPadrao(o.nome);
+    if (rg) { IMP.grp[k].esp = o.esp > 0 ? o.esp : 18; if (rg.fab) { IMP.grp[k].fab = rg.fab; IMP.grp[k].nome = rg.texto; } else IMP.grp[k].nome = rg.nome; IMP.grp[k].regra = rg.motivo; }
     const cr = achaCat(IMP.grp[k]); if (cr) { IMP.grp[k].cat = cr.id; IMP.grp[k].nome = textoCat(cr); }
   }
   const esps = [...new Set([3, 6, 9, 12, 15, 18, 20, 25, 30, ...S.mats.map(m => +m.esp), ...Object.values(IMP.grp).map(x => +x.esp)])].sort((a, b) => a - b);
@@ -3018,6 +3103,13 @@ function renderOpc() {
   }).join('');
   botaoImp();
 }
+const REGRAS_PADRAO = [
+  { re: /^(branco|branco tx|branco texturizado)$/, fab: 'Greenplac', texto: 'Branco TX · Linha Clássicos', motivo: 'Branco vira Branco TX Greenplac' },
+  { re: /^(carvalho)$/, fab: 'Greenplac', texto: 'Jade · Linha Natural', motivo: 'Carvalho usa o Jade Greenplac como referência' },
+  { re: /^(preto|preto tx|preto texturizado)$/, fab: 'Greenplac', texto: 'Preto TX · Linha Clássicos', motivo: 'Preto vira Preto TX Greenplac' },
+  { re: /^(cinza|cinza tx|cinza texturizado)$/, nome: 'CINZA TX · GREENPLAC', motivo: 'Cinza vira Cinza TX Greenplac (fora do catálogo)' }
+];
+function regraPadrao(nome) { const n = norm(String(nome || '').replace(/\b(mdf|mdp)\b/gi, '')).replace(/\s+/g, ' ').trim(); return REGRAS_PADRAO.find(r => r.re.test(n)) || null; }
 function achaCat(s) {
   if (!s.fab || !s.nome) return null;
   const t = norm(s.nome), doFab = CATALOGO_MDF.filter(r => r.marca === s.fab);
@@ -3029,6 +3121,7 @@ function achaCat(s) {
 }
 function statusGrp(s) {
   if (s.ign) return 'Estas peças ficam de fora.';
+  if (s.regra && !s.cat && !s.fab) return `<span class="nv">${esc(s.regra)}.</span> Chapa nova · ${esc(s.nome)} ${mm(s.esp)} mm · 2750 × 1850 mm`;
   if (!s.nome.trim()) return '<span class="nv">Digite o nome da chapa.</span>';
   if (s.fab) {
     const cr = s.cat && CATALOGO_MDF.find(r => r.id === s.cat);
@@ -3108,10 +3201,7 @@ function criarImp() {
     const g = IMP.grp[x.key]; if (!g || g.ign) return;
     const cr = g.cat && CATALOGO_MDF.find(r => r.id === g.cat);
     const m = novos[x.key] || (novos[x.key] = cr ? matDoCat(cr) : acharMat(g.nome.trim() || S.mats[0].nome, g.esp));
-    const nomeLimpo = $('#iLimpa').checked ? limparNome(x.nome) : String(x.nome ?? '').trim();
-    const nomeFinal = ['promob', 'promob-txt', 'promob-xml', 'email'].includes(IMP.fmt)
-      ? normalizarNomeImportado(nomeLimpo || x.nome)
-      : nomeLimpo;
+    const nomeFinal = $('#iLimpa').checked ? nomePeca(x.nome, x.matTxt) : String(x.nome ?? '').trim();
     nov.push({ id: uid(), nome: nomeFinal || `Peça ${i + 1}`, comp: x.c, larg: x.l, qtd: x.q, mat: m.id, veio: x.veio ?? m.veio, fita: x.fita, fitaId });
   });
   S.pecas = $('#iSubst').checked ? nov : S.pecas.filter(p => num(p.comp) > 0 || String(p.nome).trim()).concat(nov);
@@ -3353,5 +3443,30 @@ input,select,textarea{font-family:inherit;border-radius:9px}
   for (var i = 0; i < 46; i++) { var a = Math.PI * (1.05 + rnd() * 0.9), d = 10 + rnd() * rnd() * 110; t += '<circle cx="' + (1338 + Math.cos(a) * d * 1.3).toFixed(1) + '" cy="' + (596 + Math.sin(a) * d * 0.7).toFixed(1) + '" r="' + (0.8 + rnd() * 1.9).toFixed(1) + '" opacity="' + (0.25 + rnd() * 0.6).toFixed(2) + '"/>'; }
   g.innerHTML = t; })();
 </script>
+
+<style>
+@media (max-width:700px){
+  #tbP,#tbP tr.pr{display:block}
+  #tbP ~ *{display:revert}
+  table:has(#tbP){display:block;min-width:0!important;width:100%!important}table:has(#tbP) thead{display:none}
+  div:has(>table>#tbP){overflow:visible!important}
+  #tbP tr.pr{width:100%!important;min-width:0!important}
+  #tbP tr.pr{display:grid;grid-template-columns:34px repeat(3,minmax(0,1fr));grid-template-areas:"n q c l" "n nome nome nome" "n mat mat mat" "n gira fita ac";gap:6px 8px;padding:10px 8px;border-bottom:1px solid var(--line)}
+  #tbP tr.pr>td{display:block;padding:0;border:0;min-width:0}
+  #tbP tr.pr>td:nth-child(1){grid-area:n;align-self:start}#tbP tr.pr>td:nth-child(2){grid-area:q}#tbP tr.pr>td:nth-child(3){grid-area:c}#tbP tr.pr>td:nth-child(4){grid-area:l}
+  #tbP tr.pr>td:nth-child(5){grid-area:gira}#tbP tr.pr>td:nth-child(6){grid-area:mat}#tbP tr.pr>td:nth-child(7){grid-area:fita}#tbP tr.pr>td:nth-child(8){grid-area:nome}#tbP tr.pr>td:nth-child(9){grid-area:ac;justify-self:end}
+  #tbP tr.pr>td:nth-child(2)::before{content:"Qtde"}#tbP tr.pr>td:nth-child(3)::before{content:"C (mm)"}#tbP tr.pr>td:nth-child(4)::before{content:"L (mm)"}
+  #tbP tr.pr>td:nth-child(n+2):nth-child(-n+4)::before{display:block;font-size:11px;color:var(--mut);margin-bottom:2px;text-align:left}
+  #tbP tr.pr input,#tbP tr.pr select{width:100%!important;min-width:0!important}
+  #tbP tr.pr .fb{width:100%;justify-content:flex-start}
+  #tbP tr.msg{display:block}#tbP tr.msg>td{display:block}
+  #plOn .ed>aside{order:2}
+  .maq3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px}
+  .maq3 button{padding:6px 4px!important;font-size:12px!important;min-height:0}
+  .maq3 button svg{max-height:52px}
+  .etb{gap:4px}.etb .btn.s{min-height:38px;padding:0 10px;font-size:14px}
+  .opc .ov{display:none}
+}
+</style>
 </body>
 </html>
