@@ -317,6 +317,7 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
                 <button data-imp="colar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 14h6"/></svg>Colar dados da planilha ou Excel</button>
                 <button data-imp="arq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>Carregar planilha CSV ou XLSX</button>
                 <button data-imp="foto">Foto de plano escrito à mão (teste)</button>
+                <button data-imp="audio">Plano por áudio (teste)</button>
                 <p class="mnh">Exportados do Promob</p>
                 <button data-imp="promob-txt" class="f">Arquivo texto</button>
                 <button data-imp="promob-xml" class="f">Arquivo XML</button>
@@ -342,6 +343,8 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
             <button class="btn p" id="bAdd2">+ Inserir peça</button>
             <button class="btn" id="bColar2">Colar do Excel</button>
             <button class="btn promob-btn" id="bPromobVazio">Importar do Promob</button>
+            <button class="btn" id="bFotoVazio" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Foto de plano à mão (teste)</button>
+            <button class="btn" id="bAudioVazio" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Plano por áudio (teste)</button>
           </div>
           <p class="hint empty-template">Precisa de uma planilha vazia? <button class="lnk" data-modelo>Baixar modelo do Excel</button></p>
         </div>
@@ -958,6 +961,23 @@ dialog::backdrop{background:rgba(8,42,48,.4);backdrop-filter:blur(7px);-webkit-b
     <div class="dact">
       <button class="btn" id="fotoCancelar" type="button">Cancelar</button>
       <button class="btn p" id="fotoAdd" type="button" disabled>Adicionar peças conferidas</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="dAudio" aria-labelledby="dAudioT" style="width:min(760px,calc(100% - 24px))">
+  <div class="dlg">
+    <div class="ch" style="margin:0">
+      <h2 id="dAudioT">Plano por áudio (teste)</h2>
+      <button class="ic" id="audFechar" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="bx-alerta" role="alert"><b>Recurso em fase de testes.</b> A leitura pode errar números. Confira cada linha com o plano original e não utilize sem essa conferência. Não nos responsabilizamos por planos de corte gerados a partir de áudio.</div>
+    <p class="hint" style="margin-top:12px">Diga uma peça por vez, por exemplo: "2 peças de 2121 por 215, pronto". Use "pronto" para encerrar cada peça. Também pode digitar ou corrigir o texto na caixa abaixo.</p>
+    <div class="dact" style="justify-content:flex-start;align-items:center"><button class="btn p" id="audOuvir" type="button">Ouvir</button><button class="btn" id="audInterpretar" type="button">Interpretar texto</button><span id="audStatus" class="hint" aria-live="polite"></span></div>
+    <label class="fld"><span>Texto ditado</span><textarea id="audTxt" rows="3" placeholder="Ex.: 2 peças de 2121 por 215, pronto, 1 peça de 620 por 215, pronto" style="width:100%"></textarea></label>
+    <div id="audioLista" style="max-height:40vh;overflow:auto;margin-top:10px"></div>
+    <div class="dact">
+      <button class="btn" id="audioCancelar" type="button">Cancelar</button>
+      <button class="btn p" id="audioAdd" type="button" disabled>Adicionar peças conferidas</button>
     </div>
   </div>
 </dialog>
@@ -2446,7 +2466,7 @@ $('#pOrd').addEventListener('change', e => {
   S.pecas.sort(f); selRow = -1; mexeu(); renderPecas();
   aviso('Lista ordenada.', 'Desfazer', () => { S.pecas = JSON.parse(antes); salvar(); renderPecas(); });
 });
-$('#mImp').addEventListener('click', e => { const b = e.target.closest('[data-imp]'); if (!b) return; $('#mImp').open = false; if (b.dataset.imp === 'foto') abrirFoto(); else abrirImp(b.dataset.imp); });
+$('#mImp').addEventListener('click', e => { const b = e.target.closest('[data-imp]'); if (!b) return; $('#mImp').open = false; if (b.dataset.imp === 'foto') abrirFoto(); else if (b.dataset.imp === 'audio') abrirAudio(); else abrirImp(b.dataset.imp); });
 document.addEventListener('click', e => { for (const d of $$('details.menu[open]')) if (!d.contains(e.target)) d.open = false; });
 $('#bGerar').addEventListener('click', () => abrirGerar());
 
@@ -3342,7 +3362,8 @@ $('#bPedido').addEventListener('click', async () => {
   $('#dPedido').showModal();
 });
 const TESS = { js: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js', worker: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js', core: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/', lang: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/por/4.0.0_best_int' };
-let FOTO = { linhas: [] }, TESS_CARGA = null;
+const REV = { foto: { linhas: [] }, audio: { linhas: [] } };
+let TESS_CARGA = null, REC = null;
 function carregarTesseract() {
   if (window.Tesseract) return Promise.resolve();
   if (!TESS_CARGA) TESS_CARGA = new Promise((ok, err) => { const sc = document.createElement('script'); sc.src = TESS.js; sc.onload = () => ok(); sc.onerror = () => { TESS_CARGA = null; err(new Error('leitor')); }; document.head.append(sc); });
@@ -3361,24 +3382,49 @@ function lerLinhas(texto) {
   }
   return out;
 }
+const lerFala = t => lerLinhas(String(t).replace(/\b(pronto|pronta|próxima|próximo|ponto final)\b/gi, '\n').replace(/\b(por|vezes|mm)\b|\bx\b/gi, ' '));
 const linhaValida = l => +l.qtd > 0 && +l.comp > 0 && +l.larg > 0;
-function abrirFoto() {
-  FOTO = { linhas: [] }; $('#fotoArq').value = ''; $('#fotoLer').disabled = true; $('#fotoStatus').textContent = ''; $('#fotoLista').innerHTML = ''; $('#fotoAdd').disabled = true;
-  $('#dFoto').showModal();
-}
-function desenhaFoto() {
-  $('#fotoLista').innerHTML = FOTO.linhas.map((l, i) => `<div class="foto-l" data-l="${i}" style="display:grid;grid-template-columns:auto 64px 92px 92px 1fr;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);${l.duvida ? 'background:light-dark(#fff7e0,#3a3010);' : ''}">
+const pendAtivos = p => REV[p].linhas.some(x => x.ok && linhaValida(x));
+function desenhaRev(p) {
+  $(`#${p}Lista`).innerHTML = REV[p].linhas.map((l, i) => `<div class="rv-l" data-l="${i}" style="display:grid;grid-template-columns:auto 64px 92px 92px 1fr;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);${l.duvida ? 'background:light-dark(#fff7e0,#3a3010);' : ''}">
     <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-ok${l.ok ? ' checked' : ''} aria-label="Linha ${i + 1} conferida"> Conferida</label>
     <input data-f="qtd" inputmode="numeric" value="${esc(l.qtd)}" aria-label="Quantidade, linha ${i + 1}">
     <input data-f="comp" inputmode="decimal" value="${esc(l.comp)}" aria-label="Comprimento, linha ${i + 1}">
     <input data-f="larg" inputmode="decimal" value="${esc(l.larg)}" aria-label="Largura, linha ${i + 1}">
     <input data-f="nome" value="${esc(l.nome)}" placeholder="Função da peça" aria-label="Função da peça, linha ${i + 1}">
     ${l.duvida ? '<small style="grid-column:1/-1;color:var(--mut)">Linha com mais de dois números. Confira a ordem: quantidade, comprimento e largura.</small>' : ''}</div>`).join('');
-  $('#fotoAdd').disabled = !FOTO.linhas.some(l => l.ok && linhaValida(l));
+  $(`#${p}Add`).disabled = !pendAtivos(p);
 }
+function abrirFoto() {
+  REV.foto = { linhas: [] }; $('#fotoArq').value = ''; $('#fotoLer').disabled = true; $('#fotoStatus').textContent = ''; $('#fotoLista').innerHTML = ''; $('#fotoAdd').disabled = true;
+  $('#dFoto').showModal();
+}
+function abrirAudio() {
+  REV.audio = { linhas: [] }; $('#audTxt').value = ''; $('#audStatus').textContent = ''; $('#audioLista').innerHTML = ''; $('#audioAdd').disabled = true;
+  $('#dAudio').showModal();
+}
+function ouvir() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { $('#audStatus').textContent = 'Este navegador não tem reconhecimento de voz. Use o Chrome ou o Safari atualizados, ou digite o texto.'; return; }
+  if (REC) { REC.stop(); return; }
+  REC = new SR(); REC.lang = 'pt-BR'; REC.continuous = true; REC.interimResults = false;
+  REC.onresult = e => { let t = ''; for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) t += e.results[i][0].transcript.trim() + '\n'; $('#audTxt').value = ($('#audTxt').value ? $('#audTxt').value.replace(/\s*$/, '\n') : '') + t; };
+  REC.onerror = e => { $('#audStatus').textContent = e.error === 'not-allowed' ? 'Permita o uso do microfone para continuar.' : 'Não foi possível ouvir agora. Tente de novo ou digite o texto.'; };
+  REC.onend = () => { REC = null; $('#audOuvir').textContent = 'Ouvir'; $('#audStatus').textContent = 'Parou de ouvir. Confira o texto e toque em Interpretar texto.'; };
+  REC.start(); $('#audOuvir').textContent = 'Parar'; $('#audStatus').textContent = 'Ouvindo…';
+}
+$('#bFotoVazio').addEventListener('click', abrirFoto);
+$('#bAudioVazio').addEventListener('click', abrirAudio);
 $('#fotoArq').addEventListener('change', () => { $('#fotoLer').disabled = !$('#fotoArq').files.length; });
 $('#fotoFechar').addEventListener('click', () => $('#dFoto').close());
 $('#fotoCancelar').addEventListener('click', () => $('#dFoto').close());
+$('#audFechar').addEventListener('click', () => { if (REC) REC.stop(); $('#dAudio').close(); });
+$('#audioCancelar').addEventListener('click', () => { if (REC) REC.stop(); $('#dAudio').close(); });
+$('#audOuvir').addEventListener('click', ouvir);
+$('#audInterpretar').addEventListener('click', () => {
+  REV.audio.linhas = lerFala($('#audTxt').value); desenhaRev('audio');
+  $('#audStatus').textContent = REV.audio.linhas.length ? `${REV.audio.linhas.length} linha(s) encontrada(s). Confira antes de adicionar.` : 'Nenhuma medida encontrada. Diga ou digite comprimento e largura.';
+});
 $('#fotoLer').addEventListener('click', async () => {
   const f = $('#fotoArq').files[0]; if (!f) return;
   $('#fotoLer').disabled = true; $('#fotoStatus').textContent = 'Carregando o leitor…';
@@ -3387,31 +3433,34 @@ $('#fotoLer').addEventListener('click', async () => {
     $('#fotoStatus').textContent = 'Lendo a foto. Pode levar alguns segundos…';
     const w = await Tesseract.createWorker('por', 1, { langPath: TESS.lang, workerPath: TESS.worker, corePath: TESS.core });
     const r = await w.recognize(f); await w.terminate();
-    FOTO.linhas = lerLinhas(r.data.text); desenhaFoto();
-    $('#fotoStatus').textContent = FOTO.linhas.length ? `${FOTO.linhas.length} linha(s) encontrada(s). Confira antes de adicionar.` : 'Nenhuma medida encontrada. Tente outra foto, com mais luz, ou digite as peças manualmente.';
+    REV.foto.linhas = lerLinhas(r.data.text); desenhaRev('foto');
+    $('#fotoStatus').textContent = REV.foto.linhas.length ? `${REV.foto.linhas.length} linha(s) encontrada(s). Confira antes de adicionar.` : 'Nenhuma medida encontrada. Tente outra foto, com mais luz, ou digite as peças manualmente.';
   } catch (e) {
     $('#fotoStatus').textContent = 'Não foi possível ler a foto agora. Verifique a conexão e tente de novo, ou digite as peças manualmente.';
   } finally { $('#fotoLer').disabled = false; }
 });
-$('#fotoLista').addEventListener('input', e => {
-  const row = e.target.closest('.foto-l'); if (!row) return; const l = FOTO.linhas[+row.dataset.l], f = e.target.dataset.f; if (!l || !f) return;
-  if (f === 'qtd') e.target.value = e.target.value.replace(/\D/g, '');
-  else if (f === 'comp' || f === 'larg') e.target.value = e.target.value.replace(/[^0-9.,]/g, '');
-  l[f] = e.target.value; $('#fotoAdd').disabled = !FOTO.linhas.some(x => x.ok && linhaValida(x));
-});
-$('#fotoLista').addEventListener('change', e => {
-  if (!e.target.matches('[data-ok]')) return; const row = e.target.closest('.foto-l'); const l = FOTO.linhas[+row.dataset.l]; l.ok = e.target.checked;
-  $('#fotoAdd').disabled = !FOTO.linhas.some(x => x.ok && linhaValida(x));
-});
-$('#fotoAdd').addEventListener('click', () => {
-  const pendentes = FOTO.linhas.filter(l => l.ok && linhaValida(l)); if (!pendentes.length) return;
-  for (const l of pendentes) {
-    const ult = S.pecas[S.pecas.length - 1], m = mat(ult?.mat) || S.mats[0];
-    S.pecas.push({ id: uid(), nome: l.nome || '', comp: String(l.comp), larg: String(l.larg), qtd: +l.qtd, mat: m.id, veio: m.veio, fita: [0, 0, 0, 0], fitaId: ult?.fitaId || S.fitas[0].id });
-  }
-  selRow = S.pecas.length - 1; mexeu(); renderPecas(); totais(); $('#dFoto').close();
-  aviso(`${pendentes.length} peça(s) adicionada(s) da foto. Confira antes de gerar o plano.`);
-});
+for (const p of ['foto', 'audio']) {
+  $(`#${p}Lista`).addEventListener('input', e => {
+    const row = e.target.closest('.rv-l'); if (!row) return; const l = REV[p].linhas[+row.dataset.l], f = e.target.dataset.f; if (!l || !f) return;
+    if (f === 'qtd') e.target.value = e.target.value.replace(/\D/g, '');
+    else if (f === 'comp' || f === 'larg') e.target.value = e.target.value.replace(/[^0-9.,]/g, '');
+    l[f] = e.target.value; $(`#${p}Add`).disabled = !pendAtivos(p);
+  });
+  $(`#${p}Lista`).addEventListener('change', e => {
+    if (!e.target.matches('[data-ok]')) return; const row = e.target.closest('.rv-l'); REV[p].linhas[+row.dataset.l].ok = e.target.checked;
+    $(`#${p}Add`).disabled = !pendAtivos(p);
+  });
+  $(`#${p}Add`).addEventListener('click', () => {
+    const pend = REV[p].linhas.filter(l => l.ok && linhaValida(l)); if (!pend.length) return;
+    for (const l of pend) {
+      const ult = S.pecas[S.pecas.length - 1], m = mat(ult?.mat) || S.mats[0];
+      S.pecas.push({ id: uid(), nome: l.nome || '', comp: String(l.comp), larg: String(l.larg), qtd: +l.qtd, mat: m.id, veio: m.veio, fita: [0, 0, 0, 0], fitaId: ult?.fitaId || S.fitas[0].id });
+    }
+    selRow = S.pecas.length - 1; mexeu(); renderPecas(); totais();
+    if (p === 'audio') { if (REC) REC.stop(); $('#dAudio').close(); } else $('#dFoto').close();
+    aviso(`${pend.length} peça(s) adicionada(s) ${p === 'foto' ? 'da foto' : 'pelo áudio'}. Confira antes de gerar o plano.`);
+  });
+}
 $('#pdFechar').addEventListener('click', () => $('#dPedido').close()); $('#pdOk').addEventListener('click', () => $('#dPedido').close());
 
 { const a = $('#lnkOn'), d = $('#dBaixar'), fecha = () => d.close();
