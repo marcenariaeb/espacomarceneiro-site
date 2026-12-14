@@ -983,6 +983,23 @@ dialog::backdrop{background:rgba(8,42,48,.4);backdrop-filter:blur(7px);-webkit-b
   </div>
 </dialog>
 
+<dialog id="dOpc" aria-labelledby="dOpcT" style="width:min(1080px,calc(100% - 24px))">
+  <div class="dlg">
+    <div class="ch" style="margin:0"><h2 id="dOpcT">Escolha o plano de corte</h2><button class="ic" data-x aria-label="Fechar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="hint">O site testou vários arranjos e separou os 3 melhores. O desenho mostra a primeira chapa de cada opção. Você pode trocar depois em “Ver as 3 opções”.</p>
+    <div id="opcLista" class="opcs"></div>
+  </div>
+</dialog>
+<style>
+.opcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.opc{display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.opc:hover{border-color:var(--acc2)}.opc.on{border:2px solid var(--acc2);padding:13px}
+.opc .ot{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.opc .ot b{font-size:18px}.opc .ot em{font-style:normal;font-size:12px;font-weight:600;color:var(--acc2)}
+.opc .od{font-size:14px;color:var(--mut)}.opc .oi{font-size:13px;color:var(--aviso)}
+.opc .ov .sv{width:100%;height:auto;display:block;border-radius:6px}
+.opc .on2{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:13px;color:var(--mut)}.opc .on2 b{color:var(--ink);font-size:15px}
+@media (max-width:820px){.opcs{grid-template-columns:minmax(0,1fr)}}
+</style>
 <div id="toast" hidden></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1208,52 +1225,193 @@ function maxrects(its, W, H, k, fit, pre) {
 
 function pontuar(bins) { let s = 0; for (const b of bins) s += (b.area / 1e6) ** 2; return [bins.length, -s]; }
 
-function otimizar(its, m, cfg, maq, tempo = 250) {
+function faixasPack(its, Wu, Hu, k, mn, dir, giroPref, ordem) {
+  const T = dir === 'V';
+  const SW = T ? Hu : Wu, SH = T ? Wu : Hu;
+  const bom = d => d <= k + E || d >= k + mn - E || !mn;
+  const ors = it => {
+    const o = [[it.c, it.l, false]];
+    if (it.gira && Math.abs(it.c - it.l) > E) o.push([it.l, it.c, true]);
+    return o.map(([w, h, rot]) => T ? [h, w, rot] : [w, h, rot]).filter(([w, h]) => w <= SW + E && h <= SH + E);
+  };
+  const lista = its.slice().sort(ordem);
+  let faixas = [];
+  const tentar = (it, fs, novas) => {
+    let best = null;
+    for (const [w, h, rot] of ors(it)) {
+      fs.forEach((f, fi) => {
+        if (h > f.h + E) return;
+        f.cols.forEach((c, ci) => {
+          if (w > c.w + E || c.used + h > f.h + E) return;
+          if (!bom(c.w - w) || !bom(f.h - c.used - h)) return;
+          const s = (c.w - w) * h + (Math.abs(c.w - w) < E ? 0 : 1) * 1e3;
+          if (!best || s < best.s) best = { s, t: 'pilha', fi, ci, w, h, rot };
+        });
+        if (f.x + w <= SW + E && bom(f.h - h)) {
+          const s = (f.h - h) * w + 5e2;
+          if (!best || s < best.s) best = { s, t: 'col', fi, w, h, rot };
+        }
+      });
+    }
+    if (!best && novas) {
+      const os = ors(it); if (!os.length) return null;
+      os.sort((a, b) => giroPref === 'baixa' ? a[1] - b[1] : giroPref === 'alta' ? b[1] - a[1] : 0);
+      const [w, h, rot] = os[0];
+      best = { t: 'nova', w, h, rot };
+    }
+    return best;
+  };
+  const por = (fs, it, b) => {
+    const item = { id: it.id, pid: it.pid, w: b.w, h: b.h, rot: b.rot };
+    if (b.t === 'nova') { fs.push({ h: b.h, x: b.w + k, cols: [{ w: b.w, used: b.h + k, its: [item] }] }); return; }
+    const f = fs[b.fi];
+    if (b.t === 'col') { f.cols.push({ w: b.w, used: b.h + k, its: [item] }); f.x += b.w + k; }
+    else { const c = f.cols[b.ci]; c.its.push(item); c.used += b.h + k; }
+  };
+  for (const it of lista) { const b = tentar(it, faixas, true); if (!b) return null; por(faixas, it, b); }
+  const area = f => f.cols.reduce((s, c) => s + c.its.reduce((t, i) => t + i.w * i.h, 0), 0);
+  for (let volta = 0; volta < 3; volta++) {
+    let mudou = false;
+    const ord = faixas.map((f, i) => ({ f, i, r: area(f) / (SW * f.h) })).sort((a, b) => a.r - b.r);
+    for (const { f } of ord) {
+      if (!faixas.includes(f)) continue;
+      const outras = faixas.filter(x => x !== f).map(x => ({ h: x.h, x: x.x, cols: x.cols.map(c => ({ w: c.w, used: c.used, its: c.its.slice() })) }));
+      const its2 = f.cols.flatMap(c => c.its).map(i => its.find(x => x.id === i.id)).sort(ordem);
+      let ok = true;
+      for (const it of its2) { const b = tentar(it, outras, false); if (!b) { ok = false; break; } por(outras, it, b); }
+      if (ok) { faixas = outras; mudou = true; }
+    }
+    if (!mudou) break;
+  }
+  faixas.sort((a, b) => b.h - a.h);
+  const chapas = [];
+  for (const f of faixas) {
+    let alvo = null;
+    for (const c of chapas) if (c.used + f.h <= SH + E && (!alvo || SH - c.used - f.h < SH - alvo.used - f.h)) alvo = c;
+    if (!alvo) { alvo = { used: 0, fs: [] }; chapas.push(alvo); }
+    alvo.fs.push(f); alvo.used += f.h + k;
+  }
+  return chapas.map(c => {
+    const itens = [], livres = []; let y = 0, n = 0;
+    for (const f of c.fs) {
+      let x = 0; n++;
+      for (const col of f.cols) {
+        let yy = y; n++;
+        for (const i of col.its) {
+          itens.push({ ...i, x, y: yy }); n++;
+          if (col.w - i.w > E) livres.push({ x: x + i.w + k, y: yy, w: col.w - i.w - k, h: i.h });
+          yy += i.h + k;
+        }
+        if (y + f.h - yy > E) livres.push({ x, y: yy, w: col.w, h: y + f.h - yy });
+        x += col.w + k;
+      }
+      if (SW - x > E) livres.push({ x, y, w: SW - x, h: f.h });
+      y += f.h + k;
+    }
+    if (SH - y > E) livres.push({ x: 0, y, w: SW, h: SH - y });
+    const tr = q => T ? { ...q, x: q.y, y: q.x, w: q.h, h: q.w } : q;
+    return { itens: itens.map(tr), livres: livres.map(tr).filter(q => q.w > E && q.h > E), area: itens.reduce((s, i) => s + i.w * i.h, 0), n };
+  });
+}
+const PERFIS = ['aprov', 'faixas', 'sobras'];
+function notas(bins) {
+  let u = 0, sb = 0, n = 0;
+  for (const b of bins) {
+    u += (b.area / 1e6) ** 2;
+    for (const q of b.livres || []) if (Math.min(q.w, q.h) >= 100) sb += (q.w * q.h / 1e6) ** 2;
+    n += b.n ?? (b.itens.length * 2 + (b.livres || []).length);
+  }
+  return { aprov: [bins.length, -u, n], faixas: [bins.length, n, -sb], sobras: [bins.length, -sb, n] };
+}
+const menor3 = (a, b) => { for (let i = 0; i < a.length; i++) { if (a[i] < b[i] - E) return true; if (a[i] > b[i] + E) return false; } return false; };
+function otimizar(its, m, cfg, maq, tempo = 600) {
   const k = +cfg.corte || 0, r = +cfg.refilo || 0;
-  const W = m.comp - 2 * r + k, H = m.larg - 2 * r + k;
+  const Wu = m.comp - 2 * r, Hu = m.larg - 2 * r, W = Wu + k, H = Hu + k;
   const ok = [], longos = [], naoCabe = [];
   for (const it of its) (cabe(it, W, H, k) ? ok : cabeReal(it, m) ? longos : naoCabe).push(it);
   const nL = longos.length;
   const lims = [...new Set([Infinity, ...Array.from({ length: Math.min(nL, 8) }, (_, i) => Math.ceil(nL / (i + 2)))])].filter(x => x > 0);
   const ordens = [
-    (a, b) => b.c * b.l - a.c * a.l,
     (a, b) => Math.max(b.c, b.l) - Math.max(a.c, a.l) || Math.min(b.c, b.l) - Math.min(a.c, a.l),
-    (a, b) => b.c + b.l - (a.c + a.l),
+    (a, b) => Math.min(b.c, b.l) - Math.min(a.c, a.l) || Math.max(b.c, b.l) - Math.max(a.c, a.l),
+    (a, b) => b.c * b.l - a.c * a.l,
     (a, b) => b.l - a.l || b.c - a.c,
-    (a, b) => b.c - a.c || b.l - a.l
+    (a, b) => b.c - a.c || b.l - a.l,
+    (a, b) => b.c + b.l - (a.c + a.l)
   ];
-  const cnc = maq === 'cnc';
+  const cnc = maq === 'cnc', mn = cnc ? 0 : Math.max(0, +cfg.corteMin || 0);
   const fits = cnc ? ['BSSF', 'BAF', 'BL'] : ['BSSF', 'BAF', 'BLSF'];
-  const splits = cnc ? [null] : cfg.modo === 'faixas' ? ['H'] : ['SAS', 'LAS', 'H', 'V'];
-  const mn = cnc ? 0 : Math.max(0, +cfg.corteMin || 0);
-  let borda = false;
-  const rodar = (l, f, s, pre) => cnc ? maxrects(l, W, H, k, f, pre) : guilhotina(l, W, H, k, f, s, pre, mn, borda);
-  let melhor = null, mp = null, par = null, lista = null, preM = null;
-  const testar = (l, f, s, pre) => { const b = rodar(l, f, s, pre); if (!b) return; const p = pontuar(b); if (!melhor || menor(p, mp)) { melhor = b; mp = p; par = [f, s]; lista = l; preM = pre; } };
-  if (!ok.length) for (const lim of lims) { const b = copiaPre(preLongos(longos, m, k, r, lim)), p = pontuar(b); if (!melhor || menor(p, mp)) { melhor = b; mp = p; } }
+  const splits = cnc ? [null] : ['SAS', 'LAS', 'H', 'V'];
+  const melhor = {}, nota = {};
+  let base = null, notaBase = null;
+  let pool = [];
+  const guardar = b => { if (!pool.length || b.length < pool[0].length) pool = [b]; else if (b.length === pool[0].length) { if (pool.length < 60) pool.push(b); else pool[Math.floor(Math.random() * 60)] = b; } };
+  const testar = (b, extra) => {
+    if (!b) return;
+    guardar(b);
+    const ns = notas(b);
+    for (const p of PERFIS) if (!melhor[p] || menor3(ns[p], nota[p])) { melhor[p] = b; nota[p] = ns[p]; }
+    if (extra && (!notaBase || menor3(ns.aprov, notaBase))) { base = extra; notaBase = ns.aprov; }
+  };
+  const juntar = (pre, b) => b && [...copiaPre(pre), ...b];
+  const pres = lims.map(lim => preLongos(longos, m, k, r, lim));
+  if (!ok.length) for (const pre of pres) testar(copiaPre(pre));
   if (ok.length) {
-    for (const lim of lims) { const pre = preLongos(longos, m, k, r, lim); for (const o of ordens) { const l = ok.slice().sort(o); for (const f of fits) for (const s of splits) testar(l, f, s, pre); } }
-    const sorteio = t => { const t0 = Date.now(); let n = 0;
-      while (ok.length > 2 && n < 600 && Date.now() - t0 < t) {
-        n++;
-        const l = lista.slice(), tr = 1 + Math.floor(Math.random() * 3);
-        for (let q = 0; q < tr; q++) { const i = Math.floor(Math.random() * l.length), j = Math.floor(Math.random() * l.length); [l[i], l[j]] = [l[j], l[i]]; }
-        testar(l, par[0], par[1], preM);
-      } };
-    sorteio(mn ? tempo * 0.6 : tempo);
-    if (mn) {
-      const estrito = melhor, pe = mp, guarda = [par, lista, preM];
-      borda = true; melhor = null; mp = null;
-      for (const lim of lims) { const pre = preLongos(longos, m, k, r, lim); for (const o of ordens) { const l = ok.slice().sort(o); for (const f of fits) for (const s of splits) testar(l, f, s, pre); } }
-      sorteio(tempo * 0.4);
-      if (!melhor || melhor.length >= estrito.length) { melhor = estrito; mp = pe; [par, lista, preM] = guarda; }
+    for (const pre of pres) {
+      for (const o of ordens) {
+        const l = ok.slice().sort(o);
+        for (const f of fits) for (const s of splits) testar(cnc ? maxrects(l, W, H, k, f, pre) : guilhotina(l, W, H, k, f, s, pre, mn, false), { l, f, s, pre });
+        if (!cnc && !pre.length) for (const d of ['H', 'V']) for (const g of ['baixa', 'alta', '']) testar(faixasPack(ok, Wu, Hu, k, mn, d, g, o));
+      }
+      if (!cnc && pre.length) for (const d of ['H', 'V']) for (const g of ['baixa', 'alta']) for (const o of ordens.slice(0, 3)) testar(juntar(pre, faixasPack(ok, Wu, Hu, k, mn, d, g, o)));
+    }
+    const t0 = Date.now(); let n = 0;
+    while (base && ok.length > 2 && n < 4000 && Date.now() - t0 < tempo) {
+      n++;
+      const l = base.l.slice(), tr = 1 + Math.floor(Math.random() * 3);
+      for (let q = 0; q < tr; q++) { const i = Math.floor(Math.random() * l.length), j = Math.floor(Math.random() * l.length); [l[i], l[j]] = [l[j], l[i]]; }
+      testar(cnc ? maxrects(l, W, H, k, base.f, base.pre) : guilhotina(l, W, H, k, base.f, base.s, base.pre, mn, false), { ...base, l });
+      if (!cnc && n % 3 === 0) { const o = ordens[n % ordens.length]; const sh = ok.slice().sort((a, b) => o(a, b) || Math.random() - 0.5); testar(faixasPack(sh, Wu, Hu, k, mn, n % 8 < 4 ? 'H' : 'V', ['baixa', 'alta', ''][n % 3], () => 0)); }
+    }
+    if (mn && melhor.aprov) {
+      let bb = null, bn = null;
+      const tb = (b, ex) => { if (!b) return; const ns = notas(b); if (!bn || menor3(ns.aprov, bn)) { bb = ex; bn = ns.aprov; } if (b.length < melhor.aprov.length) guardar(b);
+        if (b.length < melhor.aprov.length) for (const p of PERFIS) if (b.length < melhor[p].length || (b.length === melhor[p].length && menor3(ns[p], nota[p]) && melhor[p].borda)) { melhor[p] = b; nota[p] = ns[p]; b.borda = true; } };
+      for (const pre of pres.slice(0, 2)) for (const o of ordens) { const l = ok.slice().sort(o); for (const f of fits) for (const s of splits) tb(guilhotina(l, W, H, k, f, s, pre, mn, true), { l, f, s, pre }); }
+      const t1 = Date.now(); let q = 0;
+      while (bb && ok.length > 2 && Date.now() - t1 < tempo * 0.4 && q < 3000) { q++; const l = bb.l.slice(), tr = 1 + Math.floor(Math.random() * 3); for (let z = 0; z < tr; z++) { const i = Math.floor(Math.random() * l.length), j = Math.floor(Math.random() * l.length); [l[i], l[j]] = [l[j], l[i]]; } tb(guilhotina(l, W, H, k, bb.f, bb.s, bb.pre, mn, true), { ...bb, l }); }
     }
   }
-  const chapas = (melhor || []).map(b => ({ id: uid(), itens: b.itens.map(i => ({ id: i.id, pid: i.pid, w: i.w, h: i.h, rot: i.rot, x: i.abs ? i.x : +(i.x + r).toFixed(2), y: i.abs ? i.y : +(i.y + r).toFixed(2) })) }));
-  return { chapas, fora: [], naoCabe: naoCabe.map(i => i.id) };
+  const conv = bins => (bins || []).map(b => ({ id: uid(), itens: b.itens.map(i => ({ id: i.id, pid: i.pid, w: i.w, h: i.h, rot: i.rot, x: i.abs ? i.x : +(i.x + r).toFixed(2), y: i.abs ? i.y : +(i.y + r).toFixed(2) })) }));
+  if (!cnc && melhor.aprov) {
+    const nMin = melhor.aprov.length, cand = pool.filter(b => b.length === nMin);
+    if (!cand.includes(melhor.aprov)) cand.push(melhor.aprov);
+    let bF = null, nF = null, bS = null, nS = null;
+    for (const b of cand) {
+      let cortes = 0, sb = 0, okk = true;
+      for (const ch of conv(b)) { const d = decompor(ch.itens, m.comp, m.larg, k, r); if (!d.ok) { okk = false; break; } cortes += d.cortes.length; for (const q of d.sobras) if (Math.min(q.w, q.h) >= 100) sb += (q.w * q.h / 1e6) ** 2; }
+      if (!okk) continue;
+      const f = [cortes, -sb], g = [-sb, cortes];
+      if (!nF || menor3(f, nF)) { bF = b; nF = f; }
+      if (!nS || menor3(g, nS)) { bS = b; nS = g; }
+    }
+    if (bF) melhor.faixas = bF; if (bS) melhor.sobras = bS;
+  }
+  const perfis = {}; for (const p of PERFIS) perfis[p] = { chapas: conv(melhor[p]), fora: [], naoCabe: naoCabe.map(i => i.id) };
+  return { ...perfis.aprov, perfis };
 }
 
-function decompor(itens0, C, L, k, r, dir1 = 'H') {
+
+function decompor(itens0, C, L, k, r, dir1) {
+  if (dir1) return decompor1(itens0, C, L, k, r, dir1);
+  const a = decompor1(itens0, C, L, k, r, 'H'), b = decompor1(itens0, C, L, k, r, 'V');
+  if (a.ok !== b.ok) return a.ok ? a : b;
+  const nota = d => { const sb = d.sobras.filter(q => Math.min(q.w, q.h) >= 50); return [d.cortes.length, -Math.max(0, ...sb.map(q => q.w * q.h)), sb.length]; };
+  const na = nota(a), nb = nota(b);
+  for (let i = 0; i < 3; i++) { if (na[i] < nb[i]) return a; if (nb[i] < na[i]) return b; }
+  return a;
+}
+function decompor1(itens0, C, L, k, r, dir1 = 'H') {
   const cortes = [], sobras = [], faixas = []; let ok = true;
   const semRefilo = itens0.some(it => it.x < r - E || it.y < r - E || it.x + it.w > C - r + E || it.y + it.h > L - r + E);
   const itens = itens0.map(it => { const x0 = Math.max(it.x, r), y0 = Math.max(it.y, r), x1 = Math.min(it.x + it.w, C - r), y1 = Math.min(it.y + it.h, L - r); return { ...it, x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; });
@@ -2287,7 +2445,9 @@ function cfgPlano() { const c = S.cfg[S.maquina]; return { corte: num(c.corte) |
 function gerar(ir = true) {
   const c = cfgPlano(), pl = { assin: assinatura(), maquina: S.maquina, ...c, mats: {} };
   let n = 0;
-  for (const m of S.mats) { const its = instancias(S.pecas, m); if (!its.length) continue; n += its.length; pl.mats[m.id] = otimizar(its, m, c, S.maquina); }
+  const opc = { aprov: {}, faixas: {}, sobras: {} };
+  for (const m of S.mats) { const its = instancias(S.pecas, m); if (!its.length) continue; n += its.length; const r = otimizar(its, m, c, S.maquina); for (const k of PERFIS) opc[k][m.id] = r.perfis[k]; }
+  pl.opcoes = opc; pl.opcao = S.maquina === 'esq' && c.modo === 'faixas' ? 'faixas' : 'aprov'; pl.mats = JSON.parse(JSON.stringify(opc[pl.opcao]));
   if (!n) {
     const temMedidas = S.pecas.some(p => num(p.comp) > 0 && num(p.larg) > 0 && Math.round(num(p.qtd)) > 0);
     aviso(temMedidas ? 'Nenhuma peça cabe nas chapas cadastradas.' : 'Cadastre pelo menos uma peça com quantidade, comprimento e largura.');
@@ -2297,7 +2457,40 @@ function gerar(ir = true) {
   S.plano = pl; ED = { mat: Object.keys(pl.mats)[0], ch: 0, sel: null }; salvar();
   if (!ir) return;
   if (location.hash === '#plano') renderPlano(); else location.hash = 'plano';
+  if (S.maquina !== 'cnc') setTimeout(abrirOpcoes, 60);
 }
+const OPC_T = { aprov: ['Melhor aproveitamento', 'Menos chapas, com a sobra concentrada na última chapa.'], faixas: ['Menos cortes', 'Faixas retas de ponta a ponta, mais rápido de cortar.'], sobras: ['Sobras maiores', 'Sobras inteiras e retas, boas para reaproveitar.'] };
+function resumoOpcao(mats) {
+  const P = S.plano; let ch = 0, area = 0, tot = 0, cortes = 0, maior = 0;
+  for (const [id, pm] of Object.entries(mats)) {
+    const m = mat(id); if (!m) continue;
+    for (const c of pm.chapas) {
+      ch++; tot += m.comp * m.larg; area += areaCh(c);
+      const d = decompor(c.itens, m.comp, m.larg, P.corte, P.refilo);
+      if (d.ok) { cortes += d.cortes.length; for (const q of d.sobras) maior = Math.max(maior, q.w * q.h); }
+    }
+  }
+  return { ch, ap: tot ? area / tot * 100 : 0, cortes, maior: maior / 1e6 };
+}
+function abrirOpcoes() {
+  const P = S.plano; if (!P?.opcoes) { aviso('Gere o plano de novo para ver as opções.'); return; }
+  const vistos = [];
+  $('#opcLista').innerHTML = PERFIS.map((k, i) => {
+    const mats = P.opcoes[k], js = JSON.stringify(Object.values(mats).map(pm => pm.chapas.map(c => c.itens.map(t => [t.pid, Math.round(t.x), Math.round(t.y)]))));
+    const igual = vistos.indexOf(js); vistos.push(js);
+    const r = resumoOpcao(mats), id1 = Object.keys(mats).find(id => mat(id) && mats[id].chapas.length), m = mat(id1), c0 = id1 && mats[id1].chapas[0];
+    const dec = c0 && decompor(c0.itens, m.comp, m.larg, P.corte, P.refilo);
+    const svg = c0 ? svgChapa(c0, m, { k: P.corte, r: P.refilo, cotas: false, sobras: dec?.ok ? dec.sobras.filter(q => q.w >= 20 && q.h >= 20) : [], cortes: dec?.ok ? dec.cortes : null, txt: false }) : '';
+    return `<button class="opc${P.opcao === k ? ' on' : ''}" data-opc="${k}"><span class="ot"><b>${i + 1}. ${OPC_T[k][0]}</b>${P.opcao === k ? '<em>em uso</em>' : ''}</span><span class="od">${OPC_T[k][1]}</span>${igual >= 0 ? `<span class="oi">Mesmo resultado da opção ${igual + 1}.</span>` : ''}<span class="ov">${svg}</span><span class="on2"><span><b>${r.ch}</b> chapas</span><span><b>${fmt(r.ap, 1)}%</b> aproveitamento</span><span><b>${r.cortes}</b> cortes</span><span>maior sobra <b>${fmt(r.maior, 2)} m²</b></span></span></button>`;
+  }).join('');
+  $('#dOpc').showModal();
+}
+$('#opcLista').addEventListener('click', e => {
+  const b = e.target.closest('[data-opc]'); if (!b) return;
+  const P = S.plano, k = b.dataset.opc;
+  if (P.opcao !== k) { marcar(); P.opcao = k; P.mats = JSON.parse(JSON.stringify(P.opcoes[k])); ED = { mat: Object.keys(P.mats)[0], ch: 0, sel: null }; salvar(); renderPlano(); aviso(`Plano “${OPC_T[k][0]}” escolhido.`, 'Desfazer', desfazer); }
+  $('#dOpc').close();
+});
 function marcar() { UNDO.push(JSON.stringify(S.plano)); if (UNDO.length > 80) UNDO.shift(); REDO = []; }
 function desfazer() { if (!UNDO.length) return; REDO.push(JSON.stringify(S.plano)); S.plano = JSON.parse(UNDO.pop()); ED.sel = null; salvar(); renderPlano(); }
 function refazer() { if (!REDO.length) return; UNDO.push(JSON.stringify(S.plano)); S.plano = JSON.parse(REDO.pop()); ED.sel = null; salvar(); renderPlano(); }
@@ -2325,7 +2518,8 @@ function renderPlano() {
   if (nc.length) av += `<div class="aviso e"><span>Ficaram fora por serem maiores que a chapa: ${[...new Set(nc)].map(id => esc(nomeDe(id))).join(', ')}.</span><a class="btn s" href="#pecas">Corrigir medidas</a></div>`;
   $('#plAviso').innerHTML = av;
   $('#avGerar')?.addEventListener('click', () => abrirGerar());
-  $('#plMaq').innerHTML = `${$(`#maq [data-maq="${P.maquina}"] svg`)?.outerHTML || ''}<span><b>${MAQ[P.maquina].nome}</b> · ${P.maquina === 'cnc' ? 'fresa' : 'serra'} ${mm(P.corte)} mm · refilo ${mm(P.refilo)} mm${P.corteMin ? ` · corte mínimo ${mm(P.corteMin)} mm` : ''}</span><button class="lnk" id="trocaMaq">Trocar máquina ou medidas</button>`;
+  $('#plMaq').innerHTML = `${$(`#maq [data-maq="${P.maquina}"] svg`)?.outerHTML || ''}<span><b>${MAQ[P.maquina].nome}</b> · ${P.maquina === 'cnc' ? 'fresa' : 'serra'} ${mm(P.corte)} mm · refilo ${mm(P.refilo)} mm${P.corteMin ? ` · corte mínimo ${mm(P.corteMin)} mm` : ''}</span><button class="lnk" id="trocaMaq">Trocar máquina ou medidas</button>${P.opcoes && P.maquina !== 'cnc' ? `<button class="lnk" id="verOpc">Ver as 3 opções de plano</button>` : ''}`;
+  $('#verOpc')?.addEventListener('click', abrirOpcoes);
   $('#trocaMaq').addEventListener('click', () => abrirGerar());
   let nch = 0, aP = 0, aC = 0, npl = 0, nlay = 0;
   for (const id of mids) { const m = mat(id), pm = P.mats[id]; nch += pm.chapas.length; nlay += grupos(pm).length; aC += pm.chapas.length * m.comp * m.larg; for (const ch of pm.chapas) { aP += areaCh(ch); npl += ch.itens.length; } }
@@ -2509,7 +2703,7 @@ $('#eRef').addEventListener('click', refazer);
 $('#eReot').addEventListener('click', () => {
   const m = MM(); if (!m) return;
   const P = S.plano, its = instancias(S.pecas, m);
-  mudar(() => { P.mats[m.id] = otimizar(its, m, { corte: P.corte, refilo: P.refilo, modo: P.modo }, P.maquina, 600); ED.ch = 0; ED.sel = null; });
+  mudar(() => { const rr = otimizar(its, m, { corte: P.corte, refilo: P.refilo, modo: P.modo, corteMin: P.corteMin || 0 }, P.maquina, 900); P.mats[m.id] = rr.perfis[P.opcao || 'aprov']; if (P.opcoes) for (const q of PERFIS) P.opcoes[q][m.id] = rr.perfis[q]; ED.ch = 0; ED.sel = null; });
   aviso(`Chapas de ${nomeMat(m)} otimizadas de novo.`, 'Desfazer', desfazer);
 });
 function nomeDxf(m, j, n) { return `${slug(S.nome)}-${slug(nomeMat(m))}-layout-${j + 1}${n > 1 ? `-x${n}` : ''}.dxf`; }
