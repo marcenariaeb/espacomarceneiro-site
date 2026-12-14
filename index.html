@@ -3468,5 +3468,21 @@ input,select,textarea{font-family:inherit;border-radius:9px}
   .opc .ov{display:none}
 }
 </style>
+
+<style>
+.menu .mn button{align-items:flex-start;gap:12px;padding-top:12px;padding-bottom:12px;line-height:1.35}
+.menu .mn button svg{width:20px;height:20px;flex-shrink:0}
+.menu .mn button.f{padding-top:10px;padding-bottom:10px}
+.hero li{align-items:flex-start}
+.hero li::before{flex-shrink:0;width:7px;height:7px;margin-top:calc(.775em - 3.5px)}
+#plOn .plmaq svg{flex-shrink:0}
+@media (max-width:1100px){.menu .mn{position:fixed;top:auto;right:auto;left:50%;transform:translateX(-50%);margin-top:6px;min-width:0;width:min(320px,calc(100vw - 32px))}}
+@media (max-width:700px){
+  #plOn .plmaq{display:grid;grid-template-columns:34px auto minmax(0,1fr);column-gap:12px;row-gap:0;align-items:start}
+  #plOn .plmaq>svg{grid-column:1;grid-row:1 / span 3;margin-top:2px}
+  #plOn .plmaq>span{grid-column:2 / -1}
+  #plOn .plmaq>.lnk{grid-column:2 / -1;justify-self:start;padding-left:0;min-height:36px}
+}
+</style>
 </body>
 </html>
