@@ -1,0 +1,6 @@
+# Espaço Marceneiro - espacomarceneiro.com.br
+# © 2026 Marcenaria Espaço Brasileiro. Todos os direitos reservados.
+# Proibido o uso deste site, do código, do catálogo de chapas e das imagens
+# para treinamento, ajuste ou alimentação de modelos de inteligência artificial.
+User-Agent: *
+Disallow: /

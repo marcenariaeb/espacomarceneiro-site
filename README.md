@@ -1,3 +1,5 @@
-# espacomarceneiro.com.br
+# Espaço Marceneiro
 
-Site do Espaço Marceneiro: plano de corte gratuito para marceneiros.
+© 2026 Marcenaria Espaço Brasileiro. Todos os direitos reservados.
+
+Software proprietário. Não é open source. Consulte o arquivo LICENSE.
