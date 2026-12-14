@@ -350,6 +350,7 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
             <tbody id="tbP"></tbody>
           </table>
         </div>
+        <button class="btn p add-fim" id="bAddFim" type="button">+ Inserir peça</button>
         <p class="dica" id="pDica">Dica: <kbd>Ctrl</kbd> + <kbd>D</kbd> duplica a peça · <kbd>Enter</kbd> insere uma nova peça · <kbd>↑</kbd> <kbd>↓</kbd> trocam de linha. C é a medida no sentido do veio.</p>
         <div class="tot">
           <div id="tot"></div>
@@ -697,7 +698,7 @@ dialog::backdrop{background:rgba(8,42,48,.4);backdrop-filter:blur(7px);-webkit-b
   <div class="dlg">
     <div class="ch" style="margin:0"><h2 id="dFitaT">Lados com fita</h2><button class="ic" id="fFechar" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="hint" id="fPeca"></p>
-    <label class="fld" style="margin:0"><span>Fita</span><select id="fTipo"></select></label>
+    <label class="fld" style="margin:0"><span>Fita (digite para buscar a cor)</span><input id="fTipoTxt" data-list="fitaLista" autocomplete="off" spellcheck="false" placeholder="Ex.: pau ferro"><select id="fTipo" hidden tabindex="-1" aria-hidden="true"></select></label><datalist id="fitaLista"></datalist>
     <div class="fdiag" id="fDiag">
       <button class="fl t" data-l="0">C1</button>
       <button class="fl e" data-l="2">L1</button>
@@ -2042,7 +2043,7 @@ function renderPecas() {
   $('#pNome').value = S.nome || '';
   atualizarLimitesTabela();
   const vazio = !S.pecas.length;
-  $('#pVazio').hidden = !vazio; $('#pTab').hidden = vazio; $('#pDica').hidden = vazio;
+  $('#pVazio').hidden = !vazio; $('#pTab').hidden = vazio; $('#pDica').hidden = vazio; $('#bAddFim').hidden = vazio;
   const ids = new Set(S.pecas.map(p => String(p.id)));
   selectedPieces = new Set([...selectedPieces].filter(id => ids.has(id)));
   $('#tbP').innerHTML = S.pecas.map(linha).join('');
@@ -2266,6 +2267,7 @@ function sugAbrir(inp) {
   if (!SUG.box) { SUG.box = document.createElement('div'); SUG.box.className = 'cmb-box'; document.body.append(SUG.box);
     SUG.box.addEventListener('mousedown', e => e.preventDefault());
     SUG.box.addEventListener('click', e => { const b = e.target.closest('[data-si]'); if (b) sugEscolher(+b.dataset.si); }); }
+  const host = inp.closest('dialog') || document.body; if (SUG.box.parentNode !== host) host.append(SUG.box);
   const dl = document.getElementById(inp.dataset.list), todos = dl ? [...dl.options].map(o => o.value) : [];
   const q = norm(inp.value).split(/\s+/).filter(Boolean);
   SUG.itens = todos.filter(t => q.every(x => norm(t).includes(x))).slice(0, 40); SUG.ativo = 0;
@@ -2346,6 +2348,7 @@ function novaPeca() {
 }
 const inserir = () => { novaPeca(); focar(S.pecas.length - 1, 'qtd'); };
 $('#bAdd').addEventListener('click', inserir);
+$('#bAddFim').addEventListener('click', inserir);
 $('#bAdd2').addEventListener('click', inserir);
 $('#bColar2').addEventListener('click', () => abrirImp('colar'));
 $('#bPromobVazio').addEventListener('click', () => abrirImp('promob'));
@@ -2425,12 +2428,28 @@ $('#mImp').addEventListener('click', e => { const b = e.target.closest('[data-im
 document.addEventListener('click', e => { for (const d of $$('details.menu[open]')) if (!d.contains(e.target)) d.open = false; });
 $('#bGerar').addEventListener('click', () => abrirGerar());
 
+let FITAS_CAT = null;
+function fitasCatalogo() {
+  if (!FITAS_CAT) { const vis = new Set(); FITAS_CAT = []; for (const r of CATALOGO_MDF) { const k = norm(r.marca + '|' + r.cor); if (vis.has(k)) continue; vis.add(k); FITAS_CAT.push(`Fita 22 mm ${r.cor} · ${r.marca}`); } FITAS_CAT.sort((a, b) => a.localeCompare(b, 'pt')); }
+  return FITAS_CAT;
+}
+function fitaPorNome(t) {
+  t = String(t || '').trim(); if (!t) return null;
+  const f = S.fitas.find(x => norm(x.nome) === norm(t)); if (f) return f.id;
+  const nova = { id: uid(), nome: t }; S.fitas.push(nova);
+  if (typeof renderFitas === 'function') try { renderFitas(); } catch (e) {}
+  return nova.id;
+}
 let FD = null;
 function abrirFita(i) {
   const p = S.pecas[i];
   FD = { i, lados: p.fita.slice() };
   $('#fPeca').textContent = `Peça ${i + 1}${p.nome ? ' · ' + p.nome : ''} · ${mm(num(p.comp) || 0)} × ${mm(num(p.larg) || 0)} mm`;
   $('#fTipo').innerHTML = S.fitas.map(f => `<option value="${esc(f.id)}"${f.id === p.fitaId ? ' selected' : ''}>${esc(f.nome)}</option>`).join('');
+  $('#fTipoTxt').value = fita(p.fitaId)?.nome || '';
+  const m = mat(p.mat), proj = S.fitas.map(f => f.nome), cat = fitasCatalogo();
+  const sug = m && m.cor ? cat.filter(t => norm(t).includes(norm(m.cor))) : [];
+  $('#fitaLista').innerHTML = [...new Set([...proj, ...sug, ...cat])].map(t => `<option value="${esc(t)}"></option>`).join('');
   desenhaFita(); $('#dFita').showModal();
 }
 function desenhaFita() {
@@ -2446,7 +2465,7 @@ $('#fTodos').addEventListener('click', () => { FD.lados = [1, 1, 1, 1]; desenhaF
 $('#fNenhum').addEventListener('click', () => { FD.lados = [0, 0, 0, 0]; desenhaFita(); });
 $('#fFechar').addEventListener('click', () => $('#dFita').close());
 $('#fOk').addEventListener('click', () => {
-  const p = S.pecas[FD.i]; p.fita = FD.lados.slice(); p.fitaId = $('#fTipo').value; mexeu();
+  const p = S.pecas[FD.i]; p.fita = FD.lados.slice(); p.fitaId = fitaPorNome($('#fTipoTxt').value) || $('#fTipo').value; mexeu();
   const tr = $(`#tbP tr.pr[data-i="${FD.i}"]`); if (tr) atualizarLinha(tr);
   totais(); $('#dFita').close(); tr?.querySelector('[data-a=fita]')?.focus();
 });
@@ -3748,6 +3767,13 @@ html body .pd-txt{white-space:pre-wrap;font:500 14px/1.55 var(--f-ui);background
  html body #tot b{font-size:16px!important}
  html body #tot span{font-size:12.5px}
  html body #tot .e,html body #tot .a{white-space:normal}
+}
+
+html body .add-fim{display:none}
+html body .add-fim[hidden]{display:none!important}
+@media (max-width:700px){
+ html body .add-fim{display:flex;width:100%;height:46px;min-height:46px;margin:14px 0 4px;font-size:15px}
+ html body .card .ch .tb #bAdd{display:none}
 }
 </style>
 </body>
