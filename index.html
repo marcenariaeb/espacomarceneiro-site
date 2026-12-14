@@ -3682,6 +3682,38 @@ html body .bx-alerta b{color:light-dark(#7f1414,#ffd0d0)}
 html body .tot-b{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 html body .pd-txt{white-space:pre-wrap;font:500 14px/1.55 var(--f-ui);background:light-dark(#f3f7f4,#17221c);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0 4px;max-height:260px;overflow:auto;user-select:all}
 @media (max-width:560px){html body .tot-b{width:100%}html body .tot-b .btn{flex:1 1 100%}}
+
+@media (max-width:700px){
+ html body .card .ch{flex-direction:column;align-items:stretch;gap:12px}
+ html body .card .ch .tb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+ html body .card .ch .tb>*{width:100%;min-width:0}
+ html body .card .ch .tb #pBusca{grid-column:1/-1}
+ html body .card .ch .tb #bAdd{grid-column:1/-1}
+ html body .card .ch .tb :is(input,select,.btn,summary.btn){height:42px;min-height:42px;font-size:14.5px}
+ html body .card .ch .tb .menu{display:block}html body .card .ch .tb .menu>summary{width:100%}
+ html body #pDica{display:none}
+ html body #tbP{display:flex!important;flex-direction:column;gap:10px;padding:2px 0}
+ html body #tbP tr.pr{grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-template-areas:"n nome nome nome nome nome" "q q c c l l" "mat mat mat mat mat mat" "fita fita fita gira ac ac"!important;gap:10px 8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 1px 2px rgba(20,50,35,.06)}
+ html body #tbP tr.pr .row-select input{width:20px!important;height:20px!important;margin:0}
+ html body #tbP tr.pr.on{border-color:#8fbf9c;box-shadow:0 0 0 2px rgba(143,191,156,.35)}
+ html body #tbP tr.pr>td{background:none!important}
+ html body #tbP tr.pr>td:nth-child(1){align-self:center}
+ html body #tbP tr.pr .row-select{display:flex;align-items:center;gap:6px;font:700 15px var(--f-ui);color:var(--mut)}
+ html body #tbP tr.pr>td:nth-child(8) input{font-weight:600;text-align:left}
+ html body #tbP tr.pr>td:nth-child(9){align-self:center;display:flex;gap:4px;justify-content:flex-end}
+ html body #tbP tr.pr>td:nth-child(5){display:flex;justify-content:center}
+ html body #tbP tr.pr>td:nth-child(n+2):nth-child(-n+4)::before{font-size:12px;margin-bottom:4px}
+ html body #tbP tr.pr>td:nth-child(6)::before{content:"Chapa";display:block;text-align:left;font-size:12px;color:var(--mut);margin-bottom:4px}
+ html body #tbP tr.pr :is(input,select){height:42px;font-size:15px}
+ html body #tbP tr.pr .fb{height:42px;width:100%;justify-content:flex-start;gap:10px;padding:0 12px}
+ html body #tbP tr.pr .fb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ html body #tbP tr.pr .gb{height:42px;width:46px}
+ html body #tbP tr.pr .ac .ic{width:40px;height:40px}
+ html body #tbP tr.msg>td{padding:0 4px;background:none}
+ html body .tot{gap:14px}
+ html body #tot{display:flex;flex-wrap:wrap;gap:4px 16px}
+ html body #tot b{font-size:20px}
+}
 </style>
 </body>
 </html>
