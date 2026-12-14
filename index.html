@@ -287,6 +287,19 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
   .gb svg{width:22px;height:22px}
   .gb[aria-pressed=true]{color:var(--lk);border-color:var(--lk)}
   .gb[aria-pressed=false]{color:var(--acc2);border-color:var(--acc2);border-style:dashed}
+  .gb.inv{color:#b45309;border-color:#b45309;border-style:solid}
+  #tbP tr.pr.vinv{box-shadow:inset 4px 0 0 #b45309}
+  .gmenu{position:fixed;z-index:300;min-width:250px;max-width:calc(100vw - 16px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:6px;display:grid;gap:2px}
+  .gmenu .gm-h{margin:6px 10px 2px;font-size:12px;color:var(--mut)}
+  .gmenu .gm-n{margin:6px 10px;font-size:13px;color:var(--mut)}
+  .gmenu button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;cursor:pointer;font-size:14px;color:inherit;line-height:1.3}
+  .gmenu button:hover{background:rgba(0,0,0,.05)}
+  .gmenu button:focus-visible{outline:2px solid var(--lk);outline-offset:-2px}
+  .gmenu button::before{content:"";flex:none;width:14px;height:14px;border:2px solid currentColor;border-radius:50%;opacity:.6}
+  .gmenu button[role=menuitemcheckbox]::before{border-radius:4px}
+  .gmenu button[aria-checked=true]::before{opacity:1;background:radial-gradient(currentColor 0 3px,transparent 4px)}
+  .gmenu button[role=menuitemcheckbox][aria-checked=true]::before{background:currentColor;box-shadow:inset 0 0 0 2px var(--card)}
+  .gmenu button[aria-checked=true]{font-weight:600;color:var(--lk)}
   .gb:disabled{opacity:.45;cursor:default;border-style:solid;color:var(--mut);border-color:var(--line)}
   .fb{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:600 15px EMSans,sans-serif;cursor:pointer;white-space:nowrap;width:190px;overflow:hidden;text-align:left}
   .fb span{overflow:hidden;text-overflow:ellipsis}.fb svg{width:30px;height:20px;flex:none}
@@ -595,7 +608,7 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
       <details><summary>Qual espessura de serra eu coloco?</summary><p>A do disco que está na máquina. O site usa 3,2 mm na esquadrejadeira, 4,4 mm na seccionadora e fresa de 6 mm na CNC como valores iniciais. Ajuste conforme a ferramenta instalada; esse espaço é considerado entre as peças.</p></details>
       <details><summary>O que é o refilo?</summary><p>É a faixa tirada de cada borda da chapa para deixar o canto no esquadro e limpar batidas. O plano usa a área de dentro do refilo. Uma peça do tamanho da chapa inteira, como 2750 mm numa chapa de 2750, sai sem refilo naquele sentido, e o site avisa na linha da peça.</p></details>
       <details><summary>E se a peça for maior que a chapa?</summary><p>A linha fica vermelha e a peça não entra no plano. Divida a peça em duas e faça a emenda no encontro dos montantes.</p></details>
-      <details><summary>Como funciona o veio?</summary><p>Marque “veio” na chapa madeirada. Nas peças, o C (comprimento) é sempre a medida no sentido do veio. Na coluna Gira, a peça de chapa com veio já começa travada no veio; clique no botão para deixar que ela gire no plano.</p></details>
+      <details><summary>Como funciona o veio?</summary><p>Marque “veio” na chapa madeirada. Nas peças, o C (comprimento) é sempre a medida no sentido do veio. Na coluna Gira, clique no botão para escolher: segue o veio da chapa (padrão nas chapas com veio), veio invertido (troca C e L, com confirmação) ou giro automático, que pode ser desligado peça a peça.</p></details>
       <details><summary>O que é um layout?</summary><p>É um jeito de cortar a chapa. Quando duas ou mais chapas saem iguais, o site junta tudo num layout só e mostra quantas vezes produzir, como “Produzir 3×”.</p></details>
       <details><summary>Posso mudar o plano depois de gerado?</summary><p>Pode. Arraste as peças, gire, mande para outra chapa ou tire do plano. O site avisa quando duas peças ficam sobrepostas e, na esquadrejadeira e na seccionadora, quando o arranjo não sai em cortes de ponta a ponta.</p></details>
       <details><summary>Como levo o plano para a CNC?</summary><p>Escolha CNC como máquina, gere o plano e baixe o DXF de cada chapa, ou de todas de uma vez no Relatório. O arquivo traz o contorno da chapa e das peças em camadas separadas, em milímetros.</p></details>
@@ -1030,9 +1043,9 @@ function instancias(pecas, mat) {
   const r = [];
   for (const p of pecas) {
     if (p.mat !== mat.id) continue;
-    const c = num(p.comp), l = num(p.larg), q = Math.round(num(p.qtd));
+    const [c, l] = dimsPeca(p, mat), q = Math.round(num(p.qtd));
     if (!(c > 0 && l > 0 && q > 0)) continue;
-    for (let n = 0; n < q; n++) r.push({ id: p.id + '.' + n, pid: p.id, c, l, gira: !(mat.veio && p.veio) });
+    for (let n = 0; n < q; n++) r.push({ id: p.id + '.' + n, pid: p.id, c, l, gira: podeGirar(p, mat) });
   }
   return r;
 }
@@ -1974,12 +1987,84 @@ const ICO = {
   gira: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>',
   veio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 7c4-2 8 2 18 0M3 12c5-2 9 2 18 0M3 17c4-2 8 2 18 0"/></svg>'
 };
+function travado(p, m) { return !!(m?.veio && p?.veio); }
+function invertido(p, m) { return travado(p, m) && !!p?.inv; }
+function podeGirar(p, m) { return !travado(p, m) && p?.giro !== false; }
+function dimsPeca(p, m) { const c = num(p.comp), l = num(p.larg); return invertido(p, m) ? [l, c] : [c, l]; }
+function rotuloGiro(p, m) {
+  if (!m) return 'Escolha a chapa primeiro';
+  if (invertido(p, m)) return 'Veio invertido: C e L trocados';
+  if (travado(p, m)) return 'Segue o veio da chapa: não gira';
+  return podeGirar(p, m) ? 'Giro automático ligado' : 'Giro automático desligado: a peça fica como digitada';
+}
+let gMenu = null;
+function fecharGiro() {
+  if (!gMenu) return;
+  gMenu.el.remove(); gMenu.btn.setAttribute('aria-expanded', 'false'); gMenu = null;
+  document.removeEventListener('pointerdown', foraGiro, true);
+  document.removeEventListener('keydown', escGiro, true);
+  window.removeEventListener('scroll', fecharGiro, true);
+  window.removeEventListener('resize', fecharGiro);
+}
+function foraGiro(e) { if (gMenu && !gMenu.el.contains(e.target) && !gMenu.btn.contains(e.target)) fecharGiro(); }
+function escGiro(e) { if (e.key !== 'Escape' || !gMenu) return; e.preventDefault(); e.stopPropagation(); const b = gMenu.btn; fecharGiro(); b.focus(); }
+function conteudoGiro(p, m) {
+  const inv = invertido(p, m), segue = travado(p, m) && !inv, giro = podeGirar(p, m);
+  const grao = m.veio
+    ? `<div class="gm-h">Veio da chapa</div><button type="button" role="menuitemradio" aria-checked="${segue}" data-gm="segue">Segue o veio da chapa</button><button type="button" role="menuitemradio" aria-checked="${inv}" data-gm="inv">Veio invertido (troca C e L)</button>`
+    : '<p class="gm-n">Chapa sem veio: a peça pode girar.</p>';
+  return `${grao}<button type="button" role="menuitemcheckbox" aria-checked="${giro}" data-gm="giro">Giro automático</button>`;
+}
+function abrirGiro(btn, i) {
+  const mesmo = gMenu && gMenu.btn === btn;
+  fecharGiro();
+  if (mesmo) return;
+  const p = S.pecas[i], m = mat(p.mat);
+  if (!m) return;
+  const el = document.createElement('div');
+  el.className = 'gmenu'; el.setAttribute('role', 'menu'); el.setAttribute('aria-label', `Veio e giro da peça ${i + 1}`);
+  el.innerHTML = conteudoGiro(p, m);
+  el.addEventListener('click', e => { const b = e.target.closest('[data-gm]'); if (b) aplicarGiro(b.dataset.gm, i, btn); });
+  (btn.closest('dialog[open]') || document.body).appendChild(el);
+  gMenu = { el, btn };
+  btn.setAttribute('aria-expanded', 'true');
+  const r = btn.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight, acima = r.top - h - 8;
+  el.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
+  el.style.top = (acima >= 8 ? acima : Math.min(r.bottom + 8, innerHeight - h - 8)) + 'px';
+  document.addEventListener('pointerdown', foraGiro, true);
+  document.addEventListener('keydown', escGiro, true);
+  window.addEventListener('scroll', fecharGiro, true);
+  window.addEventListener('resize', fecharGiro);
+  el.querySelector('button')?.focus({ preventScroll: true });
+}
+function aplicarGiro(acao, i, btn) {
+  const p = S.pecas[i], m = mat(p.mat), tr = btn.closest('tr.pr');
+  fecharGiro();
+  if (!m) return;
+  const fim = () => { if (tr?.isConnected) atualizarLinha(tr); mexeu(); totais(); };
+  if (acao === 'segue') { p.veio = true; p.inv = false; fim(); return; }
+  if (acao === 'inv') {
+    const c = num(p.comp), l = num(p.larg);
+    if (!(c > 0 && l > 0)) { aviso('Digite C e L da peça antes de inverter o veio.'); return; }
+    if (!cabeReal({ c: l, l: c, gira: false }, m)) {
+      aviso(`Não é possível inverter o veio: com C e L trocados (${l} × ${c} mm) a peça passa dos limites da chapa de ${m.comp} × ${m.larg} mm no sentido do veio.`);
+      return;
+    }
+    aviso(`Veio invertido: a peça vai na chapa com ${l} mm no sentido do veio. Confirmar?`, 'Confirmar inversão', () => { p.veio = true; p.inv = true; p.giro = false; fim(); });
+    return;
+  }
+  if (acao === 'giro') {
+    if (podeGirar(p, m)) p.giro = false;
+    else { p.giro = true; p.veio = false; p.inv = false; }
+    fim();
+  }
+}
 function validar(p) {
-  const m = mat(p.mat), c = num(p.comp), l = num(p.larg);
-  if (!m || !(c > 0 && l > 0)) return { t: '', msg: '' };
-  const cfg = S.cfg[S.maquina], k = num(cfg.corte) || 0, r = num(cfg.refilo) || 0, gira = !(m.veio && p.veio);
+  const m = mat(p.mat), c0 = num(p.comp), l0 = num(p.larg);
+  if (!m || !(c0 > 0 && l0 > 0)) return { t: '', msg: '' };
+  const cfg = S.cfg[S.maquina], k = num(cfg.corte) || 0, r = num(cfg.refilo) || 0, gira = podeGirar(p, m), [c, l] = dimsPeca(p, m);
   if (!cabeReal({ c, l, gira }, m)) {
-    if (!gira && cabeReal({ c, l, gira: true }, m)) return { t: 'erro', msg: `Com veio a peça não gira e passa da chapa de ${m.comp} × ${m.larg} mm. Confira o sentido do veio.` };
+    if (!gira && cabeReal({ c, l, gira: true }, m)) return { t: 'erro', msg: travado(p, m) ? `Com veio a peça não gira e passa da chapa de ${m.comp} × ${m.larg} mm. Confira o sentido do veio.` : `Com o giro desligado a peça não cabe na chapa de ${m.comp} × ${m.larg} mm. Ligue o giro automático ou confira as medidas.` };
     return { t: 'erro', msg: `Maior que a chapa real de ${m.comp} × ${m.larg} mm. Divida a peça e faça emenda.` };
   }
   if (!cabe({ c, l, gira }, m.comp - 2 * r + k, m.larg - 2 * r + k, k)) {
@@ -2046,13 +2131,13 @@ function msgLinha(v, i, z) {
   return v.t ? `<tr class="msg ${v.t}${z ? ' z' : ''}${i === selRow ? ' on' : ''}" data-m="${i}"><td></td><td colspan="8"><span class="mtx ${v.t}">${ICO.alerta}${esc(v.msg)}</span></td></tr>` : '';
 }
 function linha(p, i) {
-  const v = validar(p), m = mat(p.mat), z = i % 2 === 1, pode = !(m?.veio && p.veio);
-  return `<tr data-i="${i}" class="pr ${v.t}${z ? ' z' : ''}${i === selRow ? ' on' : ''}">
+  const v = validar(p), m = mat(p.mat), z = i % 2 === 1, pode = podeGirar(p, m), inv = invertido(p, m);
+  return `<tr data-i="${i}" class="pr ${v.t}${z ? ' z' : ''}${i === selRow ? ' on' : ''}${inv ? ' vinv' : ''}">
     <td class="n selcell"><label class="row-select"><input type="checkbox" data-select-row="${esc(p.id)}" aria-label="Selecionar peça ${i + 1}"${selectedPieces.has(String(p.id)) ? ' checked' : ''}><span>${i + 1}</span></label></td>
     <td><input data-k="qtd" class="q" inputmode="numeric" value="${esc(vIn(p.qtd))}" aria-label="Quantidade da peça ${i + 1}" style="width:62px"></td>
     <td><input data-k="comp" class="nm" inputmode="decimal" value="${esc(vIn(p.comp))}" placeholder="até ${m?.comp ?? ''}" aria-label="Comprimento da peça ${i + 1}" style="width:96px"></td>
     <td><input data-k="larg" class="nm" inputmode="decimal" value="${esc(vIn(p.larg))}" placeholder="até ${m?.larg ?? ''}" aria-label="Largura da peça ${i + 1}" style="width:96px"></td>
-    <td><button type="button" class="gb" data-a="gira" aria-pressed="${pode}"${m?.veio ? '' : ' disabled'} aria-label="Peça ${i + 1} pode girar no plano" title="${m?.veio ? (pode ? 'Pode girar (ignora o veio)' : 'Segue o veio: não gira') : 'Chapa sem veio: a peça pode girar'}">${pode ? ICO.gira : ICO.veio}</button></td>
+    <td><button type="button" class="gb${inv ? ' inv' : ''}" data-a="gira" aria-haspopup="menu" aria-expanded="false" aria-pressed="${pode}"${m ? '' : ' disabled'} aria-label="Peça ${i + 1}: veio e giro" title="${esc(rotuloGiro(p, m))}">${travado(p, m) ? ICO.veio : ICO.gira}</button></td>
     <td class="tdmat"><div class="cmb"><input class="cmb-i" data-cmb value="${esc(rotMat(m))}" autocomplete="off" spellcheck="false" aria-label="Chapa da peça ${i + 1}. Digite para buscar" title="${esc(rotMat(m))}"><select data-k="mat" hidden tabindex="-1" aria-hidden="true">${optsMat(p.mat)}</select></div></td>
     <td><button type="button" class="fb" data-a="fita" aria-label="Fita de borda da peça ${i + 1}: ${esc(rotFita(p))}" title="${esc(rotFita(p))}">${miniFita(p.fita)}<span>${esc(rotFita(p))}</span></button></td>
     <td><input data-k="nome" data-list="nomesLista" data-min="3" autocomplete="off" spellcheck="false" value="${esc(p.nome)}" placeholder="Função da peça" aria-label="Função da peça ${i + 1}" style="min-width:150px"></td>
@@ -2084,9 +2169,9 @@ function atualizarLinha(tr) {
   const m = mat(p.mat);
   tr.querySelector('[data-k=comp]').placeholder = 'até ' + (m?.comp ?? '');
   tr.querySelector('[data-k=larg]').placeholder = 'até ' + (m?.larg ?? '');
-  const g = tr.querySelector('[data-a=gira]'), pode = !(m?.veio && p.veio);
-  g.disabled = !m?.veio; g.setAttribute('aria-pressed', pode); g.innerHTML = pode ? ICO.gira : ICO.veio;
-  g.title = m?.veio ? (pode ? 'Pode girar (ignora o veio)' : 'Segue o veio: não gira') : 'Chapa sem veio: a peça pode girar';
+  const g = tr.querySelector('[data-a=gira]'), inv = invertido(p, m);
+  g.disabled = !m; g.setAttribute('aria-pressed', podeGirar(p, m)); g.classList.toggle('inv', inv); tr.classList.toggle('vinv', inv);
+  g.innerHTML = travado(p, m) ? ICO.veio : ICO.gira; g.title = rotuloGiro(p, m);
   const fb = tr.querySelector('[data-a=fita]'); fb.innerHTML = `${miniFita(p.fita)}<span>${esc(rotFita(p))}</span>`; fb.title = rotFita(p);
 }
 function totais() {
@@ -2163,7 +2248,7 @@ $('#resultadoCatalogoMdf').addEventListener('click', e => {
 $('#mats').addEventListener('input', e => {
   const row = e.target.closest('.mrow'), k = e.target.dataset.k; if (!row || !k) return;
   const m = mat(row.dataset.m);
-  if (k === 'veio') m.veio = e.target.checked;
+  if (k === 'veio') { m.veio = e.target.checked; renderPecas(); }
   else if (k === 'nome') { pickChapa(e.target, m); return; }
   else { const v = num(e.target.value); if (v > 0) m[k] = v; }
   mexeu();
@@ -2337,7 +2422,7 @@ tb.addEventListener('input', e => {
   if (e.target.matches('.cmb-i')) { cmbAbrir(e.target, true); return; }
   const tr = e.target.closest('tr.pr'), k = e.target.dataset.k; if (!tr || !k) return;
   const p = S.pecas[+tr.dataset.i];
-  if (k === 'mat') { if (e.target.value === '__nova') { e.target.value = p.mat; abrirChapas('ch', true); return; } p.mat = e.target.value; const m = mat(p.mat); if (m?.veio) p.veio = true; }
+  if (k === 'mat') { if (e.target.value === '__nova') { e.target.value = p.mat; abrirChapas('ch', true); return; } p.mat = e.target.value; const m = mat(p.mat); p.inv = false; if (m?.veio) p.veio = true; }
   else if (k === 'nome') p.nome = e.target.value;
   else p[k] = num(e.target.value) >= 0 ? num(e.target.value) : e.target.value;
   if (k !== 'nome') atualizarLinha(tr);
@@ -2354,7 +2439,7 @@ tb.addEventListener('click', e => {
   marcarLinha(i);
   if (!a) return;
   const p = S.pecas[i];
-  if (a.dataset.a === 'gira') { p.veio = !p.veio; atualizarLinha(tr); mexeu(); totais(); }
+  if (a.dataset.a === 'gira') { abrirGiro(a, i); return; }
   if (a.dataset.a === 'fita') abrirFita(i);
   if (a.dataset.a === 'dup') duplicar(i);
   if (a.dataset.a === 'del') abrirConfirmacaoExclusao([S.pecas[i].id]);
@@ -2550,6 +2635,8 @@ function resumoGerar() {
   let q = 0, e = 0; const ms = new Set();
   for (const p of S.pecas) { if (!(num(p.comp) > 0 && num(p.larg) > 0)) continue; const n = Math.round(num(p.qtd)) || 0; q += n; ms.add(p.mat); if (validar(p).t === 'erro') e += n; }
   $('#gRes').innerHTML = `<span><b>${q}</b> peça${q === 1 ? '' : 's'}</span><span><b>${ms.size}</b> tipo${ms.size === 1 ? '' : 's'} de chapa</span>${e ? `<span class="e">${e} peça${e > 1 ? 's' : ''} fora dos limites da máquina ou da chapa</span>` : ''}`;
+  const nv = S.pecas.filter(p => num(p.comp) > 0 && num(p.larg) > 0 && invertido(p, mat(p.mat))).reduce((s, p) => s + (Math.round(num(p.qtd)) || 0), 0);
+  if (nv) $('#gRes').insertAdjacentHTML('beforeend', '<span style="color:#b45309"><b>' + nv + '</b> com veio invertido: confira no plano antes de gerar</span>');
   $('#gOk').disabled = !q;
 }
 function abrirGerar() {
@@ -2754,7 +2841,7 @@ function info(bad, dec) {
   let h = '';
   if (it) {
     const p = peca(it.pid);
-    h += `<span><b>${esc(nomeDe(it.pid))}</b> <span class="nm">${mm(it.w)} × ${mm(it.h)} mm</span> · x ${mm(it.x)}, y ${mm(it.y)}${it.rot ? ' · girada' : ''}${m.veio && p?.veio ? ' · segue o veio' : ''}</span>`;
+    h += `<span><b>${esc(nomeDe(it.pid))}</b> <span class="nm">${mm(it.w)} × ${mm(it.h)} mm</span> · x ${mm(it.x)}, y ${mm(it.y)}${it.rot ? ' · girada' : ''}${invertido(p, m) ? ' · veio invertido' : travado(p, m) ? ' · segue o veio' : ''}</span>`;
   } else h += '<span class="hint">Clique numa peça para selecionar. As outras iguais a ela ficam em azul claro.</span>';
   if (bad?.size) h += `<span class="e">${bad.size} peça${bad.size > 1 ? 's' : ''} sobreposta${bad.size > 1 ? 's' : ''} ou fora da chapa</span>`;
   else if (dec?.ok) h += `<span class="k">Cortes de ponta a ponta: ok</span>`;
@@ -2820,7 +2907,7 @@ $('#eDel').addEventListener('click', () => mudar(() => { PM().chapas.splice(ED.c
 function girar() {
   const it = itemSel(); if (!it) return;
   const p = peca(it.pid);
-  if (MM().veio && p?.veio) { aviso('Esta peça segue o veio e não pode girar.'); return; }
+  if (!podeGirar(p, MM())) { aviso(invertido(p, MM()) ? 'Esta peça tem o veio invertido e não pode girar.' : travado(p, MM()) ? 'Esta peça segue o veio e não pode girar.' : 'Giro automático desligado nesta peça. Ligue-o no botão Gira.'); return; }
   const m = MM(), P = S.plano, outros = CH().itens.filter(i => i !== it);
   const pos = posLivre(it.h, it.w, it.x, it.y, outros, m.comp, m.larg, P.corte, P.refilo);
   if (!pos) { aviso('Girada, esta peça não cabe nesta chapa.'); return; }
@@ -2832,7 +2919,7 @@ function tirar() {
 }
 function colocar(peca0, alvo) {
   const m = MM(), P = S.plano, ch = PM().chapas[alvo], p = peca(peca0.pid);
-  const pos = encaixar(ch.itens, peca0.w, peca0.h, m.comp, m.larg, P.corte, P.refilo, !(m.veio && p?.veio));
+  const pos = encaixar(ch.itens, peca0.w, peca0.h, m.comp, m.larg, P.corte, P.refilo, podeGirar(p, m));
   if (!pos) return null;
   const novo = { id: peca0.id, pid: peca0.pid, x: pos.x, y: pos.y, w: pos.troca ? peca0.h : peca0.w, h: pos.troca ? peca0.w : peca0.h, rot: pos.troca ? !peca0.rot : !!peca0.rot };
   ch.itens.push(novo); return novo;
@@ -2967,7 +3054,7 @@ function relatorio(opcoes = {}) {
     h += `<tr class="gh"><td colspan="8"><b>${esc(m ? nomeMat(m) : 'Sem chapa')}</b> · ${q} peça${q === 1 ? '' : 's'} · ${fmt(a, 2)} m²</td></tr>`;
     doM.forEach(({ p, i }) => {
       const m = mat(p.mat), f = ['C1', 'C2', 'L1', 'L2'].filter((_, j) => p.fita[j]).join(' ');
-      h += `<tr><td>${i + 1}</td><td class="r">${esc(p.qtd)}</td><td class="r">${mm(num(p.comp))}</td><td class="r">${mm(num(p.larg))}</td><td>${esc(m ? nomeMat(m) : '')}</td><td>${m?.veio && p.veio ? 'não (veio)' : 'sim'}</td><td>${f}</td><td>${esc(p.nome)}</td></tr>`;
+      h += `<tr><td>${i + 1}</td><td class="r">${esc(p.qtd)}</td><td class="r">${mm(num(p.comp))}</td><td class="r">${mm(num(p.larg))}</td><td>${esc(m ? nomeMat(m) : '')}</td><td>${invertido(p, m) ? 'não (veio invertido)' : podeGirar(p, m) ? 'sim' : 'não'}</td><td>${f}</td><td>${esc(p.nome)}</td></tr>`;
     }); });
     h += '</tbody></table>';
   }
