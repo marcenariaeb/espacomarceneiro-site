@@ -698,7 +698,7 @@ dialog::backdrop{background:rgba(8,42,48,.4);backdrop-filter:blur(7px);-webkit-b
   <div class="dlg">
     <div class="ch" style="margin:0"><h2 id="dFitaT">Lados com fita</h2><button class="ic" id="fFechar" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="hint" id="fPeca"></p>
-    <label class="fld" style="margin:0"><span>Fita (digite para buscar a cor)</span><input id="fTipoTxt" data-list="fitaLista" autocomplete="off" spellcheck="false" placeholder="Ex.: pau ferro"><select id="fTipo" hidden tabindex="-1" aria-hidden="true"></select></label><datalist id="fitaLista"></datalist>
+    <label class="fld" style="margin:0"><span>Fita (digite para buscar a cor)</span><input id="fTipoTxt" data-list="fitaLista" autocomplete="off" spellcheck="false" placeholder="Ex.: pau ferro"><select id="fTipo" hidden tabindex="-1" aria-hidden="true"></select></label><datalist id="fitaLista"></datalist><datalist id="nomesLista"><option value="Lateral"></option><option value="Base"></option><option value="Divisória"></option><option value="Frente de gaveta"></option><option value="Porta"></option><option value="Prateleira"></option></datalist>
     <div class="fdiag" id="fDiag">
       <button class="fl t" data-l="0">C1</button>
       <button class="fl e" data-l="2">L1</button>
@@ -2029,7 +2029,7 @@ function linha(p, i) {
     <td><button type="button" class="gb" data-a="gira" aria-pressed="${pode}"${m?.veio ? '' : ' disabled'} aria-label="Peça ${i + 1} pode girar no plano" title="${m?.veio ? (pode ? 'Pode girar (ignora o veio)' : 'Segue o veio: não gira') : 'Chapa sem veio: a peça pode girar'}">${pode ? ICO.gira : ICO.veio}</button></td>
     <td class="tdmat"><div class="cmb"><input class="cmb-i" data-cmb value="${esc(rotMat(m))}" autocomplete="off" spellcheck="false" aria-label="Chapa da peça ${i + 1}. Digite para buscar" title="${esc(rotMat(m))}"><select data-k="mat" hidden tabindex="-1" aria-hidden="true">${optsMat(p.mat)}</select></div></td>
     <td><button type="button" class="fb" data-a="fita" aria-label="Fita de borda da peça ${i + 1}: ${esc(rotFita(p))}" title="${esc(rotFita(p))}">${miniFita(p.fita)}<span>${esc(rotFita(p))}</span></button></td>
-    <td><input data-k="nome" value="${esc(p.nome)}" placeholder="Função da peça" aria-label="Função da peça ${i + 1}" style="min-width:150px"></td>
+    <td><input data-k="nome" data-list="nomesLista" data-min="3" autocomplete="off" spellcheck="false" value="${esc(p.nome)}" placeholder="Função da peça" aria-label="Função da peça ${i + 1}" style="min-width:150px"></td>
     <td class="ac"><button class="ic" data-a="dup" aria-label="Duplicar peça ${i + 1}" title="Duplicar (Ctrl + D)">${ICO.dup}</button><button class="ic" data-a="del" aria-label="Excluir peça ${i + 1}">${ICO.del}</button></td>
   </tr>${msgLinha(v, i, z)}`;
 }
@@ -2268,6 +2268,7 @@ function sugAbrir(inp) {
     SUG.box.addEventListener('mousedown', e => e.preventDefault());
     SUG.box.addEventListener('click', e => { const b = e.target.closest('[data-si]'); if (b) sugEscolher(+b.dataset.si); }); }
   const host = inp.closest('dialog') || document.body; if (SUG.box.parentNode !== host) host.append(SUG.box);
+  if (norm(inp.value).replace(/\s/g, '').length < (+inp.dataset.min || 0)) { SUG.box.hidden = true; return; }
   const dl = document.getElementById(inp.dataset.list), todos = dl ? [...dl.options].map(o => o.value) : [];
   const q = norm(inp.value).split(/\s+/).filter(Boolean);
   SUG.itens = todos.filter(t => q.every(x => norm(t).includes(x))).slice(0, 40); SUG.ativo = 0;
@@ -2280,6 +2281,9 @@ function sugMarca() { $$('.cmb-box [data-si]').forEach(b => b.classList.toggle('
 function sugFechar() { if (SUG.box) SUG.box.hidden = true; SUG.inp = null; }
 function sugEscolher(i) { const t = SUG.itens[i], inp = SUG.inp; if (t == null || !inp) return; inp.value = t; sugFechar(); SUG.pula = true; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); SUG.pula = false; }
 document.addEventListener('focusin', e => { if (e.target.matches('input[data-list]')) { sugAbrir(e.target); subirCampo(e.target, sugPos); } });
+document.addEventListener('input', e => { if (!e.target.closest('#tbP')) return; const k = e.target.dataset.k; if (k === 'qtd') e.target.value = e.target.value.replace(/\D/g, ''); else if (k === 'comp' || k === 'larg') e.target.value = e.target.value.replace(/[^0-9.,]/g, ''); });
+document.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('#tbP input')) e.preventDefault(); }, true);
+document.addEventListener('drop', e => { if (e.target.closest && e.target.closest('#tbP')) e.preventDefault(); }, true);
 if (window.visualViewport) { visualViewport.addEventListener('resize', () => { cmbPos(); sugPos(); }); visualViewport.addEventListener('scroll', () => { cmbPos(); sugPos(); }); }
 document.addEventListener('input', e => { if (e.target.matches('input[data-list]') && !SUG.pula) sugAbrir(e.target); });
 document.addEventListener('focusout', e => { if (e.target.matches('input[data-list]')) setTimeout(() => { if (SUG.inp === e.target && document.activeElement !== e.target) sugFechar(); }, 120); });
@@ -2287,7 +2291,7 @@ document.addEventListener('keydown', e => {
   if (!e.target.matches('input[data-list]') || !SUG.box || SUG.box.hidden) return;
   if (e.key === 'ArrowDown') { e.preventDefault(); SUG.ativo = Math.min(SUG.itens.length - 1, SUG.ativo + 1); sugMarca(); }
   else if (e.key === 'ArrowUp') { e.preventDefault(); SUG.ativo = Math.max(0, SUG.ativo - 1); sugMarca(); }
-  else if (e.key === 'Enter') { e.preventDefault(); sugEscolher(SUG.ativo); }
+  else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); sugEscolher(SUG.ativo); }
   else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); sugFechar(); }
 }, true);
 window.addEventListener('scroll', sugPos, true); window.addEventListener('resize', sugPos);
@@ -2441,12 +2445,17 @@ function fitaPorNome(t) {
   return nova.id;
 }
 let FD = null;
+function sugFita(m) {
+  if (!m || !m.cor) return '';
+  const cat = fitasCatalogo(), c = norm(m.cor), f = norm(m.fabricante || '');
+  return cat.find(t => norm(t).includes(c) && (!f || norm(t).includes(f))) || cat.find(t => norm(t).includes(c)) || '';
+}
 function abrirFita(i) {
   const p = S.pecas[i];
   FD = { i, lados: p.fita.slice() };
   $('#fPeca').textContent = `Peça ${i + 1}${p.nome ? ' · ' + p.nome : ''} · ${mm(num(p.comp) || 0)} × ${mm(num(p.larg) || 0)} mm`;
   $('#fTipo').innerHTML = S.fitas.map(f => `<option value="${esc(f.id)}"${f.id === p.fitaId ? ' selected' : ''}>${esc(f.nome)}</option>`).join('');
-  $('#fTipoTxt').value = fita(p.fitaId)?.nome || '';
+  $('#fTipoTxt').value = fita(p.fitaId)?.nome || sugFita(mat(p.mat));
   const m = mat(p.mat), proj = S.fitas.map(f => f.nome), cat = fitasCatalogo();
   const sug = m && m.cor ? cat.filter(t => norm(t).includes(norm(m.cor))) : [];
   $('#fitaLista').innerHTML = [...new Set([...proj, ...sug, ...cat])].map(t => `<option value="${esc(t)}"></option>`).join('');
