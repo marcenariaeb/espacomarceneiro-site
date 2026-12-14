@@ -353,7 +353,7 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
         <p class="dica" id="pDica">Dica: <kbd>Ctrl</kbd> + <kbd>D</kbd> duplica a peça · <kbd>Enter</kbd> insere uma nova peça · <kbd>↑</kbd> <kbd>↓</kbd> trocam de linha. C é a medida no sentido do veio.</p>
         <div class="tot">
           <div id="tot"></div>
-          <button class="btn p g" id="bGerar">Gerar plano de corte</button>
+          <div class="tot-b"><button class="btn g" id="bPedido" type="button">Copiar pedido para o vendedor</button><button class="btn p g" id="bGerar">Gerar plano de corte</button></div>
         </div>
       </div>
     </div>
@@ -939,6 +939,20 @@ dialog::backdrop{background:rgba(8,42,48,.4);backdrop-filter:blur(7px);-webkit-b
     <div class="dact">
       <button class="btn" id="bxCancelar" type="button">Cancelar</button>
       <button class="btn p" id="bxOk" type="button">Entendi, baixar</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="dPedido" aria-labelledby="dPedidoT" style="width:min(560px,calc(100% - 24px))">
+  <div class="dlg">
+    <div class="ch" style="margin:0">
+      <h2 id="dPedidoT">Pedido copiado</h2>
+      <button class="ic" id="pdFechar" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <p id="pdMsg">O pedido foi copiado. Agora abra o WhatsApp ou outro aplicativo de mensagens, cole na conversa com o vendedor e envie.</p>
+    <pre class="pd-txt" id="pdTxt"></pre>
+    <div class="dact">
+      <a class="btn" id="pdWpp" href="#" target="_blank" rel="noopener">Abrir no WhatsApp</a>
+      <button class="btn p" id="pdOk" type="button">OK</button>
     </div>
   </div>
 </dialog>
@@ -3234,6 +3248,40 @@ try {
   }).catch(() => {});
 } catch (e) {}
 
+function textoPedido() {
+  const P = S.plano && S.plano.assin === assinatura() ? S.plano : null, c = cfgPlano(), linhas = [];
+  const d2 = n => String(n).padStart(2, '0');
+  for (const m of S.mats) {
+    let n = 0;
+    if (P && P.mats[m.id]) n = P.mats[m.id].chapas.length;
+    else { const its = instancias(S.pecas, m); if (!its.length) continue; const r = otimizar(its, m, c, S.maquina, 250); n = (r.perfis?.aprov || r).chapas.length; }
+    if (!n) continue;
+    const nome = m.fabricante && m.cor ? `${m.cor}${m.linha && corDup({ marca: m.fabricante, cor: m.cor }) ? ' ' + m.linha : ''} - ${m.fabricante}` : String(m.nome || 'MDF').replace(/^mdf\s+/i, '');
+    linhas.push(`${d2(n)} ${n === 1 ? 'chapa' : 'chapas'} de MDF ${nome} - ${mm(m.esp)} mm`);
+  }
+  const fm = {};
+  for (const p of S.pecas) { const v = fitaM(p) || 0; if (v > 0) fm[p.fitaId || S.fitas[0].id] = (fm[p.fitaId || S.fitas[0].id] || 0) + v; }
+  for (const [id, v] of Object.entries(fm)) { const n = Math.ceil(v); linhas.push(`${d2(n)} ${n === 1 ? 'metro' : 'metros'} de fita ${String(fita(id).nome || '').replace(/^fita\s+/i, '')}`); }
+  return linhas.length ? 'Gostaria de orçar os seguintes itens:\n\n' + linhas.join('\n') : '';
+}
+async function copiarTexto(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+  const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.append(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); return ok;
+}
+$('#bPedido').addEventListener('click', async () => {
+  const b = $('#bPedido'); b.disabled = true; b.textContent = 'Calculando…';
+  await new Promise(r => setTimeout(r, 30));
+  let t = ''; try { t = textoPedido(); } finally { b.disabled = false; b.textContent = 'Copiar pedido para o vendedor'; }
+  if (!t) { aviso('Cadastre as peças com quantidade, comprimento e largura para montar o pedido.'); return; }
+  const ok = await copiarTexto(t);
+  $('#dPedidoT').textContent = ok ? 'Pedido copiado' : 'Copie o pedido';
+  $('#pdMsg').textContent = ok ? 'O pedido foi copiado. Agora abra o WhatsApp ou outro aplicativo de mensagens, cole na conversa com o vendedor e envie.' : 'Não foi possível copiar automaticamente. Selecione o texto abaixo, copie e cole no aplicativo de mensagens.';
+  $('#pdTxt').textContent = t; $('#pdWpp').href = 'https://wa.me/?text=' + encodeURIComponent(t);
+  $('#dPedido').showModal();
+});
+$('#pdFechar').addEventListener('click', () => $('#dPedido').close()); $('#pdOk').addEventListener('click', () => $('#dPedido').close());
+
 { const a = $('#lnkOn'), d = $('#dBaixar'), fecha = () => d.close();
   a.addEventListener('click', e => { if (!a.getAttribute('href') || a.getAttribute('href') === '#plugin') return; e.preventDefault(); d.showModal(); });
   $('#bxFechar').addEventListener('click', fecha); $('#bxCancelar').addEventListener('click', fecha);
@@ -3631,6 +3679,9 @@ html body .top nav a[aria-current="page"],html body .top nav a.on{background:#d9
 html body .rod{background:#061a14;border-top:1px solid rgba(255,255,255,.086)}
 html body .bx-alerta{margin:14px 0 4px;padding:14px 16px;border-radius:10px;background:light-dark(#fdecec,#3a1414);border:1px solid light-dark(#e3a3a3,#7a2a2a);color:light-dark(#9b1c1c,#ffb4b4);font-size:14.5px;line-height:1.5}
 html body .bx-alerta b{color:light-dark(#7f1414,#ffd0d0)}
+html body .tot-b{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+html body .pd-txt{white-space:pre-wrap;font:500 14px/1.55 var(--f-ui);background:light-dark(#f3f7f4,#17221c);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0 4px;max-height:260px;overflow:auto;user-select:all}
+@media (max-width:560px){html body .tot-b{width:100%}html body .tot-b .btn{flex:1 1 100%}}
 </style>
 </body>
 </html>
