@@ -3736,6 +3736,19 @@ html body .pd-txt{white-space:pre-wrap;font:500 14px/1.55 var(--f-ui);background
  html body .cmb-box{border-radius:12px}
  html body .cmb-box [data-ci],html body .cmb-box [data-si]{padding:12px 14px}
 }
+
+@media (max-width:700px){
+ html body #pDica,html body p.dica{display:none!important}
+ html body #tbP{gap:14px}
+ html body #tbP tr.pr{border:1.5px solid light-dark(#b3c8b9,#3d5446)!important;box-shadow:0 2px 6px rgba(20,50,35,.10)!important;padding-top:0!important;overflow:hidden}
+ html body #tbP tr.pr>td:nth-child(1),html body #tbP tr.pr>td:nth-child(8){padding-top:10px!important}
+ html body #tbP tr.pr::before{content:"";grid-column:1/-1;grid-row:1;margin:0 -12px;height:100%;background:light-dark(#e6f0e8,#1f3027);border-bottom:1px solid light-dark(#cbdccf,#33473b);align-self:stretch;margin-bottom:-0px}
+ html body #tbP tr.pr>td:nth-child(1),html body #tbP tr.pr>td:nth-child(8){position:relative;z-index:1;padding-bottom:10px!important}
+ html body #tot{flex-wrap:nowrap!important;gap:12px!important;white-space:nowrap}
+ html body #tot b{font-size:16px!important}
+ html body #tot span{font-size:12.5px}
+ html body #tot .e,html body #tot .a{white-space:normal}
+}
 </style>
 </body>
 </html>
