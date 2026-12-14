@@ -2378,6 +2378,34 @@ function cmbEscolher(i) {
   sel.value = m.id; sel.dispatchEvent(new Event('input', { bubbles: true }));
   inp.value = rotMat(m); inp.title = inp.value; cmbFechar(false);
 }
+const SUG = { inp: null, itens: [], ativo: 0, box: null };
+function sugAbrir(inp) {
+  SUG.inp = inp;
+  if (!SUG.box) { SUG.box = document.createElement('div'); SUG.box.className = 'cmb-box'; document.body.append(SUG.box);
+    SUG.box.addEventListener('mousedown', e => e.preventDefault());
+    SUG.box.addEventListener('click', e => { const b = e.target.closest('[data-si]'); if (b) sugEscolher(+b.dataset.si); }); }
+  const dl = document.getElementById(inp.dataset.list), todos = dl ? [...dl.options].map(o => o.value) : [];
+  const q = norm(inp.value).split(/\s+/).filter(Boolean);
+  SUG.itens = todos.filter(t => q.every(x => norm(t).includes(x))).slice(0, 40); SUG.ativo = 0;
+  if (!SUG.itens.length) { SUG.box.hidden = true; return; }
+  SUG.box.innerHTML = SUG.itens.map((t, k) => `<button type="button" data-si="${k}"><b>${esc(t)}</b></button>`).join('');
+  SUG.box.hidden = false; sugPos(); sugMarca();
+}
+function sugPos() { if (!SUG.inp || !SUG.box || SUG.box.hidden) return; const r = SUG.inp.getBoundingClientRect(), w = Math.max(r.width, 300), lft = Math.min(r.left, innerWidth - w - 8), baixo = innerHeight - r.bottom; SUG.box.style.width = w + 'px'; SUG.box.style.left = lft + 'px'; if (baixo < 240 && r.top > baixo) { SUG.box.style.top = ''; SUG.box.style.bottom = (innerHeight - r.top + 4) + 'px'; } else { SUG.box.style.bottom = ''; SUG.box.style.top = (r.bottom + 4) + 'px'; } }
+function sugMarca() { $$('.cmb-box [data-si]').forEach(b => b.classList.toggle('on', +b.dataset.si === SUG.ativo)); $(`.cmb-box [data-si="${SUG.ativo}"]`)?.scrollIntoView({ block: 'nearest' }); }
+function sugFechar() { if (SUG.box) SUG.box.hidden = true; SUG.inp = null; }
+function sugEscolher(i) { const t = SUG.itens[i], inp = SUG.inp; if (t == null || !inp) return; inp.value = t; sugFechar(); SUG.pula = true; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); SUG.pula = false; }
+document.addEventListener('focusin', e => { if (e.target.matches('input[data-list]')) sugAbrir(e.target); });
+document.addEventListener('input', e => { if (e.target.matches('input[data-list]') && !SUG.pula) sugAbrir(e.target); });
+document.addEventListener('focusout', e => { if (e.target.matches('input[data-list]')) setTimeout(() => { if (SUG.inp === e.target && document.activeElement !== e.target) sugFechar(); }, 120); });
+document.addEventListener('keydown', e => {
+  if (!e.target.matches('input[data-list]') || !SUG.box || SUG.box.hidden) return;
+  if (e.key === 'ArrowDown') { e.preventDefault(); SUG.ativo = Math.min(SUG.itens.length - 1, SUG.ativo + 1); sugMarca(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); SUG.ativo = Math.max(0, SUG.ativo - 1); sugMarca(); }
+  else if (e.key === 'Enter') { e.preventDefault(); sugEscolher(SUG.ativo); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); sugFechar(); }
+}, true);
+window.addEventListener('scroll', sugPos, true); window.addEventListener('resize', sugPos);
 window.addEventListener('scroll', cmbPos, true); window.addEventListener('resize', cmbPos);
 const tb = $('#tbP');
 tb.addEventListener('focusin', e => { if (e.target.matches('.cmb-i')) { e.target.select(); cmbAbrir(e.target, false); } });
@@ -2809,13 +2837,13 @@ const ICO_LAY = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stro
 let RESUMO = false, ABERTOS = new Set(), ultimoMat = null, BUSCA = '';
 function renderSide() {
   const P = S.plano, mids = Object.keys(P.mats).filter(id => mat(id));
-  if (ED.mat !== ultimoMat) { ABERTOS.add(ED.mat); ultimoMat = ED.mat; }
+  if (ED.mat !== ultimoMat) { ABERTOS = new Set([ED.mat]); ultimoMat = ED.mat; }
   $('#side').innerHTML = mids.map(id => {
     const m = mat(id), pm = P.mats[id], gs = grupos(pm), a = pm.chapas.reduce((t, c) => t + areaCh(c), 0), tt = pm.chapas.length * m.comp * m.larg;
     const vis = gs.map((g, j) => ({ g, j })).filter(({ g }) => !BUSCA || pm.chapas[g[0]].itens.some(it => norm(nomeDe(it.pid)).includes(BUSCA)));
     if (BUSCA && !vis.length) return '';
     const ab = !!BUSCA || ABERTOS.has(id);
-    return `<div><button class="mt" data-mat="${esc(id)}" aria-expanded="${ab}">${esc(nomeMat(m))}<small>${pm.chapas.length} chapa${pm.chapas.length === 1 ? '' : 's'} · ${gs.length} layout${gs.length === 1 ? '' : 's'} · ${fmt(tt ? a / tt * 100 : 0, 0)}%</small></button>${ab ? `<div>${vis.map(({ g, j }) => `<button class="lt" data-mat="${esc(id)}" data-ch="${g[0]}" aria-current="${!RESUMO && id === ED.mat && g.includes(ED.ch)}">${ICO_LAY}Layout ${j + 1}${g.length > 1 ? `<em>×${g.length}</em>` : ''}</button>`).join('')}</div>` : ''}</div>`;
+    return `<div><button class="mt" data-mat="${esc(id)}" aria-expanded="${ab}">${esc(nomeMat(m))}<small${ab ? '' : ' hidden'}>${pm.chapas.length} chapa${pm.chapas.length === 1 ? '' : 's'} · ${gs.length} layout${gs.length === 1 ? '' : 's'} · ${fmt(tt ? a / tt * 100 : 0, 0)}%</small></button>${ab ? `<div>${vis.map(({ g, j }) => `<button class="lt" data-mat="${esc(id)}" data-ch="${g[0]}" aria-current="${!RESUMO && id === ED.mat && g.includes(ED.ch)}">${ICO_LAY}Layout ${j + 1}${g.length > 1 ? `<em>×${g.length}</em>` : ''}</button>`).join('')}</div>` : ''}</div>`;
   }).join('') || '<p class="hint" style="padding:8px 14px">Nenhuma peça com esse nome.</p>';
 }
 function renderResumo() {
@@ -2834,13 +2862,13 @@ function renderResumo() {
 }
 $('#side').addEventListener('click', e => {
   const mt = e.target.closest('.mt');
-  if (mt) { const id = mt.dataset.mat; if (ABERTOS.has(id)) ABERTOS.delete(id); else ABERTOS.add(id); renderSide(); return; }
+  if (mt) { const id = mt.dataset.mat; ABERTOS = ABERTOS.has(id) ? new Set() : new Set([id]); renderSide(); return; }
   const b = e.target.closest('.lt'); if (!b) return;
   if (b.dataset.nova) { const id = b.dataset.mat; RESUMO = false; mudar(() => { const pm = S.plano.mats[id]; pm.chapas.push({ id: uid(), itens: [] }); ED = { mat: id, ch: pm.chapas.length - 1, sel: null }; }); return; }
   RESUMO = false; ED = { mat: b.dataset.mat, ch: +b.dataset.ch, sel: null }; renderPlano();
 });
 $('#sRes').addEventListener('click', () => { RESUMO = true; renderPlano(); });
-$('#resBox').addEventListener('click', e => { const b = e.target.closest('.rlay'); if (!b) return; RESUMO = false; ED = { mat: b.dataset.mat, ch: +b.dataset.ch, sel: null }; ABERTOS.add(b.dataset.mat); renderPlano(); });
+$('#resBox').addEventListener('click', e => { const b = e.target.closest('.rlay'); if (!b) return; RESUMO = false; ED = { mat: b.dataset.mat, ch: +b.dataset.ch, sel: null }; ABERTOS = new Set([b.dataset.mat]); renderPlano(); });
 $('#sBusca').addEventListener('input', e => { BUSCA = norm(e.target.value); renderSide(); if (!RESUMO) renderEd(); });
 $('#pag').addEventListener('click', e => { const b = e.target.closest('button[data-ch]'); if (!b || b.disabled || b.dataset.ch === '') return; ED.ch = +b.dataset.ch; ED.sel = null; renderPlano(); });
 $('#eNum').addEventListener('change', e => { S.numerar = e.target.checked; salvar(); renderEd(); });
@@ -3205,7 +3233,7 @@ function renderOpc() {
       <div class="it"><b title="${esc(o.orig.join('\n'))}">${esc(tit)}</b><span>${esc(sub)}</span></div>
       <label class="fld fe"><span>Espessura</span><select data-ge>${esps.map(e => `<option value="${e}"${Math.abs(e - s.esp) < E ? ' selected' : ''}>${mm(e)} mm</option>`).join('')}</select></label>
       <label class="fld ff"><span>Fabricante</span><select data-gf><option value="">Outro / não sei</option>${FABRICANTES.map(f => `<option${f === s.fab ? ' selected' : ''}>${esc(f)}</option>`).join('')}</select></label>
-      <label class="fld fc"><span>Chapa (cor · linha)</span><input data-gc list="${s.fab ? 'iCat-' + esc(norm(s.fab)) : 'iChLista'}" value="${esc(s.nome)}" autocomplete="off" spellcheck="false" aria-label="Nome da chapa"></label>
+      <label class="fld fc"><span>Chapa (cor · linha)</span><input data-gc data-list="${s.fab ? 'iCat-' + esc(norm(s.fab)) : 'iChLista'}" value="${esc(s.nome)}" autocomplete="off" spellcheck="false" aria-label="Nome da chapa"></label>
       <label class="ck"><input type="checkbox" data-gi${s.ign ? ' checked' : ''}> Não importar</label>
       <p class="st">${statusGrp(s)}</p></div>`;
   }).join('');
@@ -3249,7 +3277,7 @@ function mudouGrp(e) {
   const s = IMP.grp[r.dataset.g]; if (!s) return;
   if (e.target.matches('[data-gc]')) s.nome = e.target.value;
   if (e.target.matches('[data-ge]')) s.esp = +e.target.value;
-  if (e.target.matches('[data-gf]')) { s.fab = e.target.value; r.querySelector('[data-gc]').setAttribute('list', s.fab ? 'iCat-' + norm(s.fab) : 'iChLista'); }
+  if (e.target.matches('[data-gf]')) { s.fab = e.target.value; r.querySelector('[data-gc]').dataset.list = s.fab ? 'iCat-' + norm(s.fab) : 'iChLista'; }
   s.cat = achaCat(s)?.id || null;
   if (e.target.matches('[data-gi]')) { s.ign = e.target.checked; r.classList.toggle('off', s.ign); }
   r.querySelector('.st').innerHTML = statusGrp(s); botaoImp();
@@ -3669,6 +3697,36 @@ html body #dIni .opcs{grid-template-columns:repeat(2,minmax(0,1fr))}
 html body dialog .x:focus:not(:focus-visible),html body dialog [data-x]:focus:not(:focus-visible){outline:none}
 html body dialog .ch{flex-wrap:nowrap;align-items:flex-start;gap:12px}
 @media (max-width:560px){html body dialog h2{font-size:19px}}
+
+html body .imat2 .it b{font:600 14px/1.35 var(--f-ui);white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word}
+html body .imat2 .it span{font-size:12.5px}
+html body .mt{font:600 12.5px/1.3 var(--f-ui);letter-spacing:.02em;min-height:0;padding:7px 10px;margin:4px 8px 0}
+html body .mt small{font-size:11.5px;font-weight:400;letter-spacing:0;margin-top:3px}
+html body .mt small[hidden]{display:none}
+html body .mtree .lt{font-size:13px}
+html body #plOn .stats{background:transparent;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;margin:0 0 12px}
+html body #plOn .stats>div{min-height:0;padding:5px 12px;border-left:1px solid var(--line)}
+html body #plOn .stats>div:first-child{border-left:0;padding-left:2px}
+html body #plOn .stats b{font:600 13.5px/1.2 var(--f-ui);color:light-dark(#4a5a50,#b9c7bd)}
+html body #plOn .stats b small{font-size:12px!important}
+html body #plOn .stats span{font-size:12px;color:var(--mut)}
+html body #plOn .stats .bar{height:3px;flex-basis:40px;width:40px}
+html body #plOn .lhead{margin:0 0 6px;gap:4px 12px}
+html body #plOn .lhead h3{font-size:24px;font-weight:700;color:var(--ink)}
+html body #plOn .lhead h3 span{font-size:15px;font-weight:600;color:light-dark(#3f5046,#c6d2c9)}
+html body #plOn .lk{gap:2px 14px;margin:0;flex-basis:100%}
+html body #plOn .lk span{background:none;border:0;padding:0;font-size:12px;color:var(--mut);border-radius:0}
+html body #plOn .lk b{font:600 12px var(--f-ui);color:light-dark(#4a5a50,#b9c7bd)}
+html body #plOn .lk .prod{background:none;border:0;color:var(--mut)}
+html body #plOn .lk .prod b{color:light-dark(#2f6b4f,#9fd0b0)}
+html body #plOn .etb{gap:6px;margin:4px 0 6px}
+html body #plOn .etb .btn.s{height:28px;min-height:28px;padding:0 10px;font-size:12px;font-weight:500;color:light-dark(#4a5a50,#b9c7bd);background:transparent;border-color:light-dark(#dde5df,#2f3d35)}
+html body #plOn .etb .btn.s:hover:not(:disabled){background:var(--b-hv);color:var(--ink)}
+html body #plOn .etb select{height:28px;font-size:12px}
+html body #plOn .etb .mv span,html body #plOn .etb .ck span{font-size:12px;font-weight:500;color:var(--mut)}
+html body #plOn .einfo,html body #plOn .einfo *{font-size:12px}
+html body #plOn .plan-actions{padding:8px 12px}
+html body #plOn .plan-actions .btn.p{height:40px;min-height:40px;padding:0 20px;font-size:14px;font-weight:700}
 </style>
 </body>
 </html>
