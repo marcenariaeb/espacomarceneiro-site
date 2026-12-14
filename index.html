@@ -2234,7 +2234,21 @@ function cmbAbrir(inp, filtrar) {
   if (!proj.length && !cat.length) h = '<p class="cmb-h">Nada encontrado. Tente outra palavra.</p>' + h;
   CMB.box.innerHTML = h; CMB.box.hidden = false; cmbPos(); cmbMarca();
 }
-function cmbPos() { if (!CMB.inp || !CMB.box || CMB.box.hidden) return; const r = CMB.inp.getBoundingClientRect(), w = Math.max(r.width, 360), lft = Math.min(r.left, innerWidth - w - 8), baixo = innerHeight - r.bottom; CMB.box.style.width = w + 'px'; CMB.box.style.left = Math.max(8, lft) + 'px'; if (baixo < 260 && r.top > baixo) { CMB.box.style.top = ''; CMB.box.style.bottom = (innerHeight - r.top + 4) + 'px'; } else { CMB.box.style.bottom = ''; CMB.box.style.top = (r.bottom + 4) + 'px'; } }
+function posLista(inp, box, minW) {
+  const r = inp.getBoundingClientRect(), vv = window.visualViewport, vh = vv ? vv.height + vv.offsetTop : innerHeight;
+  if (innerWidth <= 700) {
+    box.style.left = '8px'; box.style.width = (innerWidth - 16) + 'px'; box.style.bottom = ''; box.style.top = (r.bottom + 4) + 'px';
+    box.style.maxHeight = Math.max(150, vh - r.bottom - 12) + 'px'; return;
+  }
+  box.style.maxHeight = '';
+  const w = Math.max(r.width, minW), lft = Math.min(r.left, innerWidth - w - 8), baixo = innerHeight - r.bottom; box.style.width = w + 'px'; box.style.left = Math.max(8, lft) + 'px';
+  if (baixo < 260 && r.top > baixo) { box.style.top = ''; box.style.bottom = (innerHeight - r.top + 4) + 'px'; } else { box.style.bottom = ''; box.style.top = (r.bottom + 4) + 'px'; }
+}
+function subirCampo(inp, pos) {
+  if (innerWidth > 700) return;
+  setTimeout(() => { inp.scrollIntoView({ block: 'start' }); pos(); }, 280);
+}
+function cmbPos() { if (!CMB.inp || !CMB.box || CMB.box.hidden) return; posLista(CMB.inp, CMB.box, 360); }
 function cmbMarca() { $$('.cmb-box [data-ci]').forEach(b => b.classList.toggle('on', +b.dataset.ci === CMB.ativo)); $(`.cmb-box [data-ci="${CMB.ativo}"]`)?.scrollIntoView({ block: 'nearest' }); }
 function cmbFechar(restaura) { if (CMB.box) CMB.box.hidden = true; if (restaura && CMB.inp) { const sel = CMB.inp.parentElement.querySelector('select'); CMB.inp.value = rotMat(mat(sel.value)); } CMB.inp = null; }
 function cmbEscolher(i) {
@@ -2259,11 +2273,12 @@ function sugAbrir(inp) {
   SUG.box.innerHTML = SUG.itens.map((t, k) => `<button type="button" data-si="${k}"><b>${esc(t)}</b></button>`).join('');
   SUG.box.hidden = false; sugPos(); sugMarca();
 }
-function sugPos() { if (!SUG.inp || !SUG.box || SUG.box.hidden) return; const r = SUG.inp.getBoundingClientRect(), w = Math.max(r.width, 300), lft = Math.min(r.left, innerWidth - w - 8), baixo = innerHeight - r.bottom; SUG.box.style.width = w + 'px'; SUG.box.style.left = lft + 'px'; if (baixo < 240 && r.top > baixo) { SUG.box.style.top = ''; SUG.box.style.bottom = (innerHeight - r.top + 4) + 'px'; } else { SUG.box.style.bottom = ''; SUG.box.style.top = (r.bottom + 4) + 'px'; } }
+function sugPos() { if (!SUG.inp || !SUG.box || SUG.box.hidden) return; posLista(SUG.inp, SUG.box, 300); }
 function sugMarca() { $$('.cmb-box [data-si]').forEach(b => b.classList.toggle('on', +b.dataset.si === SUG.ativo)); $(`.cmb-box [data-si="${SUG.ativo}"]`)?.scrollIntoView({ block: 'nearest' }); }
 function sugFechar() { if (SUG.box) SUG.box.hidden = true; SUG.inp = null; }
 function sugEscolher(i) { const t = SUG.itens[i], inp = SUG.inp; if (t == null || !inp) return; inp.value = t; sugFechar(); SUG.pula = true; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); SUG.pula = false; }
-document.addEventListener('focusin', e => { if (e.target.matches('input[data-list]')) sugAbrir(e.target); });
+document.addEventListener('focusin', e => { if (e.target.matches('input[data-list]')) { sugAbrir(e.target); subirCampo(e.target, sugPos); } });
+if (window.visualViewport) { visualViewport.addEventListener('resize', () => { cmbPos(); sugPos(); }); visualViewport.addEventListener('scroll', () => { cmbPos(); sugPos(); }); }
 document.addEventListener('input', e => { if (e.target.matches('input[data-list]') && !SUG.pula) sugAbrir(e.target); });
 document.addEventListener('focusout', e => { if (e.target.matches('input[data-list]')) setTimeout(() => { if (SUG.inp === e.target && document.activeElement !== e.target) sugFechar(); }, 120); });
 document.addEventListener('keydown', e => {
@@ -2276,7 +2291,7 @@ document.addEventListener('keydown', e => {
 window.addEventListener('scroll', sugPos, true); window.addEventListener('resize', sugPos);
 window.addEventListener('scroll', cmbPos, true); window.addEventListener('resize', cmbPos);
 const tb = $('#tbP');
-tb.addEventListener('focusin', e => { if (e.target.matches('.cmb-i')) { e.target.select(); cmbAbrir(e.target, false); } });
+tb.addEventListener('focusin', e => { if (e.target.matches('.cmb-i')) { e.target.select(); cmbAbrir(e.target, false); subirCampo(e.target, cmbPos); } });
 tb.addEventListener('focusout', e => { if (e.target.matches('.cmb-i')) setTimeout(() => { if (CMB.inp === e.target && document.activeElement !== e.target) cmbFechar(true); }, 120); });
 tb.addEventListener('keydown', e => {
   if (!e.target.matches('.cmb-i')) return;
@@ -3713,6 +3728,13 @@ html body .pd-txt{white-space:pre-wrap;font:500 14px/1.55 var(--f-ui);background
  html body .tot{gap:14px}
  html body #tot{display:flex;flex-wrap:wrap;gap:4px 16px}
  html body #tot b{font-size:20px}
+}
+
+@media (max-width:700px){
+ html body :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px!important}
+ html body :is(.cmb-i,input[data-list]){scroll-margin-top:14px}
+ html body .cmb-box{border-radius:12px}
+ html body .cmb-box [data-ci],html body .cmb-box [data-si]{padding:12px 14px}
 }
 </style>
 </body>
