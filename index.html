@@ -2783,8 +2783,25 @@ function resumoGerar() {
   if (nv) $('#gRes').insertAdjacentHTML('beforeend', '<span style="color:#b45309"><b>' + nv + '</b> com veio invertido: confira no plano antes de gerar</span>');
   $('#gOk').disabled = !q;
 }
+function medidaFora() {
+  for (let i = 0; i < S.pecas.length; i++) {
+    const p = S.pecas[i], m = mat(p.mat); if (!m || !(Math.round(num(p.qtd)) > 0)) continue;
+    const c = num(p.comp), l = num(p.larg);
+    if (c > m.comp) return { i, k: 'comp', v: c, lim: m.comp, rot: 'comprimento (C)', p };
+    if (l > m.larg) return { i, k: 'larg', v: l, lim: m.larg, rot: 'largura (L)', p };
+  }
+  return null;
+}
+function irParaMedida(f) {
+  if ($('#pBusca').value) { $('#pBusca').value = ''; filtrar(); }
+  const tr = $$('#tbP tr.pr').find(t => +t.dataset.i === f.i), el = tr?.querySelector(`[data-k=${f.k}]`); if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(() => { el.focus({ preventScroll: true }); el.select?.(); el.classList.remove('campo-err'); void el.offsetWidth; el.classList.add('campo-err'); setTimeout(() => el.classList.remove('campo-err'), 2600); }, 380);
+}
 function abrirGerar() {
   if (!S.pecas.some(p => num(p.comp) > 0 && num(p.larg) > 0)) { alerta('Cadastre pelo menos uma peça com quantidade, comprimento e largura.'); return; }
+  const f = medidaFora();
+  if (f) { alerta(`A peça ${f.i + 1}${f.p.nome ? ` (${f.p.nome})` : ''} tem ${f.rot} de ${fmt(f.v)} mm, maior que os ${fmt(f.lim)} mm da chapa ${nomeMat(mat(f.p.mat))}. Corrija a medida para gerar o plano de corte.`, 'Corrigir medida', () => irParaMedida(f)); return; }
   renderCfg(); resumoGerar();
   if (!$('#dGerar').open) $('#dGerar').showModal();
 }
@@ -4646,6 +4663,8 @@ html body #toast.alerta{left:50%;right:auto;top:50%;bottom:auto;transform:transl
 html body #toast.alerta .al-t{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;color:#9a5b00}
 html body #toast.alerta .al-t::before{content:"!";display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#d5a03a;color:#fff;font-size:14px;font-weight:900}
 html body #toast .al-b{display:flex;gap:8px}
+@keyframes campoErr{0%,60%{box-shadow:0 0 0 3px #d97706;border-color:#d97706}100%{box-shadow:0 0 0 0 rgba(217,119,6,0)}}
+html body .campo-err{animation:campoErr 2.6s ease-out}
 html body #toast.alerta .al-b{justify-content:flex-end}
 html body #toast.alerta .lnk{min-height:42px;padding:0 18px;border-radius:10px;background:#1f5a3a;color:#fff;border:0;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
 html body #toast.alerta .lnk.sec{background:transparent;color:#5a4320;border:1px solid #d8c39a}
