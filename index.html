@@ -1411,17 +1411,20 @@ function otimizar(its, m, cfg, maq, tempo = 600) {
   if (!cnc && melhor.aprov) {
     const nMin = melhor.aprov.length, cand = pool.filter(b => b.length === nMin);
     if (!cand.includes(melhor.aprov)) cand.push(melhor.aprov);
-    let bF = null, nF = null, bS = null, nS = null;
+    let bF = null, nF = null, bS = null, nS = null, bP = null, nP = null, nPA = null;
     for (const b of cand) {
-      let cortes = 0, sb = 0, cp = 0, okk = true;
-      for (const ch of conv(b)) { const d = decompor(ch.itens, m.comp, m.larg, k, r, undefined, mn, prefH); if (!d.ok || d.viol) { okk = false; break; } cortes += d.cortes.length; for (const q of d.sobras) { if (Math.min(q.w, q.h) >= 100) sb += (q.w * q.h / 1e6) ** 2; if (q.w >= Wu - 1 && q.h >= 60) cp += q.w * q.h / 1e6; } }
+      let cortes = 0, sb = 0, cp = 0, okk = true, fz = 0, f3 = 0;
+      for (const ch of conv(b)) { const d = decompor(ch.itens, m.comp, m.larg, k, r, undefined, mn, prefH); if (!d.ok || d.viol) { okk = false; break; } cortes += d.cortes.length; for (const c of d.cortes) { if (c.nivel > fz) fz = c.nivel; if (c.nivel > 3) f3++; } for (const q of d.sobras) { if (Math.min(q.w, q.h) >= 100) sb += (q.w * q.h / 1e6) ** 2; if (q.w >= Wu - 1 && q.h >= 60) cp += q.w * q.h / 1e6; } }
       if (!okk) continue;
       cp = Math.round(cp * 20) / 20;
       const f = [-cp, cortes, -sb], g = [-cp, -sb, cortes];
       if (!nF || menor3(f, nF)) { bF = b; nF = f; }
       if (!nS || menor3(g, nS)) { bS = b; nS = g; }
+      const fp = [Math.max(3, fz), f3, cortes]; if (b === melhor.aprov) nPA = fp;
+      if (!nP || menor3(fp, nP)) { bP = b; nP = fp; }
     }
     if (bF) melhor.faixas = bF; if (bS) melhor.sobras = bS;
+    if (bP && (!nPA || nP[0] < nPA[0] || (nP[0] === nPA[0] && nP[1] < nPA[1]))) melhor.aprov = bP;
   }
   const perfis = {}; for (const p of PERFIS) perfis[p] = { chapas: conv(melhor[p]), fora: [], naoCabe: naoCabe.map(i => i.id) };
   return { ...perfis.aprov, perfis };
@@ -3797,6 +3800,7 @@ $('#bCloud').addEventListener('click', async () => {
   $('#dCloud').showModal();
 });
 
+const CODE_FASE = { 1: '1', 2: '2', 3: 'Z1', 4: '4', 5: '5', 6: 'Z2' };
 function progInmes(itens, C, L, k, r, dir1) {
   const cortes = [], idDe = it => it.pidN;
   const passo = (g, d, nivel) => {
@@ -3859,7 +3863,7 @@ function xmlInmes() {
       });
       for (let c = 0; c < g.length; c++) {
         wid++;
-        wl.push(`<WorkList Code="" ID="${wid}" Comment="${x(`${nomeMat(m)} · chapa ${c + 1} de ${g.length}`)}" MaterialID="" Due="" Released="">${parts.join('')}<Board Code="" Grain="${m.veio ? 1 : ''}" W="${n(m.larg)}" L="${n(m.comp)}" id="1" MatCode="${x(nomeMat(m))}" Orient="${dir1 === 'H' ? 'h' : 'v'}" MatNo="" Thickness="${n(m.esp)}"/><Program>${prog.map((ct, q) => `<Cut Code="${ct.code}" L="${n(ct.L)}" id="${q + 1}" PieceId="${ct.pid}"/>`).join('')}</Program></WorkList>`);
+        wl.push(`<WorkList Code="" ID="${wid}" Comment="${x(`${nomeMat(m)} · chapa ${c + 1} de ${g.length}`)}" MaterialID="" Due="" Released="">${parts.join('')}<Board Code="" Grain="${m.veio ? 1 : ''}" W="${n(m.larg)}" L="${n(m.comp)}" id="1" MatCode="${x(nomeMat(m))}" Orient="${dir1 === 'H' ? 'h' : 'v'}" MatNo="" Thickness="${n(m.esp)}"/><Program>${prog.map((ct, q) => `<Cut Code="${CODE_FASE[ct.code] || ct.code}" L="${n(ct.L)}" id="${q + 1}" PieceId="${ct.pid}"/>`).join('')}</Program></WorkList>`);
       }
     });
   }
