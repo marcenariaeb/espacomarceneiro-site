@@ -12,7 +12,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Espaço Marceneiro | Plano de corte grátis</title>
 <meta name="description" content="Monte planos de corte para marcenaria. Importe peças, otimize chapas de MDF e visualize layouts para esquadrejadeira, seccionadora ou CNC.">
-<meta name="theme-color" content="#173b2d">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#173b2d" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a130d" media="(prefers-color-scheme: dark)">
 <meta property="og:title" content="Espaço Marceneiro | Plano de corte">
 <meta property="og:description" content="Planejamento de corte de chapas para marcenaria.">
 
@@ -4553,6 +4555,39 @@ html body .rod .rod-l b{font:700 1em EMSans,sans-serif;letter-spacing:.06em;colo
  html body #dLeitura:has(#leiDig:focus) :is(.bx-alerta,.lei-ordem,.lei-unid,#leiAreaAudio){display:none!important}
 }
 
+</style>
+<style id="escuro">
+@media (prefers-color-scheme: dark){
+ :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#0e1611;--card:#16211a;--ink:#e3ece5;--mut:#9fb2a4;--line:#2a3a2f;--soft:#1b2920;--zeb:#18241c;--selr:#24402e;--acc:#93c29a;--acc2:#93c29a;--lk:#9fd3ad;--mdf:#d9ccb4;--hatch:#5e5644;--sob:#1f2b23;--sobl:#34453a;--sobt:#9fb2a4;--saw:#8fbf94;--erro:#f08b8b;--aviso:#e3c27a;--ok:#8fd3a5}
+ html body{background:var(--bg);color:var(--ink)}
+ html body .top{background:#0a130d;border-bottom-color:#1f3326}
+ html body .appbar{background:#142019;color:var(--ink);border-bottom-color:var(--line)}
+ html body .rod{background:#070d09}
+ html body .pn input{background:var(--card);border-color:var(--line);color:var(--ink)}
+ html body .abas a{color:var(--mut)}
+ html body .abas a:hover{background:#1b2920}
+ html body .abas a[aria-current]{background:var(--bg);color:var(--ink);border-bottom-color:#8fbf94}
+ html body .top nav a[aria-current],html body .top nav a[aria-current="page"],html body .top nav a.on{background:#24402e;color:#dff0e4}
+ html body #bVoltar{background:var(--card)!important;color:var(--ink);border-color:var(--line)}
+ html body .menu summary.import-btn{background:#1f3326;color:#cfe8d4;border-color:#2e4a37}
+ html body .menu[open] summary.import-btn{background:#24402e}
+ html body .empty-actions .promob-btn{background:#1f3326;color:#cfe8d4}
+ html body .fdiag .fpc{background:var(--card)}
+ html body tbody tr:nth-child(even),html body .seq-r li:nth-child(even){background:var(--zeb)}
+ html body .gh td{background:var(--soft)}
+ html body .lk .prod,html body #plOn .lk .prod{background:#24402e;color:#cfe8d4}
+ html body .maq button[aria-pressed=true]{background:#24402e}
+ html body .plan-actions,html body #plOn .plan-actions{background:#142019}
+ html body .min-rule{background:#1b2920;border-color:var(--line);color:#b9d9c0}
+ html body .pdf-preview-wrap{background:#0f1712}html body .pdf-preview-head{background:var(--card)}
+ html body #plOn #edBox{background:var(--card);border-color:var(--line);box-shadow:none}
+ html body .faq-contato{background:#1b3328;border-color:#2c4a3b}
+ html body .s-ch,html body .h-bg{fill:#1d2820}
+ html body .h-ln{stroke:#34463a}
+ html body .s-sob{fill:#c9d6cc;stroke:#1d2820}
+ html body .s-cota,html body .s-cota text{fill:#a9bcae}
+ html body .s-ref{stroke:#4d6153}
+}
 </style>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1b949ae42805e975f940db943677199f"}'></script>
 <style>
