@@ -369,7 +369,7 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
         <p class="dica" id="pDica">Dica: <kbd>Ctrl</kbd> + <kbd>D</kbd> duplica a peça · <kbd>Enter</kbd> insere uma nova peça · <kbd>↑</kbd> <kbd>↓</kbd> trocam de linha. C é a medida no sentido do veio.</p>
         <div class="tot">
           <div id="tot"></div>
-          <div class="tot-b"><button class="btn g" id="bPedido" type="button">Copiar pedido para o vendedor</button><button class="btn p g" id="bGerar">Gerar plano de corte</button></div>
+          <div class="tot-b"><button class="btn g" id="bPedido" type="button">Copiar pedido para o vendedor</button><button class="btn g btn-cloud" id="bCloud" type="button">Copiar para Corte Cloud</button><button class="btn p g" id="bGerar">Gerar plano de corte</button></div>
         </div>
       </div>
     </div>
@@ -465,7 +465,7 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
     <div id="plOn" hidden>
       <div id="plAviso"></div>
       <div class="plmaq" id="plMaq"></div>
-      <div class="plan-actions"><span class="hint">Plano de MDF pronto para conferência.</span><button class="btn p" id="printMdf">Exportar em PDF</button></div>
+      <div class="plan-actions"><span class="hint">Plano de MDF pronto para conferência.</span><button class="btn p" id="printMdf">Exportar em PDF</button><button class="btn mob-only" id="bPedido2" type="button">Copiar pedido para o vendedor</button><button class="btn btn-cloud mob-only" id="bCloud2" type="button">Copiar para Corte Cloud</button></div>
       <div class="stats" id="stats"></div>
       <div class="ed">
         <aside class="side" aria-label="Materiais e layouts">
@@ -612,6 +612,22 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
       <details><summary>O que é um layout?</summary><p>É um jeito de cortar a chapa. Quando duas ou mais chapas saem iguais, o site junta tudo num layout só e mostra quantas vezes produzir, como “Produzir 3×”.</p></details>
       <details><summary>Posso mudar o plano depois de gerado?</summary><p>Pode. Arraste as peças, gire, mande para outra chapa ou tire do plano. O site avisa quando duas peças ficam sobrepostas e, na esquadrejadeira e na seccionadora, quando o arranjo não sai em cortes de ponta a ponta.</p></details>
       <details><summary>Como levo o plano para a CNC?</summary><p>Escolha CNC como máquina, gere o plano e baixe o DXF de cada chapa, ou de todas de uma vez no Relatório. O arquivo traz o contorno da chapa e das peças em camadas separadas, em milímetros.</p></details>
+      <div class="faq-box faq-contato">
+        <h2>Erros e sugestões</h2>
+        <p>Encontrou um erro ou tem uma ideia para melhorar o site? Fale com o João pelo WhatsApp <b class="tel">(67) 99929-6531</b>.</p>
+      </div>
+      <div class="faq-box faq-termo">
+        <h2>Termo de uso e limitação de responsabilidade</h2>
+        <ol>
+          <li><b>Natureza do serviço.</b> O Espaço Marceneiro é uma ferramenta gratuita de apoio ao planejamento de cortes. Planos, relatórios, listas e arquivos gerados (PDF, DXF e textos copiados) são sugestões calculadas a partir dos dados informados pelo próprio usuário.</li>
+          <li><b>Conferência obrigatória.</b> Cabe exclusivamente ao usuário conferir medidas, quantidades, materiais, sentido do veio, fitas de borda e sequência de cortes antes de qualquer corte, compra ou fabricação.</li>
+          <li><b>Planos de corte.</b> A Marcenaria Espaço Brasileiro não se responsabiliza por perda de material, retrabalho, atrasos, peças fora de medida ou quaisquer prejuízos decorrentes do uso dos planos, relatórios e arquivos gerados no site ou no plugin.</li>
+          <li><b>Assistência técnica.</b> O site e o plugin não incluem assistência técnica, instalação, configuração, treinamento ou suporte para máquinas, softwares ou equipamentos de terceiros.</li>
+          <li><b>Compatibilidade com máquinas.</b> Os arquivos são oferecidos em formatos de compatibilidade genérica, sem garantia de funcionamento com marca, modelo ou software de máquina específico. Toda compatibilização, parametrização, adaptação e validação na máquina deve ser feita por técnico autorizado do fabricante da máquina.</li>
+          <li><b>Recursos em teste.</b> Funções marcadas como TESTE, como leitura por foto, plano por áudio, CNC e plugin, podem conter erros e não devem ser usadas sem conferência completa.</li>
+          <li><b>Aceite.</b> Ao usar o site e o plugin, o usuário declara estar ciente e de acordo com estas condições.</li>
+        </ol>
+      </div>
     </div>
   </div>
 </section>
@@ -625,7 +641,7 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
 </style>
 <footer class="rod">
   <div class="wrap">
-    <div><b>Espaço Marceneiro</b><br>espacomarceneiro.com.br · plano de corte gratuito para marceneiros<br><small class="dir">© 2026 Marcenaria Espaço Brasileiro. Todos os direitos reservados.</small></div>
+    <div><span class="rod-l"><b>ESPAÇO MARCENEIRO</b> · espacomarceneiro.com.br · plano de corte gratuito para marceneiros</span><br><small class="dir">© 2026 Marcenaria Espaço Brasileiro. Todos os direitos reservados.</small></div>
     <nav aria-label="Rodapé"><a href="#pecas">Plano de corte</a><a href="#plugin">Plugin</a><a href="#duvidas">Dúvidas</a><a class="ig" href="https://www.instagram.com/marcenariaeb/" target="_blank" rel="noopener" aria-label="Instagram @marcenariaeb" title="@marcenariaeb"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a></nav>
   </div>
 </footer>
@@ -972,7 +988,7 @@ dialog::backdrop{background:rgba(8,42,48,.4);backdrop-filter:blur(7px);-webkit-b
     <div class="lei-ordem"><b>Ordem para escrever ou falar:</b> quantidade, largura, comprimento e chapa, uma peça por linha.<br>Exemplo: <i>2 · 215 · 2121 · Pau-ferro 15 mm</i></div>
     <div class="lei-unid"><span>Medidas em</span><button type="button" id="leiMm" aria-pressed="true">mm</button><button type="button" id="leiCm" aria-pressed="false">cm</button></div>
     <div id="leiAreaFoto" hidden><label class="fld"><span>Foto do plano (boa luz, sem sombra)</span><input id="leiArq" type="file" accept="image/*" capture="environment"></label><div class="dact" style="justify-content:flex-start;align-items:center"><button class="btn p" id="leiLer" type="button" disabled>Ler foto</button></div></div>
-    <div id="leiAreaAudio" hidden><button id="leiFala" class="lei-fala" type="button" aria-pressed="false">Segure para falar</button></div>
+    <div id="leiAreaAudio" hidden><button id="leiFala" class="lei-fala" type="button" aria-pressed="false"><svg class="lf-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="lf-t">Segure para falar</span></button></div>
     <p id="leiStatus" class="hint" aria-live="polite"></p>
     <label class="fld"><span>Ou digite uma peça e aperte Enter</span><input id="leiDig" autocomplete="off" placeholder="Ex.: 2 · 215 · 2121 · Pau-ferro 15"></label>
     <div id="leiLista" style="max-height:40vh;overflow:auto;margin-top:12px"></div>
@@ -982,7 +998,7 @@ dialog::backdrop{background:rgba(8,42,48,.4);backdrop-filter:blur(7px);-webkit-b
     </div>
   </div>
 </dialog>
-<dialog id="dPedido" aria-labelledby="dPedidoT"<dialog id="dPedido" aria-labelledby="dPedidoT" style="width:min(560px,calc(100% - 24px))">
+<dialog id="dPedido" aria-labelledby="dPedidoT" style="width:min(560px,calc(100% - 24px))">
   <div class="dlg">
     <div class="ch" style="margin:0">
       <h2 id="dPedidoT">Pedido copiado</h2>
@@ -994,6 +1010,14 @@ dialog::backdrop{background:rgba(8,42,48,.4);backdrop-filter:blur(7px);-webkit-b
       <a class="btn" id="pdWpp" href="#" target="_blank" rel="noopener">Abrir no WhatsApp</a>
       <button class="btn p" id="pdOk" type="button">OK</button>
     </div>
+  </div>
+</dialog>
+<dialog id="dCloud" aria-labelledby="dCloudT" style="width:min(540px,calc(100% - 24px))">
+  <div class="dlg">
+    <div class="ch" style="margin:0"><h2 id="dCloudT">Tabela copiada</h2><button class="ic" data-x aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <p id="clMsg"></p>
+    <pre class="pd-txt" id="clTxt" hidden></pre>
+    <div class="dact"><button class="btn p" data-x type="button">Entendi</button></div>
   </div>
 </dialog>
 <dialog id="dExcluir" aria-labelledby="dExcluirT" style="width:min(540px,calc(100% - 24px))">
@@ -1773,7 +1797,8 @@ function assinatura() {
 
 let tT;
 function aviso(msg, acao, fn) {
-  const t = $('#toast');
+  const t = $('#toast'), dl = [...document.querySelectorAll('dialog[open]')].pop();
+  if (t.parentNode !== (dl || document.body)) (dl || document.body).append(t);
   t.innerHTML = `<span>${esc(msg)}</span>${acao ? `<button class="lnk">${esc(acao)}</button>` : ''}`;
   t.hidden = false;
   if (acao) t.querySelector('button').onclick = () => { t.hidden = true; fn(); };
@@ -2826,7 +2851,7 @@ function gruposPecas(ch) {
 function tabPecasCh(ch, N, app) {
   const gs = gruposPecas(ch), tot = gs.reduce((t, o) => t + o.n, 0), area = gs.reduce((t, o) => t + o.n * o.c * o.l, 0) / 1e6;
   const ft = o => { const f = o.p?.fita || [0, 0, 0, 0], t = ['C1', 'C2', 'L1', 'L2'].filter((_, j) => f[j]).join(' '); return app ? `<span class="mf" title="${t || 'sem fita'}">${miniFita(f)}</span>` : t || '-'; };
-  return `<table class="tpc"><thead><tr><th class="r">Qtde</th>${N > 1 ? `<th class="r">Total (${N}×)</th>` : ''}<th class="r">C</th><th class="r">L</th><th>Fita</th><th>Função da peça</th></tr></thead><tbody>${gs.map(o => `<tr${app ? ` data-pid="${esc(o.pid)}"` : ''}><td class="r"><b>${o.n}</b></td>${N > 1 ? `<td class="r">${o.n * N}</td>` : ''}<td class="r">${mm(o.c)}</td><td class="r">${mm(o.l)}</td><td>${ft(o)}</td><td>${esc(nomeDe(o.pid))}</td></tr>`).join('')}</tbody><tfoot><tr><td class="r"><b>${tot}</b></td>${N > 1 ? `<td class="r"><b>${tot * N}</b></td>` : ''}<td colspan="4">peças · ${fmt(area, 2)} m² por chapa</td></tr></tfoot></table>`;
+  return `<table class="tpc"><thead><tr><th class="r">Qtde</th>${N > 1 ? `<th class="r">Total (${N}×)</th>` : ''}<th class="r">C</th><th class="r">L</th><th>Fita</th><th>Função da peça</th></tr></thead><tbody>${gs.map(o => `<tr${app ? ` data-pid="${esc(o.pid)}"` : ''}><td class="r"><b>${o.n}</b></td>${N > 1 ? `<td class="r">${o.n * N}</td>` : ''}<td class="r">${mm(o.c)}</td><td class="r">${mm(o.l)}</td><td>${ft(o)}</td><td>${esc(nomeDe(o.pid))}${o.p && invertido(o.p, mat(o.p.mat)) ? '<small class="vinv-tag">Veio invertido manualmente</small>' : ''}</td></tr>`).join('')}</tbody><tfoot><tr><td class="r"><b>${tot}</b></td>${N > 1 ? `<td class="r"><b>${tot * N}</b></td>` : ''}<td colspan="4">peças · ${fmt(area, 2)} m² por chapa</td></tr></tfoot></table>`;
 }
 function listaCortes(dec, P) {
   const it = [];
@@ -3438,8 +3463,35 @@ $('#bPedido').addEventListener('click', async () => {
   $('#pdTxt').textContent = t; $('#pdWpp').href = 'https://wa.me/?text=' + encodeURIComponent(t);
   $('#dPedido').showModal();
 });
+function textoCloud() {
+  const L = [], s = v => v ? 'sim' : '';
+  for (const p of S.pecas) {
+    const q = Math.round(num(p.qtd)), m = mat(p.mat);
+    if (!q || !num(p.comp) || !num(p.larg) || !m) continue;
+    const [c, l] = dimsPeca(p, m); let f = p.fita || [0, 0, 0, 0];
+    if (invertido(p, m)) f = [f[2], f[3], f[0], f[1]];
+    L.push([q, mm(c), mm(l), String(p.nome || '').replace(/\s+/g, ' ').trim(), s(f[0]), s(f[1]), s(f[2]), s(f[3]), nomeMat(m), ''].join('\t'));
+  }
+  return { t: L.join('\n'), n: L.length };
+}
+$('#bCloud').addEventListener('click', async () => {
+  const r = textoCloud();
+  if (!r.n) { aviso('Cadastre as peças com quantidade, comprimento e largura para copiar a tabela.'); return; }
+  const ok = await copiarTexto(r.t);
+  $('#dCloudT').textContent = ok ? 'Tabela copiada' : 'Copie a tabela';
+  $('#clMsg').textContent = ok ? `A tabela com ${r.n} ${r.n === 1 ? 'linha de peça' : 'linhas de peças'} foi copiada. Abra o Corte Cloud, vá até a aba de peças e cole a tabela (Ctrl + V, ou toque e segure no celular e escolha Colar). Confira medidas, fitas e material antes de enviar.` : 'Não foi possível copiar automaticamente. Selecione a tabela abaixo, copie e cole na aba de peças do Corte Cloud.';
+  const tx = $('#clTxt'); tx.textContent = r.t; tx.hidden = ok;
+  $('#dCloud').showModal();
+});
+$('#bPedido2').addEventListener('click', () => $('#bPedido').click());
+$('#bCloud2').addEventListener('click', () => $('#bCloud').click());
+(() => {
+  const vv = window.visualViewport; if (!vv) return;
+  const f = () => { const r = document.documentElement.style; r.setProperty('--vvh', vv.height + 'px'); r.setProperty('--vvt', vv.offsetTop + 'px'); };
+  vv.addEventListener('resize', f); vv.addEventListener('scroll', f); f();
+})();
 const TESS = { js: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js', worker: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js', core: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/', lang: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/por/4.0.0_best_int' };
-const GV = { key: 'AIzaSyAqF2209pTXndd0j01YdFichcfSfNP5rjs', url: 'https://vision.googleapis.com/v1/images:annotate?key=' };
+const GV = { key: '', url: 'https://vision.googleapis.com/v1/images:annotate?key=' };
 const REV = { linhas: [] };
 const LEI = { modo: 'audio', unidade: 'mm' };
 let REC = null, FALA_ON = false, TESS_CARGA = null;
@@ -3591,13 +3643,13 @@ function falaIniciar(e) {
   e.preventDefault(); if (FALA_ON) return;
   const btn = $('#leiFala'), SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { $('#leiStatus').textContent = 'Este navegador não tem reconhecimento de voz. Use o Chrome ou o Safari atualizados, ou digite a peça abaixo.'; return; }
-  FALA_ON = true; btn.setAttribute('aria-pressed', 'true'); btn.textContent = 'Solte para terminar';
+  FALA_ON = true; btn.setAttribute('aria-pressed', 'true'); btn.querySelector('.lf-t').textContent = 'Solte para terminar';
   const r = new SR(); REC = r; r.lang = 'pt-BR'; r.continuous = false; r.interimResults = true;
   let fim = '', parcial = '', erro = false;
   r.onresult = ev => { const res = Array.from(ev.results); fim = res.filter(x => x.isFinal).map(x => x[0].transcript).join(' '); parcial = res.filter(x => !x.isFinal).map(x => x[0].transcript).join(' '); $('#leiStatus').textContent = 'Ouvindo: ' + `${fim} ${parcial}`.trim(); };
   r.onerror = ev => { erro = true; $('#leiStatus').textContent = ev.error === 'not-allowed' || ev.error === 'service-not-allowed' ? 'Permita o uso do microfone para continuar.' : 'Não consegui ouvir. Segure e fale de novo.'; };
   r.onend = () => {
-    REC = null; FALA_ON = false; btn.setAttribute('aria-pressed', 'false'); btn.textContent = 'Segure para falar';
+    REC = null; FALA_ON = false; btn.setAttribute('aria-pressed', 'false'); btn.querySelector('.lf-t').textContent = 'Segure para falar';
     const txt = (fim || parcial).trim();
     if (!txt) { if (!erro) $('#leiStatus').textContent = 'Não ouvi nada. Segure e fale de novo.'; return; }
     if (!acrescenta(lerLinhas(txt, LEI.unidade))) $('#leiStatus').textContent = `Não encontrei medidas em "${txt}". Diga quantidade, largura e comprimento.`;
@@ -3612,6 +3664,7 @@ $('#bAudioVazio').addEventListener('click', abrirAudio);
 $('#leiMm').addEventListener('click', () => setUnidade('mm'));
 $('#leiCm').addEventListener('click', () => setUnidade('cm'));
 $('#leiFala').addEventListener('pointerdown', falaIniciar);
+$('#leiDig').addEventListener('focus', () => setTimeout(() => { try { $('#leiDig').scrollIntoView({ block: 'nearest' }); } catch (e) {} }, 350));
 for (const t of ['pointerup', 'pointercancel', 'pointerleave']) $('#leiFala').addEventListener(t, falaSolta);
 $('#leiFala').addEventListener('contextmenu', e => e.preventDefault());
 $('#leiArq').addEventListener('change', () => { $('#leiLer').disabled = !$('#leiArq').files.length; });
@@ -4164,6 +4217,203 @@ html body .add-fim[hidden]{display:none!important}
  html body .add-fim{display:flex;width:100%;height:46px;min-height:46px;margin:14px 0 4px;font-size:15px}
  html body .card .ch .tb #bAdd{display:none}
 }
+</style>
+<style>
+html body .gb svg{transition:transform .15s}
+html body .gb.inv svg{transform:rotate(90deg)}
+html body .vinv-tag{display:block;margin-top:2px;font:600 11.5px/1.3 var(--f-ui);color:#b45309}
+html body .btn.btn-cloud:not(.p):not(.o){background:#2563eb;border-color:#2563eb;color:#fff}
+html body .btn.btn-cloud:not(.p):not(.o):not(:disabled):hover{background:#1d4ed8;border-color:#1d4ed8}
+html body .mob-only{display:none}
+html body .lf-ic{display:none}
+html body .faq-box{max-width:860px;margin-top:28px;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+html body .faq-box h2{font:700 20px/1.2 EMSans,sans-serif;margin:0 0 8px}
+html body .faq-box p,html body .faq-box li{color:var(--mut);line-height:1.55}
+html body .faq-box ol{margin:0;padding-left:20px;display:grid;gap:8px}
+html body .faq-box li b{color:var(--ink)}
+html body .faq-contato{background:light-dark(#eaf2e8,#1b3328);border-color:light-dark(#cfe0cf,#2c4a3b)}
+html body .faq-contato .tel{color:var(--ink);white-space:nowrap}
+html body .rod .rod-l{white-space:nowrap}
+html body .rod .rod-l b{font:700 1em EMSans,sans-serif;letter-spacing:.06em;color:#fff}
+
+@media (max-width:700px){
+ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ html body .mob-only{display:inline-flex}
+
+ html body .top .wrap{min-height:0;padding-top:6px;padding-bottom:2px;gap:0 10px}
+ html body .top .logo{font-size:13px;font-weight:600;gap:6px;opacity:.8;letter-spacing:.02em}
+ html body .top .logo svg{width:16px;height:16px}
+ html body .top nav a{min-height:38px;padding:8px 10px;font-size:14px}
+
+ html body .appbar .wrap{gap:6px 10px;padding-top:8px}
+ html body .pn{margin-bottom:4px}
+ html body .pn input{min-height:38px;height:38px}
+ html body .abas a{min-height:36px;padding:0 12px;font-size:14px}
+ html body .aa{gap:6px}
+ html body .aa .btn{min-height:32px;height:32px;padding:0 10px;font-size:13px}
+
+ html body #v-app .wrap,html body #v-plugin .wrap,html body #v-duvidas .wrap,html body .rod .wrap{padding-left:12px;padding-right:12px}
+ html body #v-app .card{padding:12px;border-radius:12px}
+ html body #v-app .card .ch h2{font-size:17px}
+ html body #v-app .card .ch{gap:10px}
+ html body .card .ch .tb :is(input,select,.btn,summary.btn){height:38px;min-height:38px;font-size:14px}
+ html body .card .ch .tb :is(input,select){font-size:16px!important}
+
+ html body #tbP{gap:10px!important}
+ html body #tbP tr.pr{gap:8px 6px!important;padding:0 10px 10px!important;border-radius:11px}
+ html body #tbP tr.pr::before{margin:0 -10px!important}
+ html body #tbP tr.pr>td:nth-child(1),html body #tbP tr.pr>td:nth-child(8){padding-top:8px!important;padding-bottom:8px!important}
+ html body #tbP tr.pr :is(input,select){height:38px}
+ html body #tbP tr.pr .fb,html body #tbP tr.pr .gb{height:38px}
+ html body #tbP tr.pr .fb{font-size:13.5px}
+ html body #tbP tr.pr .ac .ic{width:36px;height:36px}
+ html body #tbP tr.pr>td:nth-child(n+2):nth-child(-n+4)::before,html body #tbP tr.pr>td:nth-child(6)::before{font-size:11.5px!important;margin-bottom:3px!important}
+ html body .add-fim{height:42px;min-height:42px;margin:12px 0 2px;font-size:14.5px}
+
+ html body .tot{gap:10px;margin-top:12px;padding-top:10px}
+ html body #tot{gap:10px!important;font-size:12px}
+ html body #tot b{font-size:13px!important;font-weight:700}
+ html body #tot span{font-size:11.5px!important;color:var(--mut)}
+ html body .tot-b{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;width:100%}
+ html body .tot-b .btn{min-height:40px;height:auto;padding:6px 10px;font-size:13.5px;line-height:1.2}
+ html body .tot-b #bGerar{grid-column:1/-1;min-height:44px;font-size:15px}
+ html body :is(.tot-b,#plOn .plan-actions,#plOn .etb) .btn{white-space:normal;text-wrap:balance}
+ html body #plOn .etb .mv{order:-1}
+ html body #plOn .etb .btn.s{font-size:12px!important;line-height:1.15}
+
+ html body #plOn .plmaq{font-size:12.5px;margin-bottom:8px;column-gap:10px!important}
+ html body #plOn .plmaq b{font-size:14px}
+ html body #plOn .plmaq>svg{width:30px;height:20px}
+ html body #plOn .plmaq .lnk{min-height:30px!important;font-size:12.5px}
+ html body #plOn .plan-actions{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:8px;margin:0 0 8px}
+ html body #plOn .plan-actions .hint{display:none}
+ html body #plOn .plan-actions .btn{width:100%;min-height:38px;height:auto;padding:6px 8px;font-size:13px;line-height:1.2}
+ html body #plOn .plan-actions #printMdf{grid-column:1/-1;height:40px;min-height:40px;font-size:14px}
+ html body #plOn .stats{display:flex!important;flex-wrap:wrap;gap:4px 14px;padding:6px 2px;margin:0 0 8px;background:none!important;border:0!important;border-radius:0;color:var(--mut)}
+ html body #plOn .stats>div{display:flex;align-items:baseline;gap:4px;padding:0!important;border:0!important;background:none!important}
+ html body #plOn .stats b{display:inline;font-size:13px!important;color:var(--ink)}
+ html body #plOn .stats b small{font-size:12px!important;color:var(--mut)!important}
+ html body #plOn .stats span{font-size:11.5px;color:var(--mut)}
+ html body #plOn .stats .bar{display:none}
+ html body #plOn .lhead{margin:4px 0 6px;gap:4px 8px}
+ html body #plOn .lhead h3{font-size:19px}
+ html body #plOn .lhead h3 span{font-size:13px}
+ html body #plOn .lk{gap:4px}
+ html body #plOn .lk span{font-size:12px;padding:2px 8px}
+ html body #plOn .lk b{font-size:13px}
+ html body #plOn #lhead .lk>span:nth-child(4),html body #plOn #lhead .lk>span:nth-child(5){display:none}
+ html body #plOn .lnote{font-size:12.5px}
+ html body #plOn .etb{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px}
+ html body #plOn .etb .sp{display:none}
+ html body #plOn .etb .btn.s{min-height:34px;height:34px;padding:0 6px;font-size:12.5px;width:100%}
+ html body #plOn .etb .mv{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;font-size:12.5px}
+ html body #plOn .etb .mv select{height:34px;min-height:34px;width:100%}
+ html body #plOn .etb #eNumL{grid-column:1/-1;margin:0!important;font-size:12.5px;order:9}
+ html body #plOn .etb #eReot,html body #plOn .etb #eDxf{grid-column:span 1}
+ html body #plOn .einfo{font-size:12.5px;min-height:0}
+ html body #plOn .einfo .nm{font-size:13px}
+ html body #plOn #edBox{padding:6px}
+ html body #plOn .leg{font-size:11px;gap:4px 10px}
+ html body #plOn .hint{font-size:11.5px}
+ html body #plOn .seq{margin-top:10px}
+ html body #plOn .seq summary{font-size:16px}
+ html body #plOn .tpc{font-size:13px}
+ html body #plOn .tray h3{font-size:16px}
+ html body #plOn #seq li{font-size:13px}
+
+ html body #plOn .ed{gap:8px}
+ html body #plOn .ed>aside.side{order:-1!important;position:sticky!important;top:0;z-index:12;max-height:none!important;overflow:visible;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:6px!important;margin:0 -12px;border-radius:0!important;border-left:0;border-right:0;box-shadow:0 4px 10px -8px rgba(20,50,35,.35)}
+ html body #plOn .side .sbh{display:none}
+ html body #plOn .side .sbb{padding:0;display:block}
+ html body #plOn .side .sbb span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ html body #plOn .side .sbb input{height:34px;min-height:34px}
+ html body #plOn .side .sres{width:auto;min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+ html body #plOn .side .mtree{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;padding:0 0 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ html body #plOn .side .mtree::-webkit-scrollbar{display:none}
+ html body #plOn .side .mtree>div{display:flex;flex:none;align-items:center;gap:4px}
+ html body #plOn .side .mtree>div>div{display:flex;gap:4px}
+ html body #plOn .side .mt{width:auto;margin:0;padding:6px 10px;white-space:nowrap;font-size:11.5px}
+ html body #plOn .side .mt small{display:none}
+ html body #plOn .side .lt{width:auto;min-height:30px;padding:0 10px;gap:5px;border:1px solid var(--line);border-radius:999px;white-space:nowrap;font-size:12.5px}
+ html body #plOn .side .lt svg{width:14px;height:14px}
+ html body #plOn .side .lt[aria-current=true]{background:var(--selr);border-color:#8fbf9c;color:var(--ink);font-weight:600}
+
+ html body #v-app .rel{padding:12px}
+ html body #v-app .rel h2{font-size:22px}
+ html body #v-app .rel h3{font-size:18px;margin:18px 0 8px}
+ html body #v-app .rel h4{font-size:15px}
+
+ html body #v-plugin .pgh{padding:26px 0}
+ html body #v-plugin .pgh h1{font-size:26px}
+ html body #v-plugin .pgh p{font-size:14.5px;margin-top:8px}
+ html body #v-plugin .pgb{padding:20px 0 28px}
+ html body #v-plugin .feat{gap:8px}
+ html body #v-plugin .feat li{padding:12px 14px;border-radius:11px}
+ html body #v-plugin .feat b{font-size:16px;margin-bottom:3px}
+ html body #v-plugin .feat span{font-size:13.5px}
+ html body #v-plugin .plg-av{margin-top:10px;font-size:13px}
+ html body #v-plugin .dls{margin-top:12px;gap:10px}
+ html body #v-plugin .dls>div{padding:14px;gap:8px;border-radius:11px}
+ html body #v-plugin .dls h3{font-size:19px}
+ html body #v-plugin .dls p{font-size:13.5px}
+ html body #v-plugin .breve{margin-top:14px;padding:14px;border-radius:11px}
+ html body #v-plugin .breve h3{font-size:18px}
+ html body #v-plugin .breve p{font-size:13.5px}
+
+ html body #v-duvidas .faq{padding:20px 0 28px}
+ html body #v-duvidas .faq h1{font-size:26px;margin-bottom:10px}
+ html body #v-duvidas .faq summary{min-height:46px;font-size:15.5px;line-height:1.25;padding:8px 0}
+ html body #v-duvidas .faq details p{font-size:14px;padding-bottom:12px}
+ html body .faq-box{margin-top:16px;padding:12px 14px;border-radius:11px}
+ html body .faq-box h2{font-size:16px;margin-bottom:6px}
+ html body .faq-box p,html body .faq-box li{font-size:13px}
+ html body .faq-box ol{gap:6px;padding-left:18px}
+
+ html body .rod{padding:16px 0 18px;font-size:12px}
+ html body .rod .wrap{gap:8px}
+ html body .rod .wrap>div{min-width:0;width:100%}
+ html body .rod .rod-l{display:block;font-size:min(12px,calc((100vw - 24px) / 47));overflow:hidden;text-overflow:clip}
+ html body .rod small.dir{font-size:10.5px}
+ html body .rod nav{gap:4px 14px;font-size:13px}
+
+ html body dialog .dlg{padding:14px}
+ html body #dIni .opc{justify-items:center;text-align:center;padding:14px 12px;gap:4px}
+ html body #dIni .opc svg{width:52px;height:42px}
+ html body #dIni .opc b{font-size:18px}
+ html body #dIni .opc span{font-size:13.5px}
+ html body #dIni .opc.cont b{font-size:16px}
+ html body #dIni .opcs{gap:10px}
+ html body .maq3 button{font-size:12px!important}
+
+ html body #toast{top:50%;bottom:auto;transform:translate(-50%,-50%);width:calc(100% - 32px);max-width:420px;flex-direction:column;align-items:stretch;gap:10px;padding:16px;font-size:15px;line-height:1.4;border-radius:14px;box-shadow:0 0 0 100vmax rgba(5,20,14,.35),0 16px 40px rgba(0,0,0,.35)}
+ html body #toast .lnk{align-self:stretch;min-height:42px;border-radius:10px;background:#d3e4d0;color:#0a2f36;text-decoration:none;font-weight:700;text-align:center;justify-content:center}
+
+ html body #dLeitura{width:100%!important;max-width:100%;height:var(--vvh,100dvh);max-height:var(--vvh,100dvh);margin:0;inset:auto 0 auto 0;top:var(--vvt,0);border-radius:0;padding:0;border:0}
+ html body #dLeitura .dlg{display:flex;flex-direction:column;height:100%;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box;overflow:hidden}
+ html body #dLeitura .ch{order:0;flex:none}
+ html body #dLeitura h2{font-size:18px}
+ html body #dLeitura .bx-alerta{order:1;flex:none;margin:0;padding:8px 10px;font-size:12px;line-height:1.4}
+ html body #dLeitura .lei-ordem{order:2;flex:none;margin:0;padding:8px 10px;font-size:12px;line-height:1.4}
+ html body #dLeitura .lei-unid{order:3;flex:none;margin:0;font-size:12.5px}
+ html body #dLeitura .lei-unid button{min-height:30px;padding:0 12px;font-size:13px}
+ html body #dLeitura #leiAreaFoto{order:4;flex:none}
+ html body #dLeitura #leiLista{order:5;flex:1 1 auto;min-height:0;max-height:none!important;margin:0!important;overflow:auto}
+ html body #dLeitura #leiStatus{order:6;flex:none;margin:0;font-size:12px}
+ html body #dLeitura #leiStatus:empty{display:none}
+ html body #dLeitura .dlg>label.fld{order:7;flex:none;margin:0;gap:3px;font-size:12px}
+ html body #dLeitura .dlg>label.fld input{height:40px}
+ html body #dLeitura #leiAreaAudio:not([hidden]){order:8;flex:none;display:flex;justify-content:center;padding:2px 0 18px}
+ html body #dLeitura .lei-fala{position:relative;width:58px;height:58px;min-height:0;margin:0;padding:0;border-radius:50%;display:grid;place-items:center;box-shadow:0 4px 12px rgba(47,122,92,.35)}
+ html body #dLeitura .lei-fala .lf-ic{display:block;width:26px;height:26px}
+ html body #dLeitura .lei-fala .lf-t{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);white-space:nowrap;font:600 11px/1.2 var(--f-ui);color:var(--mut)}
+ html body #dLeitura .dact{order:9;flex:none;margin:0;gap:8px}
+ html body #dLeitura .dact .btn{flex:1;min-height:40px;font-size:13.5px}
+ html body #dLeitura .lei-row{padding:8px 10px;margin-bottom:8px}
+ html body #dLeitura .lei-grid{gap:6px 8px}
+ html body #dLeitura .lei-grid input,html body #dLeitura .lei-grid select{height:38px;padding:6px 8px}
+ html body #dLeitura:has(#leiDig:focus) :is(.bx-alerta,.lei-ordem,.lei-unid,#leiAreaAudio){display:none!important}
+}
+
 </style>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1b949ae42805e975f940db943677199f"}'></script>
 <style>
