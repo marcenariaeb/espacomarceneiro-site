@@ -134,6 +134,7 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
       <a href="#plugin" data-r="plugin">Plugin</a>
       <a href="#duvidas" data-r="duvidas">Dúvidas</a>
     </nav>
+    <button type="button" class="tema-b tema-top" data-tema hidden aria-label="Usar modo claro" title="Usar modo claro"><span class="t-sol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="t-lua"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span><span class="t-tx">Modo claro</span></button>
   </div>
 </header>
 
@@ -365,7 +366,7 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
         </div>
         <div class="scroll" id="pTab">
           <table class="tp">
-            <thead><tr><th class="selcol"><input type="checkbox" id="pSelectAll" aria-label="Selecionar todas as peças visíveis"></th><th>Qtde</th><th class="th-dim"><span>C (mm)</span><small id="hMaxComp">máx. 2750 mm</small></th><th class="th-dim"><span>L (mm)</span><small id="hMaxLarg">máx. 1850 mm</small></th><th title="A peça pode girar no plano? Só vale para chapas com veio">Gira</th><th>Chapa</th><th>Fita</th><th>Função da peça</th><th></th></tr></thead>
+            <thead><tr><th class="selcol"><input type="checkbox" id="pSelectAll" aria-label="Selecionar todas as peças visíveis"></th><th>Qtde</th><th class="th-dim"><span>C (mm)</span><small id="hMaxComp">máx. 2750 mm</small></th><th class="th-dim"><span>L (mm)</span><small id="hMaxLarg">máx. 1850 mm</small></th><th title="Veio e giro da peça no plano">Veios</th><th>Chapa</th><th>Fita</th><th>Função da peça</th><th></th></tr></thead>
             <tbody id="tbP"></tbody>
           </table>
         </div>
@@ -612,7 +613,7 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
       <details><summary>Qual espessura de serra eu coloco?</summary><p>A do disco que está na máquina. O site usa 3,2 mm na esquadrejadeira, 4,4 mm na seccionadora e fresa de 6 mm na CNC como valores iniciais. Ajuste conforme a ferramenta instalada; esse espaço é considerado entre as peças.</p></details>
       <details><summary>O que é o refilo?</summary><p>É a faixa tirada de cada borda da chapa para deixar o canto no esquadro e limpar batidas. O plano usa a área de dentro do refilo. Uma peça do tamanho da chapa inteira, como 2750 mm numa chapa de 2750, sai sem refilo naquele sentido, e o site avisa na linha da peça.</p></details>
       <details><summary>E se a peça for maior que a chapa?</summary><p>A linha fica vermelha e a peça não entra no plano. Divida a peça em duas e faça a emenda no encontro dos montantes.</p></details>
-      <details><summary>Como funciona o veio?</summary><p>Marque “veio” na chapa madeirada. Nas peças, o C (comprimento) é sempre a medida no sentido do veio. Na coluna Gira, clique no botão para escolher: segue o veio da chapa (padrão nas chapas com veio), veio invertido (troca C e L, com confirmação) ou giro automático, que pode ser desligado peça a peça.</p></details>
+      <details><summary>Como funciona o veio?</summary><p>Marque “veio” na chapa madeirada. Nas peças, o C (comprimento) é sempre a medida no sentido do veio. Na coluna Veios, clique no botão para escolher: segue o veio da chapa (padrão nas chapas com veio), veio invertido (troca C e L, com confirmação) ou giro automático, que pode ser desligado peça a peça.</p></details>
       <details><summary>O que é um layout?</summary><p>É um jeito de cortar a chapa. Quando duas ou mais chapas saem iguais, o site junta tudo num layout só e mostra quantas vezes produzir, como “Produzir 3×”.</p></details>
       <details><summary>Posso mudar o plano depois de gerado?</summary><p>Pode. Arraste as peças, gire, mande para outra chapa ou tire do plano. O site avisa quando duas peças ficam sobrepostas e, na esquadrejadeira e na seccionadora, quando o arranjo não sai em cortes de ponta a ponta.</p></details>
       <details><summary>Como levo o plano para a CNC?</summary><p>Escolha CNC como máquina, gere o plano e baixe o DXF de cada chapa, ou de todas de uma vez no Relatório. O arquivo traz o contorno da chapa e das peças em camadas separadas, em milímetros.</p></details>
@@ -646,7 +647,7 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
 <footer class="rod">
   <div class="wrap">
     <div><span class="rod-l"><b>ESPAÇO MARCENEIRO</b> · espacomarceneiro.com.br · plano de corte gratuito para marceneiros</span><br><small class="dir">© 2026 Marcenaria Espaço Brasileiro. Todos os direitos reservados.</small></div>
-    <nav aria-label="Rodapé"><a href="#pecas">Plano de corte</a><a href="#plugin">Plugin</a><a href="#duvidas">Dúvidas</a><a class="ig" href="https://www.instagram.com/marcenariaeb/" target="_blank" rel="noopener" aria-label="Instagram @marcenariaeb" title="@marcenariaeb"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a></nav>
+    <nav aria-label="Rodapé"><a href="#pecas">Plano de corte</a><a href="#plugin">Plugin</a><a href="#duvidas">Dúvidas</a><a class="ig" href="https://www.instagram.com/marcenariaeb/" target="_blank" rel="noopener" aria-label="Instagram @marcenariaeb" title="@marcenariaeb"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a><button type="button" class="tema-b tema-rod" data-tema hidden aria-label="Usar modo claro" title="Usar modo claro"><span class="t-sol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="t-lua"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span><span class="t-tx">Modo claro</span></button></nav>
   </div>
 </footer>
 
@@ -1019,6 +1020,16 @@ html body #tbP tr.pr.cheia,html body #tbP tr.msg.cheia{background:light-dark(#f5
       <a class="btn" id="pdWpp" href="#" target="_blank" rel="noopener">Abrir no WhatsApp</a>
       <button class="btn p" id="pdOk" type="button">OK</button>
     </div>
+  </div>
+</dialog>
+<dialog id="dVer" aria-labelledby="dVerT" style="width:min(680px,calc(100% - 24px))">
+  <div class="dlg">
+    <div class="ch" style="margin:0"><h2 id="dVerT">Peça</h2><button class="ic" data-x aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div id="verDes" class="vp"></div>
+    <p id="verInfo" class="vp-info"></p>
+    <h3 class="vp-h">Usinagens</h3>
+    <div id="verUs"></div>
+    <div class="dact"><button class="btn p" data-x type="button">Fechar</button></div>
   </div>
 </dialog>
 <dialog id="dCloud" aria-labelledby="dCloudT" style="width:min(540px,calc(100% - 24px))">
@@ -2125,6 +2136,7 @@ function rota() {
 addEventListener('hashchange', rota);
 
 const ICO = {
+  olho: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
   dup: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></svg>',
   del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>',
   alerta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>',
@@ -2285,7 +2297,7 @@ function linha(p, i) {
     <td class="tdmat"><div class="cmb"><input class="cmb-i" data-cmb value="${esc(rotMat(m))}" autocomplete="off" spellcheck="false" aria-label="Chapa da peça ${i + 1}. Digite para buscar" title="${esc(rotMat(m))}"><select data-k="mat" hidden tabindex="-1" aria-hidden="true">${optsMat(p.mat)}</select></div></td>
     <td><button type="button" class="fb" data-a="fita" aria-label="Fita de borda da peça ${i + 1}: ${esc(rotFita(p))}" title="${esc(rotFita(p))}">${miniFita(p.fita)}<span>${esc(rotFita(p))}</span></button></td>
     <td><input data-k="nome" data-list="nomesLista" data-min="3" autocomplete="off" spellcheck="false" value="${esc(p.nome)}" placeholder="Função da peça" aria-label="Função da peça ${i + 1}" style="min-width:150px"></td>
-    <td class="ac"><button class="ic" data-a="dup" aria-label="Duplicar peça ${i + 1}" title="Duplicar (Ctrl + D)">${ICO.dup}</button><button class="ic" data-a="del" aria-label="Excluir peça ${i + 1}">${ICO.del}</button></td>
+    <td class="ac"><button class="ic" data-a="dup" aria-label="Duplicar peça ${i + 1}" title="Duplicar (Ctrl + D)">${ICO.dup}</button><button class="ic ver${temUsin(p) ? ' us' : ''}" data-a="ver" aria-label="Visualizar peça ${i + 1}" title="Visualizar peça">${ICO.olho}</button><button class="ic" data-a="del" aria-label="Excluir peça ${i + 1}">${ICO.del}</button></td>
   </tr>${msgLinha(v, i, z)}`;
 }
 function atualizarLimitesTabela() {
@@ -2301,7 +2313,7 @@ function renderPecas() {
   $('#pVazio').hidden = !vazio; $('#pTab').hidden = vazio; $('#pDica').hidden = vazio; $('#bAddFim').hidden = vazio;
   const ids = new Set(S.pecas.map(p => String(p.id)));
   selectedPieces = new Set([...selectedPieces].filter(id => ids.has(id)));
-  $('#tbP').innerHTML = S.pecas.map(linha).join('');
+  $('#tbP').innerHTML = S.pecas.map((p, i) => (S.ordem === 'mat' && (i === 0 || S.pecas[i - 1].mat !== p.mat) ? `<tr class="sep-ch"><td colspan="9"><span>${esc(rotMat(mat(p.mat)) || 'Sem chapa')}</span></td></tr>` : '') + linha(p, i)).join('');
   filtrar(); totais(); atualizarSelecaoPecas();
 }
 function atualizarLinha(tr) {
@@ -2329,6 +2341,7 @@ function filtrar() {
     const p = S.pecas[+tr.dataset.i], on = !q || norm(`${p.nome} ${p.comp} ${p.larg} ${mat(p.mat)?.nome ?? ''}`).includes(q);
     tr.hidden = !on; const nx = tr.nextElementSibling; if (nx?.classList.contains('msg')) nx.hidden = !on;
   });
+  $$('#tbP tr.sep-ch').forEach(t => { t.hidden = !!q; });
   atualizarSelecaoPecas();
 }
 function mexeu() { S.exemplo = false; salvar(); }
@@ -2567,7 +2580,7 @@ tb.addEventListener('input', e => {
   const tr = e.target.closest('tr.pr'), k = e.target.dataset.k; if (!tr || !k) return;
   const p = S.pecas[+tr.dataset.i];
   if (k === 'mat') { if (e.target.value === '__nova') { e.target.value = p.mat; abrirChapas('ch', true); return; } p.mat = e.target.value; const m = mat(p.mat); p.inv = false; if (m?.veio) p.veio = true; }
-  else if (k === 'nome') p.nome = e.target.value;
+  else if (k === 'nome') { p.nome = e.target.value; tr.querySelector('[data-a=ver]')?.classList.toggle('us', temUsin(p)); }
   else p[k] = num(e.target.value) >= 0 ? num(e.target.value) : e.target.value;
   if (k !== 'nome') atualizarLinha(tr);
   mexeu(); totais();
@@ -2587,6 +2600,7 @@ tb.addEventListener('click', e => {
   if (a.dataset.a === 'fita') abrirFita(i);
   if (a.dataset.a === 'dup') duplicar(i);
   if (a.dataset.a === 'del') abrirConfirmacaoExclusao([S.pecas[i].id]);
+  if (a.dataset.a === 'ver') abrirVer(i);
 });
 tb.addEventListener('keydown', e => {
   const tr = e.target.closest('tr.pr'); if (!tr) return;
@@ -2680,8 +2694,8 @@ $('#pOrd').addEventListener('change', e => {
   const v = e.target.value; e.target.value = ''; if (!v || !S.pecas.length) return;
   const antes = JSON.stringify(S.pecas), n = x => num(x) || 0;
   const f = { nome: (a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'), comp: (a, b) => Math.max(n(b.comp), n(b.larg)) - Math.max(n(a.comp), n(a.larg)), area: (a, b) => n(b.comp) * n(b.larg) - n(a.comp) * n(a.larg), mat: (a, b) => nomeMat(mat(a.mat)).localeCompare(nomeMat(mat(b.mat)), 'pt-BR') }[v];
-  S.pecas.sort(f); selRow = -1; mexeu(); renderPecas();
-  aviso('Lista ordenada.', 'Desfazer', () => { S.pecas = JSON.parse(antes); salvar(); renderPecas(); });
+  const ordAntes = S.ordem; S.pecas.sort(f); S.ordem = v; selRow = -1; mexeu(); renderPecas();
+  aviso('Lista ordenada.', 'Desfazer', () => { S.pecas = JSON.parse(antes); S.ordem = ordAntes; salvar(); renderPecas(); });
 });
 $('#mImp').addEventListener('click', e => { const b = e.target.closest('[data-imp]'); if (!b) return; $('#mImp').open = false; if (b.dataset.imp === 'foto') abrirFoto(); else if (b.dataset.imp === 'audio') abrirAudio(); else abrirImp(b.dataset.imp); });
 document.addEventListener('click', e => { for (const d of $$('details.menu[open]')) if (!d.contains(e.target)) d.open = false; });
@@ -2819,6 +2833,132 @@ function abrirChapas(t = 'ch', nova = false) {
 $('#chSeg').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) abaChapas(b.dataset.t); });
 $('#bChapas').addEventListener('click', () => abrirChapas('ch'));
 $('#dChapas').addEventListener('close', () => { renderPecas(); if (rotaAtual === 'plano') renderPlano(); });
+
+
+
+const TEMA_K = 'em-tema', mqEscuro = matchMedia('(prefers-color-scheme: dark)'), MEDIA_ORIG = new WeakMap();
+function regrasEscuro(fn) {
+  for (const sh of document.styleSheets) {
+    let rs; try { rs = sh.cssRules; } catch (e) { continue; }
+    for (const r of rs) if (r instanceof CSSMediaRule) { if (!MEDIA_ORIG.has(r)) MEDIA_ORIG.set(r, r.media.mediaText); if (/prefers-color-scheme:\s*dark/.test(MEDIA_ORIG.get(r))) fn(r); }
+  }
+}
+function aplicarTema() {
+  let claro = false; try { claro = localStorage.getItem(TEMA_K) === 'claro'; } catch (e) {}
+  const el = document.documentElement; el.classList.toggle('sis-escuro', mqEscuro.matches); el.classList.toggle('tema-claro', claro);
+  regrasEscuro(r => { r.media.mediaText = claro ? 'not all' : MEDIA_ORIG.get(r); });
+  el.style.colorScheme = claro ? 'light' : '';
+  $('meta[name=color-scheme]')?.setAttribute('content', claro ? 'light' : 'light dark');
+  $$('meta[name=theme-color]').forEach(m => { if (/dark/.test(m.media)) m.setAttribute('content', claro ? '#173b2d' : '#0a130d'); });
+  $$('[data-tema]').forEach(b => { b.hidden = !mqEscuro.matches; const t = claro ? 'Voltar ao modo escuro' : 'Usar modo claro'; b.title = t; b.setAttribute('aria-label', t); const x = b.querySelector('.t-tx'); if (x) x.textContent = claro ? 'Modo escuro' : 'Modo claro'; });
+}
+document.addEventListener('click', e => { if (!e.target.closest('[data-tema]')) return; let claro = false; try { claro = localStorage.getItem(TEMA_K) === 'claro'; localStorage.setItem(TEMA_K, claro ? 'escuro' : 'claro'); } catch (e) {} aplicarTema(); });
+mqEscuro.addEventListener?.('change', aplicarTema);
+aplicarTema(); document.addEventListener('DOMContentLoaded', aplicarTema); addEventListener('load', aplicarTema);
+
+const LADOS = ['C1', 'L2', 'C2', 'L1'];
+const NOME_LADO = { C1: 'borda C1 (em cima)', C2: 'borda C2 (embaixo)', L1: 'borda L1 (à esquerda)', L2: 'borda L2 (à direita)' };
+function tipoUsin(p) {
+  const n = norm(p?.nome || '');
+  if (/\bporta/.test(n)) return 'porta';
+  if (/\blateral/.test(n) && /gaveta/.test(n)) return 'gaveta';
+  return '';
+}
+function usinDe(p) {
+  const t = tipoUsin(p), u = p.us || {}, c = num(p.comp), l = num(p.larg);
+  if (t === 'porta') return { t, on: u.dob !== false, lado: u.dobLado || (c >= l ? 'C1' : 'L1') };
+  if (t === 'gaveta') return { t, on: (u.gav ?? 'rasgo') !== '', tipo: u.gav ?? 'rasgo', lado: u.gavLado || (c >= l ? 'C2' : 'L1'), dist: num(u.gavDist ?? 12), larg: num(u.gavLarg ?? 6), prof: num(u.gavProf ?? 10) };
+  return { t: '', on: false };
+}
+const temUsin = p => usinDe(p).on;
+function posDobs(len) {
+  if (len < 200) return [len / 2];
+  if (len < 300) return [len * .25, len * .75];
+  return [100, len - 100];
+}
+function textoUsin(p) {
+  const u = usinDe(p); if (!u.on) return '';
+  const c = num(p.comp), l = num(p.larg), len = u.lado[0] === 'C' ? c : l;
+  if (u.t === 'porta') { const ps = posDobs(len); return `${ps.length} dobradiça${ps.length > 1 ? 's' : ''} (copa 35 mm, centro a 22,5 mm da ${NOME_LADO[u.lado]}, a ${ps.map(x => fmt(x)).join(' e ')} mm da ponta)`; }
+  return u.tipo === 'rebaixo' ? `Rebaixo de gaveta na ${NOME_LADO[u.lado]}: ${fmt(u.larg, 1)} mm de largura, ${fmt(u.prof, 1)} mm de profundidade` : `Rasgo de gaveta a ${fmt(u.dist, 1)} mm da ${NOME_LADO[u.lado]}: ${fmt(u.larg, 1)} mm de largura, ${fmt(u.prof, 1)} mm de profundidade`;
+}
+function svgPeca(p) {
+  const c = num(p.comp), l = num(p.larg), m = mat(p.mat); if (!(c > 0 && l > 0)) return '<p class="hint">Preencha C e L para ver o desenho da peça.</p>';
+  const W = 600, H = 360, pad = 58, s = Math.min((W - 2 * pad) / c, (H - 2 * pad) / l), w = c * s, h = l * s, x0 = (W - w) / 2, y0 = (H - h) / 2;
+  const X = v => x0 + v * s, Y = v => y0 + v * s;
+  let g = `<rect class="vp-pc" x="${x0}" y="${y0}" width="${w}" height="${h}"/>`;
+  if (travado(p, m)) {
+    const inv = invertido(p, m), n = Math.max(5, Math.round((inv ? w : h) / 14));
+    g += '<g class="vp-veio">';
+    for (let k = 1; k < n; k++) {
+      if (!inv) { const y = y0 + h * k / n, a = Math.min(4, h / n / 3); g += `<path d="M${x0 + 4} ${y} C ${x0 + w * .3} ${y - a}, ${x0 + w * .6} ${y + a}, ${x0 + w - 4} ${y}"/>`; }
+      else { const x = x0 + w * k / n, a = Math.min(4, w / n / 3); g += `<path d="M${x} ${y0 + 4} C ${x - a} ${y0 + h * .3}, ${x + a} ${y0 + h * .6}, ${x} ${y0 + h - 4}"/>`; }
+    }
+    g += '</g>';
+  }
+  const f = p.fita || [];
+  if (f[0]) g += `<path class="vp-fita" d="M${x0} ${y0}h${w}"/>`; if (f[1]) g += `<path class="vp-fita" d="M${x0} ${y0 + h}h${w}"/>`;
+  if (f[2]) g += `<path class="vp-fita" d="M${x0} ${y0}v${h}"/>`; if (f[3]) g += `<path class="vp-fita" d="M${x0 + w} ${y0}v${h}"/>`;
+  const u = usinDe(p);
+  if (u.on && u.t === 'porta') {
+    const len = u.lado[0] === 'C' ? c : l, r = Math.max(3, 17.5 * s), d = 22.5;
+    for (const t of posDobs(len)) {
+      const [cx, cy] = u.lado === 'C1' ? [X(t), Y(d)] : u.lado === 'C2' ? [X(t), Y(l - d)] : u.lado === 'L1' ? [X(d), Y(t)] : [X(c - d), Y(t)];
+      g += `<circle class="vp-us" cx="${cx}" cy="${cy}" r="${r}"/><path class="vp-cx" d="M${cx - r - 3} ${cy}h${2 * r + 6}M${cx} ${cy - r - 3}v${2 * r + 6}"/>`;
+    }
+    g += `<text class="vp-ut" x="${W / 2}" y="${H - 8}" text-anchor="middle">Dobradiças a ${posDobs(len).map(x => fmt(x)).join(' e ')} mm da ponta · centro a 22,5 mm da borda</text>`;
+  } else if (u.on && u.t === 'gaveta') {
+    const reb = u.tipo === 'rebaixo', a = reb ? 0 : u.dist, b = u.larg, mn = 2;
+    let r;
+    if (u.lado === 'C1') r = [x0, Y(a), w, Math.max(mn, b * s)];
+    else if (u.lado === 'C2') r = [x0, Y(l - a - b), w, Math.max(mn, b * s)];
+    else if (u.lado === 'L1') r = [X(a), y0, Math.max(mn, b * s), h];
+    else r = [X(c - a - b), y0, Math.max(mn, b * s), h];
+    g += `<rect class="vp-us vp-rasgo" x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}"/>`;
+    g += `<text class="vp-ut" x="${W / 2}" y="${H - 8}" text-anchor="middle">${reb ? `Rebaixo ${fmt(b, 1)} mm × ${fmt(u.prof, 1)} mm de profundidade` : `Rasgo a ${fmt(a, 1)} mm da borda · ${fmt(b, 1)} mm × ${fmt(u.prof, 1)} mm de profundidade`}</text>`;
+  }
+  // cotas
+  const ty = y0 - 22, tx = x0 + w + 22;
+  g += `<g class="vp-cota"><path d="M${x0} ${y0 - 6}v-22M${x0 + w} ${y0 - 6}v-22M${x0} ${ty}h${w}"/><path d="M${x0 + w + 6} ${y0}h22M${x0 + w + 6} ${y0 + h}h22M${tx} ${y0}v${h}"/>`
+    + `<path class="vp-sx" d="M${x0 - 4} ${ty + 4}l8 -8M${x0 + w - 4} ${ty + 4}l8 -8M${tx - 4} ${y0 + 4}l8 -8M${tx - 4} ${y0 + h + 4}l8 -8"/></g>`
+    + `<text class="vp-ct" x="${x0 + w / 2}" y="${ty - 7}" text-anchor="middle">C ${fmt(c, 1)} mm</text>`
+    + `<text class="vp-ct" transform="translate(${tx + 16} ${y0 + h / 2}) rotate(90)" text-anchor="middle">L ${fmt(l, 1)} mm</text>`;
+  return `<svg class="vp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Desenho da peça com ${fmt(c, 1)} por ${fmt(l, 1)} mm">${g}</svg>`;
+}
+let VER = -1;
+function renderVer() {
+  const i = VER, p = S.pecas[i]; if (!p) return;
+  const m = mat(p.mat), u = usinDe(p);
+  $('#dVerT').textContent = `Peça ${i + 1}${p.nome ? ' · ' + p.nome : ''}`;
+  $('#verDes').innerHTML = svgPeca(p);
+  const veioTx = !m?.veio ? 'Chapa sem veio' : invertido(p, m) ? 'Veio invertido: corre no sentido do L' : travado(p, m) ? 'Veio no sentido do C' : 'Chapa com veio, giro livre nesta peça';
+  $('#verInfo').innerHTML = `<span><b>${esc(String(p.qtd))}</b> un.</span><span>${esc(rotMat(m))}</span><span>${esc(veioTx)}</span><span>${esc(rotFita(p))}</span>`;
+  let h = '';
+  if (u.t === 'porta') h = `<label class="us-op"><input type="checkbox" data-us="dob"${u.on ? ' checked' : ''}> Usinagem de dobradiças (no máximo 2, copa 35 mm)</label>`
+    + `<div class="us-l"><span>Lado: <b>${NOME_LADO[u.lado]}</b></span><button type="button" class="btn s" data-us="girar"${u.on ? '' : ' disabled'}>Girar usinagem</button></div>`;
+  else if (u.t === 'gaveta') h = `<div class="us-seg" role="radiogroup" aria-label="Usinagem da lateral de gaveta">${[['', 'Nenhuma'], ['rasgo', 'Rasgo de gaveta'], ['rebaixo', 'Rebaixo de gaveta']].map(([v, t]) => `<label><input type="radio" name="usGav" data-us="gav" value="${v}"${u.tipo === v ? ' checked' : ''}> ${t}</label>`).join('')}</div>`
+    + (u.on ? `<div class="us-n">${u.tipo === 'rasgo' ? `<label>Distância da borda<input data-us="gavDist" inputmode="decimal" value="${vIn(u.dist)}"><small>mm</small></label>` : ''}<label>Largura (fundo)<input data-us="gavLarg" inputmode="decimal" value="${vIn(u.larg)}"><small>mm</small></label><label>Profundidade<input data-us="gavProf" inputmode="decimal" value="${vIn(u.prof)}"><small>mm</small></label></div>`
+      + `<div class="us-l"><span>Lado: <b>${NOME_LADO[u.lado]}</b></span><button type="button" class="btn s" data-us="girar">Girar usinagem</button></div>` : '');
+  else h = '<p class="hint">Sem usinagens para esta peça. As dobradiças aparecem nas peças com “porta” no nome, e o rasgo ou rebaixo de gaveta nas peças com “lateral de gaveta” no nome.</p>';
+  $('#verUs').innerHTML = h;
+}
+function abrirVer(i) { VER = i; renderVer(); if (!$('#dVer').open) $('#dVer').showModal(); }
+function mudouUs() { mexeu(); renderVer(); const tr = $$('#tbP tr.pr').find(t => +t.dataset.i === VER); tr?.querySelector('[data-a=ver]')?.classList.toggle('us', temUsin(S.pecas[VER])); }
+$('#verUs').addEventListener('click', e => {
+  const b = e.target.closest('[data-us=girar]'); if (!b) return;
+  const p = S.pecas[VER], u = usinDe(p), nx = LADOS[(LADOS.indexOf(u.lado) + 1) % 4];
+  p.us = { ...(p.us || {}), [u.t === 'porta' ? 'dobLado' : 'gavLado']: nx }; mudouUs();
+});
+$('#verUs').addEventListener('change', e => {
+  const k = e.target.dataset.us; if (!k) return; const p = S.pecas[VER]; p.us = { ...(p.us || {}) };
+  if (k === 'dob') p.us.dob = e.target.checked;
+  else if (k === 'gav') p.us.gav = e.target.value;
+  else { const v = num(e.target.value); if (!(v >= 0)) { renderVer(); return; } p.us[k] = v; }
+  mudouUs();
+});
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 's' && $('#v-app')?.classList.contains('on')) { e.preventDefault(); $('#bSalvar').click(); }
+});
 
 let ED = { mat: null, ch: 0, sel: null }, UNDO = [], REDO = [];
 function cfgPlano() { const c = S.cfg[S.maquina]; return { corte: num(c.corte) || 0, refilo: num(c.refilo) || 0, modo: c.modo, corteMin: S.maquina === 'cnc' ? 0 : num(c.corteMin ?? MAQ[S.maquina].corteMin) || 0 }; }
@@ -3209,14 +3349,14 @@ function relatorio(opcoes = {}) {
     if (fts.length) h += `<h3>Fitas de borda</h3><table><thead><tr><th>Fita</th><th class="r">Metros</th></tr></thead><tbody>${fts.map(([id, v]) => `<tr><td>${esc(fita(id).nome)}</td><td class="r">${fmt(v, 1)} m</td></tr>`).join('')}</tbody></table><p class="mut" style="margin-top:6px">Sem sobra para emendas e aparas.</p>`;
   }
   if (O.pecas) {
-    h += `<h3>Lista de peças</h3><table><thead><tr><th>#</th><th class="r">Qtde</th><th class="r">C</th><th class="r">L</th><th>Chapa</th><th>Gira</th><th>Fita</th><th>Função da peça</th></tr></thead><tbody>`;
+    h += `<h3>Lista de peças</h3><table><thead><tr><th>#</th><th class="r">Qtde</th><th class="r">C</th><th class="r">L</th><th>Chapa</th><th>Veios</th><th>Fita</th><th>Função da peça</th></tr></thead><tbody>`;
     const ordem = S.pecas.map((p, i) => ({ p, i })).filter(({ p }) => num(p.comp) > 0 && num(p.larg) > 0);
     const ids = [...new Set(ordem.map(({ p }) => p.mat))];
     ids.forEach(mid => { const doM = ordem.filter(({ p }) => p.mat === mid), m = mat(mid), q = doM.reduce((t, { p }) => t + (Math.round(num(p.qtd)) || 0), 0), a = doM.reduce((t, { p }) => t + (Math.round(num(p.qtd)) || 0) * num(p.comp) * num(p.larg), 0) / 1e6;
     h += `<tr class="gh"><td colspan="8"><b>${esc(m ? nomeMat(m) : 'Sem chapa')}</b> · ${q} peça${q === 1 ? '' : 's'} · ${fmt(a, 2)} m²</td></tr>`;
     doM.forEach(({ p, i }) => {
       const m = mat(p.mat), f = ['C1', 'C2', 'L1', 'L2'].filter((_, j) => p.fita[j]).join(' ');
-      h += `<tr><td>${i + 1}</td><td class="r">${esc(p.qtd)}</td><td class="r">${mm(num(p.comp))}</td><td class="r">${mm(num(p.larg))}</td><td>${esc(m ? nomeMat(m) : '')}</td><td>${invertido(p, m) ? 'não (veio invertido)' : podeGirar(p, m) ? 'sim' : 'não'}</td><td>${f}</td><td>${esc(p.nome)}</td></tr>`;
+      h += `<tr><td>${i + 1}</td><td class="r">${esc(p.qtd)}</td><td class="r">${mm(num(p.comp))}</td><td class="r">${mm(num(p.larg))}</td><td>${esc(m ? nomeMat(m) : '')}</td><td>${invertido(p, m) ? 'não (veio invertido)' : podeGirar(p, m) ? 'sim' : 'não'}</td><td>${f}</td><td>${esc(p.nome)}${temUsin(p) ? `<br><small class="us-r">${esc(textoUsin(p))}</small>` : ''}</td></tr>`;
     }); });
     h += '</tbody></table>';
   }
@@ -4675,6 +4815,69 @@ html body #toast.alerta .lnk:hover{filter:brightness(1.08)}
  html body #toast.alerta .al-t{color:#f0c060}
  html body #toast.alerta .lnk{background:#d9eddb;color:#153b29}
  html body #toast.alerta .lnk.sec{background:transparent;color:#e8d9bd;border-color:#6b5631}
+}
+</style>
+<style id="pecas-extra">
+html body .ic.ver{position:relative}
+html body .ic.ver.us::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#d5a03a;box-shadow:0 0 0 2px var(--card)}
+html body #tbP tr.sep-ch td{padding:14px 4px 4px;border:0;background:none!important}
+html body #tbP tr.sep-ch span{display:flex;align-items:center;gap:10px;font:700 12px EMSans,sans-serif;letter-spacing:.04em;color:light-dark(#8a6a1f,#d9bb6e);white-space:nowrap}
+html body #tbP tr.sep-ch span::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,rgba(213,178,91,.82) 0%,rgba(213,178,91,.46) 28%,rgba(213,178,91,.18) 58%,rgba(213,178,91,0) 100%)}
+html body #tbP tr.sep-ch:first-child td{padding-top:6px}
+@media (max-width:700px){html body #tbP tr.sep-ch{display:block}html body #tbP tr.sep-ch td{display:block;padding:8px 2px 0}}
+html body .vp{background:light-dark(#f6f8f4,#121c16);border:1px solid var(--line);border-radius:12px;padding:6px;margin-top:12px}
+html body .vp-svg{display:block;width:100%;height:auto}
+html body .vp-pc{fill:light-dark(#efe3cc,#3a3022);stroke:light-dark(#5b4a2e,#c9b48a);stroke-width:1.5}
+html body .vp-veio path{fill:none;stroke:light-dark(#b9996a,#8c7653);stroke-width:1.1;opacity:.85}
+html body .vp-fita{stroke:#d9878d;stroke-width:5;stroke-linecap:square}
+html body .vp-us{fill:light-dark(rgba(31,90,58,.18),rgba(143,191,156,.22));stroke:light-dark(#1f5a3a,#8fbf9c);stroke-width:1.6}
+html body .vp-rasgo{stroke-dasharray:5 3}
+html body .vp-cx{stroke:light-dark(#1f5a3a,#8fbf9c);stroke-width:.8}
+html body .vp-cota path{stroke:light-dark(#4b5a50,#9fb2a4);stroke-width:1;fill:none}
+html body .vp-cota .vp-sx{stroke-width:1.4}
+html body .vp-ct{font:700 14px EMSans,sans-serif;fill:light-dark(#1d2a22,#e3ece5)}
+html body .vp-ut{font:600 12px EMSans,sans-serif;fill:light-dark(#1f5a3a,#a9d0b3)}
+html body .vp-info{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mut);margin:10px 2px 4px}
+html body .vp-h{font-size:15px;margin:14px 0 8px}
+html body #verUs .us-op{display:flex;align-items:center;gap:8px;font-weight:600}
+html body #verUs .us-op input,html body #verUs .us-seg input{width:18px;height:18px;margin:0}
+html body #verUs .us-seg{display:flex;flex-wrap:wrap;gap:8px 18px;font-weight:600}
+html body #verUs .us-seg label{display:flex;align-items:center;gap:7px}
+html body #verUs .us-n{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+html body #verUs .us-n label{display:grid;grid-template-columns:auto 26px;gap:4px 6px;font-size:12.5px;color:var(--mut);align-items:center}
+html body #verUs .us-n label input{grid-column:1;grid-row:2;width:110px;height:38px;text-align:right}
+html body #verUs .us-n label small{grid-row:2}
+html body #verUs .us-l{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:14px}
+html body .us-r{color:#1f5a3a}
+@media (max-width:700px){
+ html body #tbP tr.pr>td.ac{gap:2px!important;min-width:0;justify-self:stretch!important}
+ html body #tbP tr.pr .ac .ic{flex:1 1 0;min-width:0;width:auto;height:40px;padding:0}
+}
+@media (min-width:701px){
+ html body #pTab{overflow:visible}
+ html body .tp thead th{position:sticky;top:66px;z-index:5;background:var(--card);box-shadow:0 1px 0 var(--line)}
+}
+@media (min-width:701px) and (max-width:1219px){
+ html body #pTab{overflow:auto;max-height:calc(100vh - 150px)}
+ html body .tp thead th{top:0}
+}
+html body .tema-b{display:none;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.18);background:transparent;color:inherit;border-radius:8px;cursor:pointer;font:600 13px EMSans,sans-serif}
+html body .tema-b svg{width:17px;height:17px}
+html body .tema-b .t-lua,html.tema-claro body .tema-b .t-sol{display:none}
+html.tema-claro body .tema-b .t-lua{display:inline-flex}
+html body .tema-b .t-sol{display:inline-flex}
+html.sis-escuro body .tema-top{display:inline-flex;height:40px;width:40px;justify-content:center;margin-left:8px;color:#d8e6d5}
+html.sis-escuro body .tema-top .t-tx{display:none}
+html.sis-escuro body .tema-top:hover{background:#234c38}
+html.tema-claro body .tema-top{color:#d8e6d5}
+@media (max-width:700px){
+ html.sis-escuro body .tema-top{display:none}
+ html.sis-escuro body .tema-rod{display:inline-flex;height:34px;padding:0 10px;margin-left:6px}
+}
+@media (min-width:701px){
+ html body:has(#v-app.on) .top nav{margin-right:0}
+ html.sis-escuro body:has(#v-app.on) .tema-top{margin-right:19px}
+ html body:has(#v-app.on) .top nav:has(+ .tema-b[hidden]),html:not(.sis-escuro) body:has(#v-app.on) .top nav{margin-right:19px}
 }
 </style>
 <style id="fio">
