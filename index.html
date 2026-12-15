@@ -548,6 +548,7 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
       <button class="btn" id="rHtml">Baixar relatório</button>
       <button class="btn" id="rCsv">Baixar peças (CSV)</button>
       <button class="btn" id="rCsvCh">Peças por chapa (CSV)</button>
+      <button class="btn" id="rXml">Baixar XML (seccionadora INMES)</button>
       <button class="btn" id="rDxf">Baixar DXF dos layouts (.zip)</button>
     </div>
     <div id="rel" class="rel"></div>
@@ -3419,6 +3420,7 @@ function renderRel() {
   const tem = !!S.plano;
   $('#rImp').hidden = emQuadro; ['#rImp', '#rHtml', '#rDxf', '#rCsvCh'].forEach(s => { $(s).disabled = !tem; });
   $('#rDxf').hidden = !tem;
+  $('#rXml').disabled = !tem || S.plano?.maquina === 'cnc'; $('#rXml').title = S.plano?.maquina === 'cnc' ? 'Gere o plano para seccionadora ou esquadrejadeira' : '';
 }
 function opcoesPdf() {
   return {
@@ -3863,6 +3865,7 @@ function xmlInmes() {
   }
   return `<?xml version="1.0" encoding="UTF-8"?><Order Code="" ID="1" Desenvolvedor="Espaço Marceneiro" Empresa="INMES">${wl.join('')}</Order>`;
 }
+$('#rXml').addEventListener('click', () => { if (S.plano) { baixar(`${slug(S.nome)}-inmes.xml`, xmlInmes()); aviso('XML da INMES baixado. Importe no InmesCut e confira o primeiro plano antes de cortar.'); } });
 $('#bVoltarPecas').addEventListener('click', () => { location.hash = '#pecas'; });
 $('#mExp').addEventListener('click', e => {
   const b = e.target.closest('.mn button'); if (!b) return; $('#mExp').open = false;
