@@ -672,6 +672,9 @@ dialog::backdrop{background:rgba(8,42,48,.4);backdrop-filter:blur(7px);-webkit-b
 .vbox{border-radius:10px;padding:12px 16px;font-weight:600}
 .vbox.k{background:light-dark(#e6f4ea,#153222);color:var(--ok);border:1px solid light-dark(#a8d5b5,#2c5a3d)}
 .vbox.w{background:light-dark(#fff4e5,#3a2810);color:var(--aviso);border:1px solid light-dark(#f2c98a,#6b4a1c)}
+.vbox.cheiab{margin-top:8px;background:light-dark(#f5ecff,#2c1f3d);color:light-dark(#6b21a8,#d8b4fe);border:1px solid light-dark(#d8b4fe,#6b21a8)}
+.prev tr.cheia td{background:light-dark(#f5ecff,#2c1f3d)}.cheiac{color:light-dark(#7e22ce,#d8b4fe);font-weight:700}
+html body #tbP tr.pr.cheia,html body #tbP tr.msg.cheia{background:light-dark(#f5ecff,#2c1f3d)!important}html body #tbP tr.pr.cheia{box-shadow:inset 4px 0 0 #9333ea}html body #tbP tr.msg.cheia .mtx{color:light-dark(#7e22ce,#d8b4fe)}
 .imat2{display:grid;grid-template-columns:minmax(0,1fr) 104px 150px minmax(0,1.4fr);gap:8px 14px;align-items:end;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);margin-bottom:8px}
 .imat2 .it{min-width:0}.imat2 .it b{display:block;font:700 18px/1.2 EMSans,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.imat2 .it span{color:var(--mut);font-size:14px}
 .imat2 .fld{margin:0}.imat2 input[data-gc]{text-transform:uppercase;font-weight:600}.imat2 .ck{margin:0;font-size:15px}
@@ -2201,7 +2204,7 @@ function validar(p) {
   }
   if (!cabe({ c, l, gira }, m.comp - 2 * r + k, m.larg - 2 * r + k, k)) {
     const onde = Math.max(c, l) > m.comp - 2 * r + E ? 'nas pontas' : 'nas laterais';
-    return { t: 'aviso', msg: `Ocupa a chapa inteira (${m.comp} × ${m.larg} mm): vai sem refilo ${onde}.` };
+    return { t: 'aviso', cheia: true, msg: `Peça no tamanho total da chapa (${m.comp} × ${m.larg} mm), sem refilo ${onde}. É recomendável refilar, pois as pontas podem ter danos de fabricação e de transporte.` };
   }
   return { t: '', msg: '' };
 }
@@ -2260,11 +2263,11 @@ function abrirConfirmacaoExclusao(ids) {
   $('#dExcluir').showModal();
 }
 function msgLinha(v, i, z) {
-  return v.t ? `<tr class="msg ${v.t}${z ? ' z' : ''}${i === selRow ? ' on' : ''}" data-m="${i}"><td></td><td colspan="8"><span class="mtx ${v.t}">${ICO.alerta}${esc(v.msg)}</span></td></tr>` : '';
+  return v.t ? `<tr class="msg ${v.t}${v.cheia ? ' cheia' : ''}${z ? ' z' : ''}${i === selRow ? ' on' : ''}" data-m="${i}"><td></td><td colspan="8"><span class="mtx ${v.t}">${ICO.alerta}${esc(v.msg)}</span></td></tr>` : '';
 }
 function linha(p, i) {
   const v = validar(p), m = mat(p.mat), z = i % 2 === 1, pode = podeGirar(p, m), inv = invertido(p, m);
-  return `<tr data-i="${i}" class="pr ${v.t}${z ? ' z' : ''}${i === selRow ? ' on' : ''}${inv ? ' vinv' : ''}">
+  return `<tr data-i="${i}" class="pr ${v.t}${v.cheia ? ' cheia' : ''}${z ? ' z' : ''}${i === selRow ? ' on' : ''}${inv ? ' vinv' : ''}">
     <td class="n selcell"><label class="row-select"><input type="checkbox" data-select-row="${esc(p.id)}" aria-label="Selecionar peça ${i + 1}"${selectedPieces.has(String(p.id)) ? ' checked' : ''}><span>${i + 1}</span></label></td>
     <td><input data-k="qtd" class="q" inputmode="numeric" value="${esc(vIn(p.qtd))}" aria-label="Quantidade da peça ${i + 1}" style="width:62px"></td>
     <td><input data-k="comp" class="nm" inputmode="decimal" value="${esc(vIn(p.comp))}" placeholder="até ${m?.comp ?? ''}" aria-label="Comprimento da peça ${i + 1}" style="width:96px"></td>
@@ -2294,7 +2297,7 @@ function renderPecas() {
 }
 function atualizarLinha(tr) {
   const i = +tr.dataset.i, p = S.pecas[i], v = validar(p), z = i % 2 === 1;
-  tr.classList.remove('erro', 'aviso'); if (v.t) tr.classList.add(v.t);
+  tr.classList.remove('erro', 'aviso', 'cheia'); if (v.t) tr.classList.add(v.t); if (v.cheia) tr.classList.add('cheia');
   const nx = tr.nextElementSibling;
   if (nx?.classList.contains('msg')) nx.remove();
   if (v.t) { const t = document.createElement('tbody'); t.innerHTML = msgLinha(v, i, z); tr.after(t.firstElementChild); }
@@ -3345,7 +3348,8 @@ function linhasImp() {
     else if (!(c > 0 && l > 0)) { ok = false; msg = 'sem medida'; }
     else if (!(q > 0)) { ok = false; msg = 'sem quantidade'; }
     else if (!((c <= maxC && l <= maxL) || (l <= maxC && c <= maxL))) { ok = false; msg = 'maior que a chapa'; }
-    return { r, n: n + (cab ? 2 : 1), c, l, q, ok, msg, matTxt, matNome: lm.nome, esp, key: temMat ? chaveNome(lm.nome) + '|' + (esp > 0 ? esp : '') : '*', nome: String(v(r, 'nome') || '').trim(), veio: map.includes('veio') ? verdade(v(r, 'veio')) : null, fita: ['c1', 'c2', 'l1', 'l2'].map(f => map.includes(f) && verdade(v(r, f)) ? 1 : 0) };
+    const rf = num(S.cfg[S.maquina]?.refilo) || 0, uC = maxC - 2 * rf, uL = maxL - 2 * rf, cheia = ok && !((c <= uC && l <= uL) || (l <= uC && c <= uL));
+    return { r, n: n + (cab ? 2 : 1), c, l, q, ok, cheia, msg, matTxt, matNome: lm.nome, esp, key: temMat ? chaveNome(lm.nome) + '|' + (esp > 0 ? esp : '') : '*', nome: String(v(r, 'nome') || '').trim(), veio: map.includes('veio') ? verdade(v(r, 'veio')) : null, fita: ['c1', 'c2', 'l1', 'l2'].map(f => map.includes(f) && verdade(v(r, f)) ? 1 : 0) };
   });
 }
 function botaoImp() {
@@ -3356,13 +3360,13 @@ function botaoImp() {
 }
 function renderConf() {
   const { rows, map, cab } = IMP, L = linhasImp(), nc = map.length, ruins = L.filter(x => !x.ok).length;
-  const lim = $('#iLimpa').checked, iN = map.indexOf('nome');
-  $('#iVal').innerHTML = (IMP.lembrou ? `<p class="hint" style="margin-bottom:8px">Usando as colunas que você marcou da última vez para ${esc(FORMATOS[IMP.fmt]?.nome || 'este formato')}.</p>` : '') + (ruins ? `<div class="vbox w">${L.length - ruins} de ${L.length} linhas válidas. ${ruins} ${ruins === 1 ? 'linha fica' : 'linhas ficam'} de fora (veja a coluna Situação).</div>` : `<div class="vbox k">Aparentemente, todas as ${L.length} peças estão válidas. Para continuar, clique em Continuar.</div>`);
+  const lim = $('#iLimpa').checked, iN = map.indexOf('nome'), nCheia = L.filter(x => x.cheia).length;
+  $('#iVal').innerHTML = (IMP.lembrou ? `<p class="hint" style="margin-bottom:8px">Usando as colunas que você marcou da última vez para ${esc(FORMATOS[IMP.fmt]?.nome || 'este formato')}.</p>` : '') + (ruins ? `<div class="vbox w">${L.length - ruins} de ${L.length} linhas válidas. ${ruins} ${ruins === 1 ? 'linha fica' : 'linhas ficam'} de fora (veja a coluna Situação).</div>` : `<div class="vbox k">Aparentemente, todas as ${L.length} peças estão válidas. Para continuar, clique em Continuar.</div>`) + (nCheia ? `<div class="vbox cheiab" role="alert"><b>${nCheia} ${nCheia === 1 ? 'peça está' : 'peças estão'} no tamanho total da chapa.</b> É recomendável refilar, pois as pontas podem ter danos de fabricação e de transporte.</div>` : '');
   const sel = i => `<select data-c="${i}" aria-label="Coluna ${i + 1}">${Object.entries(CAMPOS).map(([k, t]) => `<option value="${k}"${map[i] === k ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
   const curto = v => { const t = String(v ?? ''); return t.length > 36 ? esc(t.slice(0, 34)) + '…' : esc(t); };
   let h = `<thead><tr><th>Linha</th>${iN >= 0 ? '<th>Fica como</th>' : ''}${map.map((_, i) => `<th>${sel(i)}</th>`).join('')}<th>Situação</th></tr></thead><tbody>`;
   if (cab) h += `<tr class="cabl"><td>1</td>${iN >= 0 ? '<td></td>' : ''}${Array.from({ length: nc }, (_, i) => `<td title="${esc(rows[0][i] ?? '')}">${curto(rows[0][i])}</td>`).join('')}<td>cabeçalho</td></tr>`;
-  for (const x of L.slice(0, 400)) h += `<tr class="${x.ok ? '' : 'ruim'}"><td>${x.n}</td>${iN >= 0 ? `<td><b>${esc(lim ? nomePeca(x.nome, x.matTxt) || '-' : x.nome)}</b></td>` : ''}${Array.from({ length: nc }, (_, i) => `<td title="${esc(x.r[i] ?? '')}">${curto(x.r[i])}</td>`).join('')}<td>${x.ok ? '<span class="okc">ok</span>' : `<span class="ruimc">${esc(x.msg)}</span>`}</td></tr>`;
+  for (const x of L.slice(0, 400)) h += `<tr class="${x.ok ? (x.cheia ? 'cheia' : '') : 'ruim'}"><td>${x.n}</td>${iN >= 0 ? `<td><b>${esc(lim ? nomePeca(x.nome, x.matTxt) || '-' : x.nome)}</b></td>` : ''}${Array.from({ length: nc }, (_, i) => `<td title="${esc(x.r[i] ?? '')}">${curto(x.r[i])}</td>`).join('')}<td>${x.ok ? (x.cheia ? '<span class="cheiac">tamanho total da chapa: refilar</span>' : '<span class="okc">ok</span>') : `<span class="ruimc">${esc(x.msg)}</span>`}</td></tr>`;
   if (L.length > 400) h += `<tr><td colspan="${nc + 3}" class="hint">… mais ${L.length - 400} linhas</td></tr>`;
   $('#iTab').innerHTML = h + '</tbody>'; $('#iCab').checked = cab; botaoImp();
 }
@@ -3573,21 +3577,24 @@ $('#bPedido').addEventListener('click', async () => {
 });
 function textoCloud() {
   const L = [], s = v => v ? 'sim' : '';
+  const fora = [];
   for (const p of S.pecas) {
     const q = Math.round(num(p.qtd)), m = mat(p.mat);
     if (!q || !num(p.comp) || !num(p.larg) || !m) continue;
+    if (validar(p).cheia) { fora.push(`${p.nome || 'Peça'} (${mm(num(p.comp))} × ${mm(num(p.larg))})`); continue; }
     const [c, l] = dimsPeca(p, m); let f = p.fita || [0, 0, 0, 0];
     if (invertido(p, m)) f = [f[2], f[3], f[0], f[1]];
     L.push([q, mm(c), mm(l), String(p.nome || '').replace(/\s+/g, ' ').trim(), s(f[0]), s(f[1]), s(f[2]), s(f[3]), nomeMat(m), ''].join('\t'));
   }
-  return { t: L.join('\n'), n: L.length };
+  return { t: L.join('\n'), n: L.length, fora };
 }
 $('#bCloud').addEventListener('click', async () => {
   const r = textoCloud();
-  if (!r.n) { aviso('Cadastre as peças com quantidade, comprimento e largura para copiar a tabela.'); return; }
+  if (!r.n) { aviso(r.fora.length ? 'As peças no tamanho total da chapa não vão para o Corte Cloud. Ajuste as medidas descontando o refilo.' : 'Cadastre as peças com quantidade, comprimento e largura para copiar a tabela.'); return; }
   const ok = await copiarTexto(r.t);
   $('#dCloudT').textContent = ok ? 'Tabela copiada' : 'Copie a tabela';
   $('#clMsg').textContent = ok ? `A tabela com ${r.n} ${r.n === 1 ? 'linha de peça' : 'linhas de peças'} foi copiada. Abra o Corte Cloud, vá até a aba de peças e cole a tabela (Ctrl + V, ou toque e segure no celular e escolha Colar). Confira medidas, fitas e material antes de enviar.` : 'Não foi possível copiar automaticamente. Selecione a tabela abaixo, copie e cole na aba de peças do Corte Cloud.';
+  if (r.fora.length) $('#clMsg').textContent += ` ${r.fora.length === 1 ? 'Ficou de fora esta peça' : 'Ficaram de fora estas peças'} no tamanho total da chapa, que o Corte Cloud não corta sem refilo: ${r.fora.join(', ')}. Ajuste as medidas descontando o refilo.`;
   const tx = $('#clTxt'); tx.textContent = r.t; tx.hidden = ok;
   $('#dCloud').showModal();
 });
