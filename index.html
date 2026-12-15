@@ -4527,8 +4527,8 @@ html body .rod .rod-l b{font:700 1em EMSans,sans-serif;letter-spacing:.06em;colo
  html body #dIni .opcs{gap:10px}
  html body .maq3 button{font-size:12px!important}
 
- html body #toast{top:50%;bottom:auto;transform:translate(-50%,-50%);width:calc(100% - 32px);max-width:420px;flex-direction:column;align-items:stretch;gap:10px;padding:16px;font-size:15px;line-height:1.4;border-radius:14px;box-shadow:0 0 0 100vmax rgba(5,20,14,.35),0 16px 40px rgba(0,0,0,.35)}
- html body #toast .lnk{align-self:stretch;min-height:42px;border-radius:10px;background:#d3e4d0;color:#0a2f36;text-decoration:none;font-weight:700;text-align:center;justify-content:center}
+ html body #toast{left:auto;top:auto;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));transform:none;width:auto;max-width:min(300px,calc(100% - 24px));flex-direction:row;align-items:center;gap:10px;padding:9px 10px 9px 14px;font-size:13.5px;line-height:1.35;border-radius:10px;border:1px solid rgba(213,178,91,.6);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+ html body #toast .lnk{flex:none;min-height:32px;padding:0 12px;border-radius:8px;background:#d3e4d0;color:#0a2f36;text-decoration:none;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
 
  html body #dLeitura{width:100%!important;max-width:100%;height:var(--vvh,100dvh);max-height:var(--vvh,100dvh);margin:0;inset:auto 0 auto 0;top:var(--vvt,0);border-radius:0;padding:0;border:0}
  html body #dLeitura .dlg{display:flex;flex-direction:column;height:100%;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box;overflow:hidden}
@@ -4625,8 +4625,8 @@ html body .rod .rod-l b{font:700 1em EMSans,sans-serif;letter-spacing:.06em;colo
  html body #dIni .opc:not(:has(svg)){grid-template-columns:minmax(0,1fr)}
  html body #dIni .opc:not(:has(svg))>:is(b,span){grid-column:1}
 
- html body #toast{top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(480px,calc(100% - 48px));flex-direction:column;align-items:stretch;gap:14px;padding:20px 22px;font-size:16px;line-height:1.45;border-radius:14px;border:1px solid rgba(213,178,91,.75);box-shadow:0 0 0 100vmax rgba(5,20,14,.45),0 20px 50px rgba(0,0,0,.4)}
- html body #toast .lnk{align-self:stretch;min-height:44px;border-radius:10px;background:#d3e4d0;color:#0a2f36;text-decoration:none;font-weight:700;text-align:center;justify-content:center;display:flex;align-items:center}
+ html body #toast{left:auto;top:auto;right:24px;bottom:24px;transform:none;width:auto;max-width:360px;flex-direction:row;align-items:center;gap:12px;padding:10px 12px 10px 16px;font-size:14px;line-height:1.4;border-radius:10px;border:1px solid rgba(213,178,91,.75);box-shadow:0 10px 28px rgba(0,0,0,.3)}
+ html body #toast .lnk{flex:none;min-height:34px;padding:0 14px;border-radius:8px;background:#d3e4d0;color:#0a2f36;text-decoration:none;font-weight:700;font-size:13.5px;display:flex;align-items:center;justify-content:center}
  html body #toast .lnk:hover{background:#e3efe0}
 }
 @media (min-width:701px) and (prefers-color-scheme: dark){
