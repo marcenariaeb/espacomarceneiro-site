@@ -945,7 +945,9 @@ dialog::backdrop{background:rgba(8,42,48,.4);backdrop-filter:blur(7px);-webkit-b
 .s-num circle{stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke}
 .s-num text{fill:#fff;font-family:EMSans,sans-serif;font-weight:600;text-anchor:middle;dominant-baseline:central}
 .s-num{pointer-events:none}
-.arrastando .s-saw,.arrastando .s-num,.arrastando .s-arr,.arrastando .s-cnc,.arrastando .s-sob,.arrastando .s-let{display:none}
+.arrastando .s-saw,.arrastando .s-num,.arrastando .s-arr,.arrastando .s-cnc,.arrastando .s-sob,.arrastando .s-let,.arrastando .s-ret,.arrastando .s-retl{display:none}
+.s-ret{fill:#2563eb;fill-opacity:.13;stroke:none;pointer-events:none;shape-rendering:crispEdges}.s-retl text{fill:#1e3a8a;font-family:EMSans,sans-serif;font-weight:600;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fff;stroke-linejoin:round;pointer-events:none}
+.ret-l{margin:0 0 16px;padding-left:18px;display:grid;gap:4px}.ret-l b{color:#1e40af}
 .s-fxl{stroke:#8f99a3;stroke-width:.9;fill:none;vector-effect:non-scaling-stroke}
 .s-fx,.s-fxv{font-family:EMSans,sans-serif;dominant-baseline:central;font-weight:500}.s-fx{fill:var(--ink)}.s-fxv{fill:var(--sobt);font-weight:400}.s-fx.c,.s-fxv.c{text-anchor:middle}
 .arrastando .s-fx,.arrastando .s-fxv,.arrastando .s-fxl{opacity:.25}
@@ -1060,7 +1062,7 @@ function num(v) {
 
 const MAQ = {
   esq: { nome: 'Esquadrejadeira', corte: 3.2, refilo: 10, corteMin: 30, modo: 'faixas', rot: 'Espessura da serra (mm)' },
-  secc: { nome: 'Seccionadora', corte: 4.4, refilo: 10, corteMin: 35, modo: 'aprov', rot: 'Espessura da serra (mm)' },
+  secc: { nome: 'Seccionadora', corte: 4.4, refilo: 10, corteMin: 60, modo: 'aprov', rot: 'Espessura da serra (mm)' },
   cnc: { nome: 'CNC', corte: 6, refilo: 10, corteMin: 0, modo: 'nesting', rot: 'Diâmetro da fresa (mm)' }
 };
 
@@ -1369,6 +1371,16 @@ function otimizar(its, m, cfg, maq, tempo = 600) {
       while (bb && ok.length > 2 && Date.now() - t1 < tempo * 0.8 && q < 6000) { q++; const l = bb.l.slice(), tr = 1 + Math.floor(Math.random() * 3); for (let z = 0; z < tr; z++) { const i = Math.floor(Math.random() * l.length), j = Math.floor(Math.random() * l.length); [l[i], l[j]] = [l[j], l[i]]; } tb(guilhotina(l, W, H, k, bb.f, bb.s, bb.pre, mn, true), { ...bb, l }); }
     }
   }
+  if (cnc && melhor.aprov) {
+    const nMin = melhor.aprov.length, cand = pool.filter(b => b.length === nMin);
+    if (!cand.includes(melhor.aprov)) cand.push(melhor.aprov);
+    let bR = null, nR = null;
+    for (const b of cand) {
+      let sc = 0, tot = 0; for (const ch of conv(b)) { const rs = retalhos(ch.itens, m.comp, m.larg, k, r); if (rs.length) sc += (rs[0].area / 1e6) ** 2; for (const q of rs) tot += q.area / 1e6; }
+      const nt = [-sc, -tot]; if (!nR || menor3(nt, nR)) { bR = b; nR = nt; }
+    }
+    if (bR) for (const p of PERFIS) melhor[p] = bR;
+  }
   if (!cnc && melhor.aprov) {
     const nMin = melhor.aprov.length, cand = pool.filter(b => b.length === nMin);
     if (!cand.includes(melhor.aprov)) cand.push(melhor.aprov);
@@ -1388,6 +1400,66 @@ function otimizar(its, m, cfg, maq, tempo = 600) {
   return { ...perfis.aprov, perfis };
 }
 
+
+/* retalhos da CNC: espaço livre de qualquer formato, já descontado o caminho da fresa em volta das peças.
+   Passagens com menos de 30 mm separam retalhos, e lascas finas não contam. */
+function retalhos(itens, C, L, k, r, minLado = 100, passo = 30) {
+  const grade = (e, m) => {
+    const x0 = r + m, y0 = r + m, x1 = C - r - m, y1 = L - r - m;
+    const bl = itens.map(it => ({ a: Math.max(x0, it.x - e), b: Math.max(y0, it.y - e), c: Math.min(x1, it.x + it.w + e), d: Math.min(y1, it.y + it.h + e) }));
+    const eixo = (lo, hi, vs) => [...new Set([lo, hi, ...vs].map(v => +v.toFixed(2)))].filter(v => v >= lo - E && v <= hi + E).sort((a, b) => a - b);
+    const xs = eixo(x0, x1, bl.flatMap(q => [q.a, q.c])), ys = eixo(y0, y1, bl.flatMap(q => [q.b, q.d]));
+    const nx = Math.max(0, xs.length - 1), ny = Math.max(0, ys.length - 1), comp = new Int32Array(nx * ny).fill(-2);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const cx = (xs[i] + xs[i + 1]) / 2, cy = (ys[j] + ys[j + 1]) / 2; if (!bl.some(q => cx > q.a && cx < q.c && cy > q.b && cy < q.d)) comp[j * nx + i] = -1; }
+    let n = 0;
+    for (let s0 = 0; s0 < nx * ny; s0++) {
+      if (comp[s0] !== -1) continue;
+      const fila = [s0]; comp[s0] = n;
+      while (fila.length) { const c = fila.pop(), i = c % nx, j = (c - i) / nx; for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) { if (a < 0 || b < 0 || a >= nx || b >= ny) continue; const t = b * nx + a; if (comp[t] === -1) { comp[t] = n; fila.push(t); } } }
+      n++;
+    }
+    const acha = (x, y) => { let i = 0, j = 0; while (i < nx - 1 && xs[i + 1] <= x) i++; while (j < ny - 1 && ys[j + 1] <= y) j++; return nx && ny && x >= xs[0] && x <= xs[nx] && y >= ys[0] && y <= ys[ny] ? comp[j * nx + i] : -2; };
+    return { xs, ys, nx, ny, comp, n, acha };
+  };
+  const G = grade(k, 0), N = grade(k + passo / 2, passo / 2), { xs, ys, nx, ny } = G;
+  // cada célula livre vai para o retalho cujo núcleo (sem passagens estreitas) ela toca
+  const grp = new Int32Array(nx * ny).fill(-1);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    if (G.comp[j * nx + i] < 0) continue;
+    const w = xs[i + 1] - xs[i], h = ys[j + 1] - ys[j];
+    if (Math.min(w, h) < passo && Math.max(w, h) > 3 * passo) continue;
+    const g = N.acha((xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2);
+    if (g >= 0) grp[j * nx + i] = g;
+  }
+  const out = [];
+  for (let id = 0; id < N.n; id++) {
+    let area = 0;
+    for (let c = 0; c < nx * ny; c++) if (grp[c] === id) { const i = c % nx, j = (c - i) / nx; area += (xs[i + 1] - xs[i]) * (ys[j + 1] - ys[j]); }
+    if (!area) continue;
+    let best = null;
+    for (let j0 = 0; j0 < ny; j0++) {
+      const okc = new Uint8Array(nx).fill(1);
+      for (let j1 = j0; j1 < ny; j1++) {
+        const h = ys[j1 + 1] - ys[j0]; let ini = -1, algum = false;
+        for (let i = 0; i <= nx; i++) {
+          if (i < nx) { okc[i] = okc[i] && grp[j1 * nx + i] === id ? 1 : 0; if (okc[i]) algum = true; }
+          if (i < nx && okc[i]) { if (ini < 0) ini = i; }
+          else if (ini >= 0) { const w = xs[i] - xs[ini]; if (!best || w * h > best.w * best.h) best = { x: xs[ini], y: ys[j0], w, h }; ini = -1; }
+        }
+        if (!algum) break;
+      }
+    }
+    const rects = [], abertos = new Map();
+    for (let j = 0; j <= ny; j++) {
+      const runs = new Set();
+      if (j < ny) for (let i = 0; i < nx; ) { if (grp[j * nx + i] === id) { let e = i; while (e < nx && grp[j * nx + e] === id) e++; runs.add(i + ':' + e); i = e; } else i++; }
+      for (const [key, q] of abertos) if (!runs.has(key)) { rects.push({ x: q.x, y: q.y, w: q.w, h: ys[j] - q.y }); abertos.delete(key); }
+      for (const key of runs) if (!abertos.has(key)) { const [a, e] = key.split(':').map(Number); abertos.set(key, { x: xs[a], y: ys[j], w: xs[e] - xs[a] }); }
+    }
+    out.push({ area, maior: best, rects });
+  }
+  return out.filter(R => R.maior && Math.min(R.maior.w, R.maior.h) >= minLado).sort((a, b) => b.area - a.area);
+}
 
 function decompor(itens0, C, L, k, r, dir1, mn = 0, prefH = false) {
   if (dir1) return decompor1(itens0, C, L, k, r, dir1, mn);
@@ -1921,6 +1993,14 @@ function svgChapa(ch, m, o = {}) {
   let s = `<svg class="sv" viewBox="${-pad} ${-pad} ${C + pad + padR} ${L + pad + padB}" ${o.attrs || 'aria-hidden="true"'}>`;
   s += `<rect class="s-ch" width="${C}" height="${L}"/><rect fill="url(#p-hach)" width="${C}" height="${L}"/>`;
   if (r > 0 && o.txt !== false) s += `<rect class="s-ref" x="${r}" y="${r}" width="${C - 2 * r}" height="${L - 2 * r}"/>`;
+  if (o.retalhos?.length) {
+    for (const q of o.retalhos) {
+      for (const t of q.rects) s += `<rect class="s-ret" x="${t.x.toFixed(1)}" y="${t.y.toFixed(1)}" width="${t.w.toFixed(1)}" height="${t.h.toFixed(1)}"/>`;
+      const g = q.maior, fs = Math.min(F * 0.013, g.h * 0.22, g.w * 0.09);
+      if (fs >= F * 0.004) { const cx = (g.x + g.w / 2).toFixed(1), cy = g.y + g.h / 2, sw = (fs * 0.3).toFixed(1);
+        s += `<g class="s-retl"><text x="${cx}" y="${(cy - fs * 0.6).toFixed(1)}" font-size="${fs.toFixed(1)}" stroke-width="${sw}">Retalho ${q.letra} · ${fmt(q.area / 1e6, 2)} m²</text><text x="${cx}" y="${(cy + fs * 0.7).toFixed(1)}" font-size="${(fs * 0.8).toFixed(1)}" stroke-width="${sw}">cabe até ${mm(g.w)} × ${mm(g.h)}</text></g>`; }
+    }
+  }
   if (o.sobras) {
     const lk = new Map(sobrasAprov(o.sobras).map(a => [a.k, a.letra]));
     for (const q of o.sobras) {
@@ -1999,7 +2079,8 @@ function svgChapa(ch, m, o = {}) {
 }
 const COR_CORTE = ['#729774', '#1d4ed8', '#0f7a5c', '#9333ea', '#b45309', '#be123c', '#0369a1', '#4d7c0f', '#c026d3', '#0e7490', '#7c2d12', '#4338ca'];
 const areaCh = ch => ch.itens.reduce((s, i) => s + i.w * i.h, 0);
-function sobrasDe(ch, m, P, bad, dec) { if (!ch || bad?.size) return []; return dec?.ok ? dec.sobras.filter(q => q.w >= 20 && q.h >= 20) : sobrasLivres(ch.itens, m.comp, m.larg, P.corte, P.refilo); }
+function retalhosDe(ch, m, P, bad) { if (!ch || bad?.size || P.maquina !== 'cnc') return []; return retalhos(ch.itens, m.comp, m.larg, P.corte, P.refilo).map((q, i) => ({ ...q, letra: String.fromCharCode(65 + (i % 26)) })); }
+function sobrasDe(ch, m, P, bad, dec) { if (!ch || bad?.size || P.maquina === 'cnc') return []; return dec?.ok ? dec.sobras.filter(q => q.w >= 20 && q.h >= 20) : sobrasLivres(ch.itens, m.comp, m.larg, P.corte, P.refilo); }
 const pct = (ch, m) => areaCh(ch) / (m.comp * m.larg) * 100;
 const nomeMat = m => `${m.nome} ${mm(m.esp)} mm`;
 function assinCh(ch) { return ch.itens.map(i => [i.pid, Math.round(i.x), Math.round(i.y), Math.round(i.w), Math.round(i.h)].join(',')).sort().join(';'); }
@@ -2836,12 +2917,12 @@ function renderEd() {
   if (!m || !pm) { $('#edBox').innerHTML = ''; return; }
   const gs = grupos(pm), j = gs.findIndex(g => g.includes(ED.ch)), g = gs[j] || [ED.ch], N = g.length;
   const ch = CH(), cnc = P.maquina === 'cnc';
-  let bad = new Set(), dec = null, sbs = [];
+  let bad = new Set(), dec = null, sbs = [], rts = [];
   if (ch) {
     bad = conflitos(ch.itens, m.comp, m.larg, P.corte, P.refilo);
     if (!cnc && !bad.size) dec = decompor(ch.itens, m.comp, m.larg, P.corte, P.refilo, undefined, P.corteMin || 0, P.maquina === 'secc');
-    sbs = sobrasDe(ch, m, P, bad, dec);
-    $('#edBox').innerHTML = svgChapa(ch, m, { k: P.corte, r: P.refilo, bad, sel: ED.sel, cotas: true, sobras: sbs, cortes: dec?.ok ? dec.cortes : null, faixas: dec?.ok ? dec.faixas : null, num: S.numerar, busca: BUSCA, cnc, attrs: `tabindex="0" role="application" aria-label="Layout ${j + 1} de ${esc(nomeMat(m))}, ${ch.itens.length} peças"` });
+    sbs = sobrasDe(ch, m, P, bad, dec); rts = retalhosDe(ch, m, P, bad);
+    $('#edBox').innerHTML = svgChapa(ch, m, { k: P.corte, r: P.refilo, bad, sel: ED.sel, cotas: true, sobras: sbs, retalhos: rts, cortes: dec?.ok ? dec.cortes : null, faixas: dec?.ok ? dec.faixas : null, num: S.numerar, busca: BUSCA, cnc, attrs: `tabindex="0" role="application" aria-label="Layout ${j + 1} de ${esc(nomeMat(m))}, ${ch.itens.length} peças"` });
   } else $('#edBox').innerHTML = `<p class="hint" style="padding:30px;text-align:center">Nenhum layout disponível para este material. Confira as peças cadastradas e gere o plano novamente.</p>`;
   const nP = ch ? ch.itens.length : 0, sob = ch && !bad.size ? sobrasAprov(sbs).reduce((t, a) => t + a.n, 0) : null;
   $('#lhead').innerHTML = `<h3>Layout ${j + 1} <span>de ${gs.length} · ${esc(nomeMat(m))}</span></h3><div class="lk">
@@ -2850,7 +2931,7 @@ function renderEd() {
     <span>${cnc ? 'Contornos' : 'Cortes'} <b>${cnc ? nP : dec?.ok ? dec.cortes.length : '-'}</b></span>
     <span>Área das peças <b>${fmt(ch ? areaCh(ch) / 1e6 : 0, 2)} m²</b></span>
     <span>Aproveitamento <b>${fmt(ch ? pct(ch, m) : 0, 1)}%</b></span>
-    ${sob !== null ? `<span>Sobras aproveitáveis <b>${sob}</b></span>` : ''}</div>`;
+    ${cnc && ch && !bad.size ? `<span>Retalhos <b>${rts.length}</b></span>` : sob !== null ? `<span>Sobras aproveitáveis <b>${sob}</b></span>` : ''}</div>`;
   const ln = $('#lnote'); ln.hidden = N < 2;
   ln.textContent = N > 1 ? `Este layout é produzido ${N} vezes. Ao mexer nele, só uma dessas chapas muda e passa a ser um layout separado.` : '';
   $('#pag').innerHTML = gs.length > 1 ? `<button data-ch="${gs[j - 1]?.[0] ?? ''}"${j <= 0 ? ' disabled' : ''}>Anterior</button>${gs.map((x, i) => `<button data-ch="${x[0]}" aria-current="${i === j}" aria-label="Layout ${i + 1}">${i + 1}</button>`).join('')}<button data-ch="${gs[j + 1]?.[0] ?? ''}"${j >= gs.length - 1 ? ' disabled' : ''}>Próximo</button>` : '';
@@ -2860,7 +2941,7 @@ function renderEd() {
   $('#lpc').innerHTML = ch && ch.itens.length ? tabPecasCh(ch, N, true) : '<p class="hint" style="margin-bottom:16px">Nenhuma peça nesta chapa.</p>';
   $('#lpcT').textContent = N > 1 ? `Peças desta chapa (produzir ${N}×)` : 'Peças desta chapa';
   const s = $('#seq');
-  if (cnc) { $('#seqT').textContent = 'Para a CNC'; s.innerHTML = `<p style="margin-bottom:16px">As peças ficam com ${mm(P.corte)} mm entre si, o espaço da fresa, e ${mm(P.refilo)} mm de margem na borda. A linha tracejada mostra o centro da fresa em volta de cada peça. Baixe o DXF deste layout no botão acima, ou de todos no Relatório.</p>`; }
+  if (cnc) { $('#seqT').textContent = 'Para a CNC'; s.innerHTML = `<p style="margin-bottom:16px">As peças ficam com ${mm(P.corte)} mm entre si, o espaço da fresa, e ${mm(P.refilo)} mm de margem na borda. A linha tracejada mostra o centro da fresa em volta de cada peça. Baixe o DXF deste layout no botão acima, ou de todos no Relatório.</p><p style="margin-bottom:10px">Como a fresa entra em mergulho, o espaço que sobra não precisa ser reto: ele vira retalho de qualquer formato, já descontado o caminho da fresa.</p>${rts.length ? `<ul class="ret-l">${rts.map(q => `<li><b>Retalho ${q.letra}</b> · ${fmt(q.area / 1e6, 2)} m² · cabe uma peça de até ${mm(q.maior.w)} × ${mm(q.maior.h)} mm</li>`).join('')}</ul>` : '<p class="hint" style="margin-bottom:16px">Nenhum retalho aproveitável nesta chapa.</p>'}`; }
   else {
     $('#seqT').textContent = 'Sequência de cortes';
     if (!ch) s.innerHTML = '';
@@ -2926,14 +3007,14 @@ function renderSide() {
 }
 function renderResumo() {
   const P = S.plano, mids = Object.keys(P.mats).filter(id => mat(id));
-  let h = `<div class="lhead"><h3>Resumo do plano</h3></div><div class="card" style="padding:0;overflow:auto"><table class="rtab"><thead><tr><th>Chapa</th><th class="r">Medida real</th><th class="r">Chapas</th><th class="r">Layouts</th><th class="r">Peças</th><th class="r">Aproveitamento</th><th>Sobras aproveitáveis</th></tr></thead><tbody>`;
+  let h = `<div class="lhead"><h3>Resumo do plano</h3></div><div class="card" style="padding:0;overflow:auto"><table class="rtab"><thead><tr><th>Chapa</th><th class="r">Medida real</th><th class="r">Chapas</th><th class="r">Layouts</th><th class="r">Peças</th><th class="r">Aproveitamento</th><th>${P.maquina === 'cnc' ? 'Retalhos' : 'Sobras aproveitáveis'}</th></tr></thead><tbody>`;
   let lays = '';
   for (const id of mids) {
     const m = mat(id), pm = P.mats[id], gs = grupos(pm), a = pm.chapas.reduce((t, c) => t + areaCh(c), 0), tt = pm.chapas.length * m.comp * m.larg;
     let todas = [];
     for (const ch of pm.chapas) { const bad = conflitos(ch.itens, m.comp, m.larg, P.corte, P.refilo); const dec = P.maquina !== 'cnc' && !bad.size ? decompor(ch.itens, m.comp, m.larg, P.corte, P.refilo, undefined, P.corteMin || 0, P.maquina === 'secc') : null; todas = todas.concat(sobrasDe(ch, m, P, bad, dec)); }
-    const sb = sobrasAprov(todas);
-    h += `<tr><td>${esc(nomeMat(m))}</td><td class="r">${m.comp} × ${m.larg}</td><td class="r">${pm.chapas.length}</td><td class="r">${gs.length}</td><td class="r">${pm.chapas.reduce((t, c) => t + c.itens.length, 0)}</td><td class="r">${fmt(tt ? a / tt * 100 : 0, 1)}%</td><td>${sb.length ? sb.map(x => `${mm(x.w)} × ${mm(x.h)}${x.n > 1 ? ` (${x.n}×)` : ''}`).join(' · ') : '-'}</td></tr>`;
+    const sb = sobrasAprov(todas), rtt = P.maquina === 'cnc' ? pm.chapas.flatMap(ch => retalhosDe(ch, m, P, conflitos(ch.itens, m.comp, m.larg, P.corte, P.refilo))) : null;
+    h += `<tr><td>${esc(nomeMat(m))}</td><td class="r">${m.comp} × ${m.larg}</td><td class="r">${pm.chapas.length}</td><td class="r">${gs.length}</td><td class="r">${pm.chapas.reduce((t, c) => t + c.itens.length, 0)}</td><td class="r">${fmt(tt ? a / tt * 100 : 0, 1)}%</td><td>${rtt ? (rtt.length ? `${rtt.length} · ${fmt(rtt.reduce((t, q) => t + q.area, 0) / 1e6, 2)} m²` : '-') : sb.length ? sb.map(x => `${mm(x.w)} × ${mm(x.h)}${x.n > 1 ? ` (${x.n}×)` : ''}`).join(' · ') : '-'}</td></tr>`;
     lays += `<h4>${esc(nomeMat(m))}</h4><div class="rl">${gs.map((g, j) => `<button class="rlay" data-mat="${esc(id)}" data-ch="${g[0]}">${svgChapa(pm.chapas[g[0]], m, { txt: false })}<span>Layout ${j + 1} · produzir ${g.length}× · ${fmt(pct(pm.chapas[g[0]], m), 0)}%</span></button>`).join('')}</div>`;
   }
   $('#resBox').innerHTML = h + '</tbody></table></div>' + lays;
@@ -3119,11 +3200,11 @@ function relatorio(opcoes = {}) {
         const dec = P.maquina !== 'cnc' && !bad.size ? decompor(ch.itens, m.comp, m.larg, P.corte, P.refilo, undefined, P.corteMin || 0, P.maquina === 'secc') : null;
         h += `<section class="rsheet"><h3>${esc(nomeMat(m))} · layout ${j + 1} de ${gs.length}</h3>`;
         h += `<div class="lk"><span class="prod">Produzir <b>${N}×</b></span><span>Peças por chapa <b>${ch.itens.length}</b></span><span>Aproveitamento <b>${fmt(pct(ch, m), 1)}%</b></span>${dec?.ok ? `<span>Cortes <b>${dec.cortes.length}</b></span>` : ''}</div>`;
-        h += svgChapa(ch, m, { linhas: !!O.linhas, k: P.corte, r: P.refilo, bad, cotas: true, sobras: sobrasDe(ch, m, P, bad, dec), cortes: dec?.ok ? dec.cortes : null, faixas: dec?.ok ? dec.faixas : null, num: S.numerar, cnc: P.maquina === 'cnc' });
+        h += svgChapa(ch, m, { linhas: !!O.linhas, k: P.corte, r: P.refilo, bad, cotas: true, sobras: sobrasDe(ch, m, P, bad, dec), retalhos: retalhosDe(ch, m, P, bad), cortes: dec?.ok ? dec.cortes : null, faixas: dec?.ok ? dec.faixas : null, num: S.numerar, cnc: P.maquina === 'cnc' });
         const cols = [];
         if (O.pecas) cols.push(`<div><h4>Peças desta chapa</h4>${tabPecasCh(ch, N, false)}</div>`);
         if (O.sequencia) {
-          if (P.maquina === 'cnc') cols.push(`<div><h4>Arquivo CNC</h4><p>DXF do layout: ${esc(nomeDxf(m, j, N))}</p></div>`);
+          if (P.maquina === 'cnc') { const rr = retalhosDe(ch, m, P, bad); cols.push(`<div><h4>Arquivo CNC</h4><p>DXF do layout: ${esc(nomeDxf(m, j, N))}</p>${rr.length ? `<h4>Retalhos</h4><ul class="ret-l">${rr.map(q => `<li><b>${q.letra}</b> ${fmt(q.area / 1e6, 2)} m² · até ${mm(q.maior.w)} × ${mm(q.maior.h)} mm</li>`).join('')}</ul>` : ''}</div>`); }
           else if (dec?.ok) cols.push(`<div class="seq-r"><h4>Sequência de cortes</h4>${listaCortes(dec, P)}</div>`);
           else cols.push(`<div><h4>Sequência de cortes</h4><p>${bad.size ? 'Há peças sobrepostas neste layout.' : 'Arranjo sem cortes de ponta a ponta.'}</p></div>`);
         }
@@ -3151,7 +3232,7 @@ function opcoesPdf() {
   };
 }
 function htmlPdf(op) {
-  const css = `.s-pc.tx-wl{fill:url(#tx-wl)}.s-pc.tx-wm{fill:url(#tx-wm)}.s-pc.tx-wd{fill:url(#tx-wd)}.s-pc.tx-wlr{fill:url(#tx-wlr)}.s-pc.tx-wmr{fill:url(#tx-wmr)}.s-pc.tx-wdr{fill:url(#tx-wdr)}.s-pc.tx-c{fill:var(--ap)}.pc.ap-wl .s-tx{fill:#2b1f14;stroke:#d8b98c}.pc.ap-wm .s-tx{fill:#fff;stroke:#7a4b2a}.pc.ap-wd .s-tx{fill:#fff;stroke:#3d2617}.pc.ap-cl .s-tx{fill:#1f2622;stroke:var(--ap)}.pc.ap-cd .s-tx{fill:#fff;stroke:var(--ap)}@page{size:A4 portrait;margin:12mm}*{box-sizing:border-box}body{margin:0;color:#23372b;font:12px/1.45 Arial,sans-serif}h2{font-size:24px;margin:0}h3{font-size:17px;margin:20px 0 8px;break-after:avoid}h4{font-size:13px;margin:12px 0 5px}.rel{max-width:none;border:0;border-radius:0;padding:0}.rh{display:flex;justify-content:space-between;gap:12px;border-bottom:3px solid #315c43;padding-bottom:10px;margin-bottom:16px}.rh p{font-size:11px;color:#5a6e60;margin-top:3px}table{border-collapse:collapse;width:100%;font-size:10px}th,td{text-align:left;padding:5px 6px;vertical-align:top}th{color:#607367;border-bottom:1px solid #bdcdbd}tbody tr:nth-child(even){background:#f1f6ef}.r{text-align:right}.gh td{background:#e7f0e3;font-size:10px}.rsheet{break-inside:avoid-page;page-break-inside:avoid;border-top:1px solid #dce7dc;margin-top:20px;padding-top:12px}.rsheet .sv{width:100%;height:auto;display:block;margin:5px 0 8px;max-height:620px}.lk{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px}.lk span{border:1px solid #dce7dc;border-radius:5px;padding:2px 7px;font-size:10px}.lk .prod{background:#e4f0e1}.lk b{font-weight:700}.rcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.seq-r ol{list-style:none;padding:0;margin:0}.seq-r li{display:flex;gap:6px;padding:2px 4px;font-size:10px}.seq-r li:nth-child(even){background:#f1f6ef}.cn{min-width:17px;height:17px;border-radius:50%;background:#729774;color:white;text-align:center;font-weight:700;font-size:10px;line-height:17px}.cn.r{background:none;color:#729774;border:1px dashed #729774;line-height:15px}.md{font-weight:700}.mut{color:#607367}.s-ch,.h-bg{fill:#f9fbf8}.h-ln{stroke:#aeb9ad;stroke-width:2.4}.v-ln{fill:none;stroke:#8f9e90;stroke-opacity:.22;stroke-width:3}.tx-a{stroke:#fff;stroke-opacity:.35;stroke-width:1.4}.tx-b{stroke:#7e8e80;stroke-opacity:.14;stroke-width:1.4}.s-bd{fill:none;stroke:#9aa99b;stroke-width:1;vector-effect:non-scaling-stroke}.s-ref{fill:none;stroke:#9aa99b;stroke-width:.8;vector-effect:non-scaling-stroke}.s-pc{fill:#e2ebe0;stroke:#839486;stroke-width:.9;vector-effect:non-scaling-stroke}.pc.bad .s-pc{fill:#f6c9c4;stroke:#b42318}.s-ft{stroke:#d9878d;stroke-width:9}.s-tx{fill:#293c30;font-family:Arial,sans-serif;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#e2ebe0}.s-nm{fill:#3d5142}.s-sob{fill:#3d5142;font-family:Arial;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fff}.s-let rect{fill:#6c9072}.s-let text{fill:#fff;font-family:Arial;font-weight:700;text-anchor:middle;dominant-baseline:central}.s-saw{stroke:#4f6f55;stroke-width:1;vector-effect:non-scaling-stroke}.s-saw.cor{stroke-width:1.6}.s-cnc{fill:none;stroke:#4f6f55;stroke-width:.9;vector-effect:non-scaling-stroke}.s-num circle{stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke}.s-num text{fill:#fff;font-family:Arial;font-weight:700;text-anchor:middle;dominant-baseline:central}.s-fxl{stroke:#9aa99b;stroke-width:.9;fill:none;vector-effect:non-scaling-stroke}.s-fx,.s-fxv{font-family:Arial;dominant-baseline:central}.s-fx{fill:#23372b}.s-fxv{fill:#718275}.s-fx.c,.s-fxv.c{text-anchor:middle}.s-ct{stroke:#627565;stroke-width:.9;vector-effect:non-scaling-stroke}.s-ctx{fill:#627565;font-family:Arial;text-anchor:middle}`;
+  const css = `.s-ret{fill:#2563eb;fill-opacity:.13;stroke:none;shape-rendering:crispEdges}.s-retl text{fill:#1e3a8a;font-family:Arial;font-weight:700;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fff}.ret-l{margin:0 0 10px;padding-left:16px}.s-pc.tx-wl{fill:url(#tx-wl)}.s-pc.tx-wm{fill:url(#tx-wm)}.s-pc.tx-wd{fill:url(#tx-wd)}.s-pc.tx-wlr{fill:url(#tx-wlr)}.s-pc.tx-wmr{fill:url(#tx-wmr)}.s-pc.tx-wdr{fill:url(#tx-wdr)}.s-pc.tx-c{fill:var(--ap)}.pc.ap-wl .s-tx{fill:#2b1f14;stroke:#d8b98c}.pc.ap-wm .s-tx{fill:#fff;stroke:#7a4b2a}.pc.ap-wd .s-tx{fill:#fff;stroke:#3d2617}.pc.ap-cl .s-tx{fill:#1f2622;stroke:var(--ap)}.pc.ap-cd .s-tx{fill:#fff;stroke:var(--ap)}@page{size:A4 portrait;margin:12mm}*{box-sizing:border-box}body{margin:0;color:#23372b;font:12px/1.45 Arial,sans-serif}h2{font-size:24px;margin:0}h3{font-size:17px;margin:20px 0 8px;break-after:avoid}h4{font-size:13px;margin:12px 0 5px}.rel{max-width:none;border:0;border-radius:0;padding:0}.rh{display:flex;justify-content:space-between;gap:12px;border-bottom:3px solid #315c43;padding-bottom:10px;margin-bottom:16px}.rh p{font-size:11px;color:#5a6e60;margin-top:3px}table{border-collapse:collapse;width:100%;font-size:10px}th,td{text-align:left;padding:5px 6px;vertical-align:top}th{color:#607367;border-bottom:1px solid #bdcdbd}tbody tr:nth-child(even){background:#f1f6ef}.r{text-align:right}.gh td{background:#e7f0e3;font-size:10px}.rsheet{break-inside:avoid-page;page-break-inside:avoid;border-top:1px solid #dce7dc;margin-top:20px;padding-top:12px}.rsheet .sv{width:100%;height:auto;display:block;margin:5px 0 8px;max-height:620px}.lk{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px}.lk span{border:1px solid #dce7dc;border-radius:5px;padding:2px 7px;font-size:10px}.lk .prod{background:#e4f0e1}.lk b{font-weight:700}.rcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.seq-r ol{list-style:none;padding:0;margin:0}.seq-r li{display:flex;gap:6px;padding:2px 4px;font-size:10px}.seq-r li:nth-child(even){background:#f1f6ef}.cn{min-width:17px;height:17px;border-radius:50%;background:#729774;color:white;text-align:center;font-weight:700;font-size:10px;line-height:17px}.cn.r{background:none;color:#729774;border:1px dashed #729774;line-height:15px}.md{font-weight:700}.mut{color:#607367}.s-ch,.h-bg{fill:#f9fbf8}.h-ln{stroke:#aeb9ad;stroke-width:2.4}.v-ln{fill:none;stroke:#8f9e90;stroke-opacity:.22;stroke-width:3}.tx-a{stroke:#fff;stroke-opacity:.35;stroke-width:1.4}.tx-b{stroke:#7e8e80;stroke-opacity:.14;stroke-width:1.4}.s-bd{fill:none;stroke:#9aa99b;stroke-width:1;vector-effect:non-scaling-stroke}.s-ref{fill:none;stroke:#9aa99b;stroke-width:.8;vector-effect:non-scaling-stroke}.s-pc{fill:#e2ebe0;stroke:#839486;stroke-width:.9;vector-effect:non-scaling-stroke}.pc.bad .s-pc{fill:#f6c9c4;stroke:#b42318}.s-ft{stroke:#d9878d;stroke-width:9}.s-tx{fill:#293c30;font-family:Arial,sans-serif;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#e2ebe0}.s-nm{fill:#3d5142}.s-sob{fill:#3d5142;font-family:Arial;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fff}.s-let rect{fill:#6c9072}.s-let text{fill:#fff;font-family:Arial;font-weight:700;text-anchor:middle;dominant-baseline:central}.s-saw{stroke:#4f6f55;stroke-width:1;vector-effect:non-scaling-stroke}.s-saw.cor{stroke-width:1.6}.s-cnc{fill:none;stroke:#4f6f55;stroke-width:.9;vector-effect:non-scaling-stroke}.s-num circle{stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke}.s-num text{fill:#fff;font-family:Arial;font-weight:700;text-anchor:middle;dominant-baseline:central}.s-fxl{stroke:#9aa99b;stroke-width:.9;fill:none;vector-effect:non-scaling-stroke}.s-fx,.s-fxv{font-family:Arial;dominant-baseline:central}.s-fx{fill:#23372b}.s-fxv{fill:#718275}.s-fx.c,.s-fxv.c{text-anchor:middle}.s-ct{stroke:#627565;stroke-width:.9;vector-effect:non-scaling-stroke}.s-ctx{fill:#627565;font-family:Arial;text-anchor:middle}`;
   const defs = document.querySelector('#defsChapa defs').outerHTML;
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(S.nome || 'Plano de corte')} | Espaço Marceneiro</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body><svg width="0" height="0" style="position:absolute">${defs}</svg><main class="rel">${relatorio(op)}</main></body></html>`;
 }
@@ -3183,7 +3264,7 @@ $('#pdfPrint').addEventListener('click', () => {
   catch (e) { aviso('Não foi possível abrir a impressão neste navegador.'); }
 });
 $('#rHtml').addEventListener('click', () => {
-  const css = `.s-pc.tx-wl{fill:url(#tx-wl)}.s-pc.tx-wm{fill:url(#tx-wm)}.s-pc.tx-wd{fill:url(#tx-wd)}.s-pc.tx-wlr{fill:url(#tx-wlr)}.s-pc.tx-wmr{fill:url(#tx-wmr)}.s-pc.tx-wdr{fill:url(#tx-wdr)}.s-pc.tx-c{fill:var(--ap)}.pc.ap-wl .s-tx{fill:#2b1f14;stroke:#d8b98c}.pc.ap-wm .s-tx{fill:#fff;stroke:#7a4b2a}.pc.ap-wd .s-tx{fill:#fff;stroke:#3d2617}.pc.ap-cl .s-tx{fill:#1f2622;stroke:var(--ap)}.pc.ap-cd .s-tx{fill:#fff;stroke:var(--ap)}tr.gh td{background:#eef1f1;font-size:14px}.tpc th:not(:last-child),.tpc td:not(:last-child){width:1%;white-space:nowrap;padding-right:18px}.tpc tfoot td{border-top:1px solid #ddd;color:#555}body{font:15px/1.5 Arial,sans-serif;color:#1b2a2e;margin:24px;max-width:1000px}h2{font-size:28px;margin:0}h3{font-size:19px;margin:24px 0 8px}h4{margin:10px 0 4px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 7px}tbody tr:nth-child(even){background:#f5efe5}th{border-bottom:2px solid #ddd}.r{text-align:right}.rh{display:flex;justify-content:space-between;border-bottom:4px solid #0e3b43;padding-bottom:10px}.rsheet{page-break-inside:avoid;margin-top:24px}.sv{width:100%;height:auto}.rcols{display:grid;grid-template-columns:1fr 1fr;gap:20px}.lk{display:flex;flex-wrap:wrap;gap:6px}.lk span{border:1px solid #ddd;border-radius:6px;padding:2px 8px}.lk .prod{background:#0e3b43;color:#fff}.seq-r ol{list-style:none;padding:0}.seq-r li{display:flex;gap:8px;padding:2px 6px}.seq-r li:nth-child(even){background:#f5efe5}.cn{min-width:20px;height:20px;border-radius:50%;background:#729774;color:#fff;text-align:center;font-weight:700;font-size:12px;line-height:20px}.cn.r{background:none;color:#729774;border:2px dashed #729774;line-height:16px}.md{font-weight:700}.mut{color:#666}.s-ch,.h-bg{fill:#f9f9f8}.h-ln{stroke:#aeb4ba;stroke-width:2.4}.v-ln{fill:none;stroke:#8f99a3;stroke-opacity:.22;stroke-width:3}.tx-a{stroke:#fff;stroke-opacity:.35;stroke-width:1.4}.tx-b{stroke:#7e8893;stroke-opacity:.14;stroke-width:1.4}.s-bd{fill:none;stroke:#9aa3ad;stroke-width:1;vector-effect:non-scaling-stroke}.s-ref{fill:none;stroke:#9aa3ad;stroke-width:.8;vector-effect:non-scaling-stroke}.s-pc{fill:#d5dae1;stroke:#7f8893;stroke-width:.9;vector-effect:non-scaling-stroke}.pc.bad .s-pc{fill:#f6c9c4;stroke:#b42318}.s-ft{stroke:#d9878d;stroke-width:9}.s-tx{fill:#2b3138;font-family:Arial,sans-serif;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#d5dae1}.s-nm{fill:#3d454e}.s-sob{fill:#3d454e;font-family:Arial;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fff}.s-let rect{fill:#2563eb}.s-let text{fill:#fff;font-family:Arial;font-weight:700;text-anchor:middle;dominant-baseline:central}.s-saw{stroke:#3f4a56;stroke-width:1;vector-effect:non-scaling-stroke}.s-saw.cor{stroke-width:1.6}.s-cnc{fill:none;stroke:#3f4a56;stroke-width:.9;vector-effect:non-scaling-stroke}.s-num circle{stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke}.s-num text{fill:#fff;font-family:Arial;font-weight:700;text-anchor:middle;dominant-baseline:central}.s-fxl{stroke:#8f99a3;stroke-width:.9;fill:none;vector-effect:non-scaling-stroke}.s-fx,.s-fxv{font-family:Arial;dominant-baseline:central}.s-fx{fill:#1b2a2e}.s-fxv{fill:#7d8285}.s-fx.c,.s-fxv.c{text-anchor:middle}.s-ct{stroke:#666;stroke-width:.9;vector-effect:non-scaling-stroke}.s-ctx{fill:#666;font-family:Arial;text-anchor:middle}`;
+  const css = `.s-ret{fill:#2563eb;fill-opacity:.13;stroke:none;shape-rendering:crispEdges}.s-retl text{fill:#1e3a8a;font-family:Arial;font-weight:700;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fff}.ret-l{margin:0 0 10px;padding-left:16px}.s-pc.tx-wl{fill:url(#tx-wl)}.s-pc.tx-wm{fill:url(#tx-wm)}.s-pc.tx-wd{fill:url(#tx-wd)}.s-pc.tx-wlr{fill:url(#tx-wlr)}.s-pc.tx-wmr{fill:url(#tx-wmr)}.s-pc.tx-wdr{fill:url(#tx-wdr)}.s-pc.tx-c{fill:var(--ap)}.pc.ap-wl .s-tx{fill:#2b1f14;stroke:#d8b98c}.pc.ap-wm .s-tx{fill:#fff;stroke:#7a4b2a}.pc.ap-wd .s-tx{fill:#fff;stroke:#3d2617}.pc.ap-cl .s-tx{fill:#1f2622;stroke:var(--ap)}.pc.ap-cd .s-tx{fill:#fff;stroke:var(--ap)}tr.gh td{background:#eef1f1;font-size:14px}.tpc th:not(:last-child),.tpc td:not(:last-child){width:1%;white-space:nowrap;padding-right:18px}.tpc tfoot td{border-top:1px solid #ddd;color:#555}body{font:15px/1.5 Arial,sans-serif;color:#1b2a2e;margin:24px;max-width:1000px}h2{font-size:28px;margin:0}h3{font-size:19px;margin:24px 0 8px}h4{margin:10px 0 4px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 7px}tbody tr:nth-child(even){background:#f5efe5}th{border-bottom:2px solid #ddd}.r{text-align:right}.rh{display:flex;justify-content:space-between;border-bottom:4px solid #0e3b43;padding-bottom:10px}.rsheet{page-break-inside:avoid;margin-top:24px}.sv{width:100%;height:auto}.rcols{display:grid;grid-template-columns:1fr 1fr;gap:20px}.lk{display:flex;flex-wrap:wrap;gap:6px}.lk span{border:1px solid #ddd;border-radius:6px;padding:2px 8px}.lk .prod{background:#0e3b43;color:#fff}.seq-r ol{list-style:none;padding:0}.seq-r li{display:flex;gap:8px;padding:2px 6px}.seq-r li:nth-child(even){background:#f5efe5}.cn{min-width:20px;height:20px;border-radius:50%;background:#729774;color:#fff;text-align:center;font-weight:700;font-size:12px;line-height:20px}.cn.r{background:none;color:#729774;border:2px dashed #729774;line-height:16px}.md{font-weight:700}.mut{color:#666}.s-ch,.h-bg{fill:#f9f9f8}.h-ln{stroke:#aeb4ba;stroke-width:2.4}.v-ln{fill:none;stroke:#8f99a3;stroke-opacity:.22;stroke-width:3}.tx-a{stroke:#fff;stroke-opacity:.35;stroke-width:1.4}.tx-b{stroke:#7e8893;stroke-opacity:.14;stroke-width:1.4}.s-bd{fill:none;stroke:#9aa3ad;stroke-width:1;vector-effect:non-scaling-stroke}.s-ref{fill:none;stroke:#9aa3ad;stroke-width:.8;vector-effect:non-scaling-stroke}.s-pc{fill:#d5dae1;stroke:#7f8893;stroke-width:.9;vector-effect:non-scaling-stroke}.pc.bad .s-pc{fill:#f6c9c4;stroke:#b42318}.s-ft{stroke:#d9878d;stroke-width:9}.s-tx{fill:#2b3138;font-family:Arial,sans-serif;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#d5dae1}.s-nm{fill:#3d454e}.s-sob{fill:#3d454e;font-family:Arial;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fff}.s-let rect{fill:#2563eb}.s-let text{fill:#fff;font-family:Arial;font-weight:700;text-anchor:middle;dominant-baseline:central}.s-saw{stroke:#3f4a56;stroke-width:1;vector-effect:non-scaling-stroke}.s-saw.cor{stroke-width:1.6}.s-cnc{fill:none;stroke:#3f4a56;stroke-width:.9;vector-effect:non-scaling-stroke}.s-num circle{stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke}.s-num text{fill:#fff;font-family:Arial;font-weight:700;text-anchor:middle;dominant-baseline:central}.s-fxl{stroke:#8f99a3;stroke-width:.9;fill:none;vector-effect:non-scaling-stroke}.s-fx,.s-fxv{font-family:Arial;dominant-baseline:central}.s-fx{fill:#1b2a2e}.s-fxv{fill:#7d8285}.s-fx.c,.s-fxv.c{text-anchor:middle}.s-ct{stroke:#666;stroke-width:.9;vector-effect:non-scaling-stroke}.s-ctx{fill:#666;font-family:Arial;text-anchor:middle}`;
   const defs = document.querySelector('#defsChapa defs').outerHTML;
   baixar(`${slug(S.nome)}-relatorio.html`, `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(S.nome || 'Plano de corte')} | Espaço Marceneiro</title><style>${css}</style></head><body><svg width="0" height="0" style="position:absolute">${defs}</svg>${relatorio()}</body></html>`);
 });
