@@ -1664,9 +1664,29 @@ function camposXml(el) {
   for (const c of el.children) if (!c.children.length) r[c.tagName] = c.textContent.trim();
   return r;
 }
+function lerListagemPromob(d) {
+  const raiz = d.documentElement; if (!raiz || raiz.tagName !== 'LISTING') return null;
+  const ref = (it, t) => { for (const c of it.children) if (c.tagName === 'REFERENCES') { for (const r of c.children) if (r.tagName === t) return r.getAttribute('REFERENCE') ?? ''; } return ''; };
+  const rep = it => { let q = 1, e = it; while (e && e.tagName === 'ITEM') { q *= Math.max(1, Math.round(num(e.getAttribute('REPETITION')) || 1)); e = e.parentElement?.parentElement; } return q; };
+  const fitaOn = v => num(v) > 0 ? 'sim' : '';
+  const L = [['Quantidade', 'Comprimento', 'Largura', 'Função da peça', 'Chapa', 'Espessura', 'Veio', 'C1', 'C2', 'L1', 'L2']];
+  for (const it of d.getElementsByTagName('ITEM')) {
+    if (it.getAttribute('COMPONENT') !== 'Y') continue;
+    const esp = num(ref(it, 'THICKNESS')) || num(it.getAttribute('HEIGHT')); if (!(esp > 0)) continue;
+    const w = num(it.getAttribute('WIDTH')), pz = num(it.getAttribute('DEPTH')); if (!(w > 0 && pz > 0)) continue;
+    const f = [1, 2, 3, 4].map(k => fitaOn(ref(it, 'FITA_BORDA_' + k)));
+    const troca = pz > w, c = troca ? pz : w, l = troca ? w : pz, fx = troca ? [f[2], f[3], f[0], f[1]] : f;
+    const forn = ref(it, 'SUPPLIER'), modelo = ref(it, 'MODEL_DESCRIPTION') || ref(it, 'MODEL'), tipo = ref(it, 'MATERIAL') || 'MDF';
+    const chapa = [tipo, forn, modelo].filter(Boolean).join(' ') + ` ${mm(esp)} mm`;
+    const gira = it.getAttribute('PLATECUTTINGROTATE');
+    L.push([rep(it), c, l, it.getAttribute('DESCRIPTION') || '', chapa, esp, gira === 'N' ? 'sim' : '', ...fx]);
+  }
+  return L.length > 1 ? L : null;
+}
 function lerXml(t) {
   const d = new DOMParser().parseFromString(String(t).replace(/^\uFEFF/, ''), 'application/xml');
   if (d.getElementsByTagName('parsererror').length) throw new Error('xml');
+  const lp = lerListagemPromob(d); if (lp) return lp;
   const tags = new Map();
   for (const el of d.getElementsByTagName('*')) tags.set(el.tagName, (tags.get(el.tagName) || 0) + 1);
   let best = null, bestN = 0, bestF = 0;
