@@ -2842,16 +2842,17 @@ function regrasEscuro(fn) {
     for (const r of rs) if (r instanceof CSSMediaRule) { if (!MEDIA_ORIG.has(r)) MEDIA_ORIG.set(r, r.media.mediaText); if (/prefers-color-scheme:\s*dark/.test(MEDIA_ORIG.get(r))) fn(r); }
   }
 }
+function lerTema() { try { return localStorage.getItem(TEMA_K) || ''; } catch (e) { return ''; } }
 function aplicarTema() {
-  let claro = false; try { claro = localStorage.getItem(TEMA_K) === 'claro'; } catch (e) {}
-  const el = document.documentElement; el.classList.toggle('sis-escuro', mqEscuro.matches); el.classList.toggle('tema-claro', claro);
-  regrasEscuro(r => { r.media.mediaText = claro ? 'not all' : MEDIA_ORIG.get(r); });
-  el.style.colorScheme = claro ? 'light' : '';
-  $('meta[name=color-scheme]')?.setAttribute('content', claro ? 'light' : 'light dark');
-  $$('meta[name=theme-color]').forEach(m => { if (/dark/.test(m.media)) m.setAttribute('content', claro ? '#173b2d' : '#0a130d'); });
-  $$('[data-tema]').forEach(b => { b.hidden = !mqEscuro.matches; const t = claro ? 'Voltar ao modo escuro' : 'Usar modo claro'; b.title = t; b.setAttribute('aria-label', t); const x = b.querySelector('.t-tx'); if (x) x.textContent = claro ? 'Modo escuro' : 'Modo claro'; });
+  const pref = lerTema(), escuro = pref === 'escuro' || (pref !== 'claro' && mqEscuro.matches);
+  const el = document.documentElement; el.classList.toggle('tema-claro', !escuro); el.classList.toggle('tema-escuro', escuro);
+  regrasEscuro(r => { const o = MEDIA_ORIG.get(r); r.media.mediaText = !escuro ? 'not all' : pref === 'escuro' ? o.replace(/\(\s*prefers-color-scheme:\s*dark\s*\)/g, '(min-width:0px)') : o; });
+  el.style.colorScheme = pref ? (escuro ? 'dark' : 'light') : '';
+  $('meta[name=color-scheme]')?.setAttribute('content', pref ? (escuro ? 'dark' : 'light') : 'light dark');
+  $$('meta[name=theme-color]').forEach(m => m.setAttribute('content', pref ? (escuro ? '#0a130d' : '#173b2d') : (/dark/.test(m.media) ? '#0a130d' : '#173b2d')));
+  $$('[data-tema]').forEach(b => { b.hidden = false; const t = escuro ? 'Usar modo claro' : 'Usar modo escuro'; b.title = t; b.setAttribute('aria-label', t); const x = b.querySelector('.t-tx'); if (x) x.textContent = escuro ? 'Modo claro' : 'Modo escuro'; });
 }
-document.addEventListener('click', e => { if (!e.target.closest('[data-tema]')) return; let claro = false; try { claro = localStorage.getItem(TEMA_K) === 'claro'; localStorage.setItem(TEMA_K, claro ? 'escuro' : 'claro'); } catch (e) {} aplicarTema(); });
+document.addEventListener('click', e => { if (!e.target.closest('[data-tema]')) return; const escuro = document.documentElement.classList.contains('tema-escuro'); try { localStorage.setItem(TEMA_K, escuro ? 'claro' : 'escuro'); } catch (e) {} aplicarTema(); });
 mqEscuro.addEventListener?.('change', aplicarTema);
 aplicarTema(); document.addEventListener('DOMContentLoaded', aplicarTema); addEventListener('load', aplicarTema);
 
@@ -4865,7 +4866,7 @@ html body .tema-b svg{width:17px;height:17px}
 html body .tema-b .t-lua,html.tema-claro body .tema-b .t-sol{display:none}
 html.tema-claro body .tema-b .t-lua{display:inline-flex}
 html body .tema-b .t-sol{display:inline-flex}
-html.sis-escuro body .tema-rod{display:inline-flex;height:34px;padding:0 10px;margin-left:6px}
+html body .tema-rod{display:inline-flex;height:34px;padding:0 10px;margin-left:6px}
 </style>
 <style id="fio">
 .fd-sec{position:relative;background:radial-gradient(120% 140% at 0% 0%,#123826 0%,#0a1d14 55%,#07130d 100%);color:#e9f1ea;padding:28px 0}
