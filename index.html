@@ -1900,14 +1900,20 @@ function assinatura() {
 }
 
 let tT;
-function aviso(msg, acao, fn) {
+function aviso(msg, acao, fn, grave) {
   const t = $('#toast'), dl = [...document.querySelectorAll('dialog[open]')].pop();
   if (t.parentNode !== (dl || document.body)) (dl || document.body).append(t);
-  t.innerHTML = `<span>${esc(msg)}</span>${acao ? `<button class="lnk">${esc(acao)}</button>` : ''}`;
+  t.classList.toggle('alerta', !!grave);
+  t.setAttribute('role', grave ? 'alert' : 'status');
+  const bt = acao || (grave ? 'Entendi' : '');
+  t.innerHTML = `${grave ? '<b class="al-t">Atenção</b>' : ''}<span>${esc(msg)}</span>${bt ? `<span class="al-b">${grave && acao ? '<button class="lnk sec">Cancelar</button>' : ''}<button class="lnk">${esc(bt)}</button></span>` : ''}`;
   t.hidden = false;
-  if (acao) t.querySelector('button').onclick = () => { t.hidden = true; fn(); };
-  clearTimeout(tT); tT = setTimeout(() => { t.hidden = true; }, acao ? 8000 : 4500);
+  const bs = t.querySelectorAll('button');
+  if (bs.length) bs[bs.length - 1].onclick = () => { t.hidden = true; if (acao) fn(); };
+  if (bs.length > 1) bs[0].onclick = () => { t.hidden = true; };
+  clearTimeout(tT); if (!grave) tT = setTimeout(() => { t.hidden = true; }, acao ? 8000 : 4500);
 }
+function alerta(msg, acao, fn) { aviso(msg, acao, fn, true); }
 const emQuadro = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
 async function baixar(nome, dados) {
   const blob = dados instanceof Blob ? dados : new Blob([dados], { type: 'text/plain;charset=utf-8' });
@@ -2183,12 +2189,12 @@ function aplicarGiro(acao, i, btn) {
   if (acao === 'segue') { p.veio = true; p.inv = false; fim(); return; }
   if (acao === 'inv') {
     const c = num(p.comp), l = num(p.larg);
-    if (!(c > 0 && l > 0)) { aviso('Digite C e L da peça antes de inverter o veio.'); return; }
+    if (!(c > 0 && l > 0)) { alerta('Digite C e L da peça antes de inverter o veio.'); return; }
     if (!cabeReal({ c: l, l: c, gira: false }, m)) {
-      aviso(`Não é possível inverter o veio: com C e L trocados (${l} × ${c} mm) a peça passa dos limites da chapa de ${m.comp} × ${m.larg} mm no sentido do veio.`);
+      alerta(`Não é possível inverter o veio: com C e L trocados (${l} × ${c} mm) a peça passa dos limites da chapa de ${m.comp} × ${m.larg} mm no sentido do veio.`);
       return;
     }
-    aviso(`Veio invertido: a peça vai na chapa com ${l} mm no sentido do veio. Confirmar?`, 'Confirmar inversão', () => { p.veio = true; p.inv = true; p.giro = false; fim(); });
+    alerta(`Veio invertido: a peça vai na chapa com ${l} mm no sentido do veio. Confirmar?`, 'Confirmar inversão', () => { p.veio = true; p.inv = true; p.giro = false; fim(); });
     return;
   }
   if (acao === 'giro') {
@@ -2778,7 +2784,7 @@ function resumoGerar() {
   $('#gOk').disabled = !q;
 }
 function abrirGerar() {
-  if (!S.pecas.some(p => num(p.comp) > 0 && num(p.larg) > 0)) { aviso('Cadastre pelo menos uma peça com quantidade, comprimento e largura.'); return; }
+  if (!S.pecas.some(p => num(p.comp) > 0 && num(p.larg) > 0)) { alerta('Cadastre pelo menos uma peça com quantidade, comprimento e largura.'); return; }
   renderCfg(); resumoGerar();
   if (!$('#dGerar').open) $('#dGerar').showModal();
 }
@@ -2807,7 +2813,7 @@ function gerar(ir = true) {
   pl.opcoes = opc; pl.opcao = S.maquina === 'esq' && c.modo === 'faixas' ? 'faixas' : 'aprov'; pl.mats = JSON.parse(JSON.stringify(opc[pl.opcao]));
   if (!n) {
     const temMedidas = S.pecas.some(p => num(p.comp) > 0 && num(p.larg) > 0 && Math.round(num(p.qtd)) > 0);
-    aviso(temMedidas ? 'Nenhuma peça cabe nas chapas cadastradas.' : 'Cadastre pelo menos uma peça com quantidade, comprimento e largura.');
+    alerta(temMedidas ? 'Nenhuma peça cabe nas chapas cadastradas.' : 'Cadastre pelo menos uma peça com quantidade, comprimento e largura.');
     return;
   }
   if (S.plano) marcar();
@@ -2846,7 +2852,7 @@ function resumoOpcao(mats) {
   return { ch, ap: tot ? area / tot * 100 : 0, cortes, maior: maior / 1e6 };
 }
 function abrirOpcoes() {
-  const P = S.plano; if (!P?.opcoes) { aviso('Gere o plano de novo para ver as opções.'); return; }
+  const P = S.plano; if (!P?.opcoes) { alerta('Gere o plano de novo para ver as opções.'); return; }
   const vistos = [];
   $('#opcLista').innerHTML = PERFIS.map((k, i) => {
     const mats = P.opcoes[k], js = JSON.stringify(Object.values(mats).map(pm => pm.chapas.map(c => c.itens.map(t => [t.pid, Math.round(t.x), Math.round(t.y)]))));
@@ -3046,10 +3052,10 @@ $('#eDel').addEventListener('click', () => mudar(() => { PM().chapas.splice(ED.c
 function girar() {
   const it = itemSel(); if (!it) return;
   const p = peca(it.pid);
-  if (!podeGirar(p, MM())) { aviso(invertido(p, MM()) ? 'Esta peça tem o veio invertido e não pode girar.' : travado(p, MM()) ? 'Esta peça segue o veio e não pode girar.' : 'Giro automático desligado nesta peça. Ligue-o no botão Gira.'); return; }
+  if (!podeGirar(p, MM())) { alerta(invertido(p, MM()) ? 'Esta peça tem o veio invertido e não pode girar.' : travado(p, MM()) ? 'Esta peça segue o veio e não pode girar.' : 'Giro automático desligado nesta peça. Ligue-o no botão Gira.'); return; }
   const m = MM(), P = S.plano, outros = CH().itens.filter(i => i !== it);
   const pos = posLivre(it.h, it.w, it.x, it.y, outros, m.comp, m.larg, P.corte, P.refilo);
-  if (!pos) { aviso('Girada, esta peça não cabe nesta chapa.'); return; }
+  if (!pos) { alerta('Girada, esta peça não cabe nesta chapa.'); return; }
   mudar(() => { [it.w, it.h] = [it.h, it.w]; it.rot = !it.rot; [it.x, it.y] = pos; });
 }
 function tirar() {
@@ -3070,14 +3076,14 @@ $('#eMover').addEventListener('change', e => {
   const antes = JSON.stringify(S.plano), pm = PM();
   let alvo = +v;
   const ch = CH(); ch.itens.splice(ch.itens.indexOf(it), 1);
-  if (!colocar(it, alvo)) { S.plano = JSON.parse(antes); aviso('Não há espaço livre para esta peça nesse layout. Escolha outro layout ou ajuste as peças.'); renderPlano(); return; }
+  if (!colocar(it, alvo)) { S.plano = JSON.parse(antes); alerta('Não há espaço livre para esta peça nesse layout. Escolha outro layout ou ajuste as peças.'); renderPlano(); return; }
   UNDO.push(antes); REDO = []; ED.ch = alvo; salvar(); renderPlano(); aviso('Peça movida.');
 });
 $('#tray').addEventListener('click', e => {
   const b = e.target.closest('[data-f]'); if (!b || !CH()) return;
   const antes = JSON.stringify(S.plano), pm = PM(), [f] = pm.fora.splice(+b.dataset.f, 1);
   const n = colocar(f, ED.ch);
-  if (!n) { S.plano = JSON.parse(antes); aviso('Não há espaço livre neste layout. Escolha outro layout ou ajuste as peças e gere o plano novamente.'); return; }
+  if (!n) { S.plano = JSON.parse(antes); alerta('Não há espaço livre neste layout. Escolha outro layout ou ajuste as peças e gere o plano novamente.'); return; }
   UNDO.push(antes); REDO = []; ED.sel = n.id; salvar(); renderPlano();
 });
 $('#eDesf').addEventListener('click', desfazer);
@@ -3256,7 +3262,7 @@ function atualizarPreviaPdf() {
   $('#pdfPreview').srcdoc = htmlPdf(op);
 }
 function abrirPdf() {
-  if (!S.plano) { aviso('Gere o plano de corte antes de preparar o PDF.'); return; }
+  if (!S.plano) { alerta('Gere o plano de corte antes de preparar o PDF.'); return; }
   atualizarPreviaPdf();
   if (!$('#dPdf').open) $('#dPdf').showModal();
 }
@@ -3267,7 +3273,7 @@ $$('[name=pdfAp]').forEach(r => r.addEventListener('change', atualizarPreviaPdf)
 $('#pdfPrint').addEventListener('click', () => {
   const frame = $('#pdfPreview');
   try { frame.contentWindow.focus(); frame.contentWindow.print(); }
-  catch (e) { aviso('Não foi possível abrir a impressão neste navegador.'); }
+  catch (e) { alerta('Não foi possível abrir a impressão neste navegador.'); }
 });
 $('#rHtml').addEventListener('click', () => {
   const css = `.s-ret{fill:#2563eb;fill-opacity:.13;stroke:none;shape-rendering:crispEdges}.s-retl text{fill:#1e3a8a;font-family:Arial;font-weight:700;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fff}.ret-l{margin:0 0 10px;padding-left:16px}.s-pc.tx-wl{fill:url(#tx-wl)}.s-pc.tx-wm{fill:url(#tx-wm)}.s-pc.tx-wd{fill:url(#tx-wd)}.s-pc.tx-wlr{fill:url(#tx-wlr)}.s-pc.tx-wmr{fill:url(#tx-wmr)}.s-pc.tx-wdr{fill:url(#tx-wdr)}.s-pc.tx-c{fill:var(--ap)}.pc.ap-wl .s-tx{fill:#2b1f14;stroke:#d8b98c}.pc.ap-wm .s-tx{fill:#fff;stroke:#7a4b2a}.pc.ap-wd .s-tx{fill:#fff;stroke:#3d2617}.pc.ap-cl .s-tx{fill:#1f2622;stroke:var(--ap)}.pc.ap-cd .s-tx{fill:#fff;stroke:var(--ap)}tr.gh td{background:#eef1f1;font-size:14px}.tpc th:not(:last-child),.tpc td:not(:last-child){width:1%;white-space:nowrap;padding-right:18px}.tpc tfoot td{border-top:1px solid #ddd;color:#555}body{font:15px/1.5 Arial,sans-serif;color:#1b2a2e;margin:24px;max-width:1000px}h2{font-size:28px;margin:0}h3{font-size:19px;margin:24px 0 8px}h4{margin:10px 0 4px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 7px}tbody tr:nth-child(even){background:#f5efe5}th{border-bottom:2px solid #ddd}.r{text-align:right}.rh{display:flex;justify-content:space-between;border-bottom:4px solid #0e3b43;padding-bottom:10px}.rsheet{page-break-inside:avoid;margin-top:24px}.sv{width:100%;height:auto}.rcols{display:grid;grid-template-columns:1fr 1fr;gap:20px}.lk{display:flex;flex-wrap:wrap;gap:6px}.lk span{border:1px solid #ddd;border-radius:6px;padding:2px 8px}.lk .prod{background:#0e3b43;color:#fff}.seq-r ol{list-style:none;padding:0}.seq-r li{display:flex;gap:8px;padding:2px 6px}.seq-r li:nth-child(even){background:#f5efe5}.cn{min-width:20px;height:20px;border-radius:50%;background:#729774;color:#fff;text-align:center;font-weight:700;font-size:12px;line-height:20px}.cn.r{background:none;color:#729774;border:2px dashed #729774;line-height:16px}.md{font-weight:700}.mut{color:#666}.s-ch,.h-bg{fill:#f9f9f8}.h-ln{stroke:#aeb4ba;stroke-width:2.4}.v-ln{fill:none;stroke:#8f99a3;stroke-opacity:.22;stroke-width:3}.tx-a{stroke:#fff;stroke-opacity:.35;stroke-width:1.4}.tx-b{stroke:#7e8893;stroke-opacity:.14;stroke-width:1.4}.s-bd{fill:none;stroke:#9aa3ad;stroke-width:1;vector-effect:non-scaling-stroke}.s-ref{fill:none;stroke:#9aa3ad;stroke-width:.8;vector-effect:non-scaling-stroke}.s-pc{fill:#d5dae1;stroke:#7f8893;stroke-width:.9;vector-effect:non-scaling-stroke}.pc.bad .s-pc{fill:#f6c9c4;stroke:#b42318}.s-ft{stroke:#d9878d;stroke-width:9}.s-tx{fill:#2b3138;font-family:Arial,sans-serif;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#d5dae1}.s-nm{fill:#3d454e}.s-sob{fill:#3d454e;font-family:Arial;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fff}.s-let rect{fill:#2563eb}.s-let text{fill:#fff;font-family:Arial;font-weight:700;text-anchor:middle;dominant-baseline:central}.s-saw{stroke:#3f4a56;stroke-width:1;vector-effect:non-scaling-stroke}.s-saw.cor{stroke-width:1.6}.s-cnc{fill:none;stroke:#3f4a56;stroke-width:.9;vector-effect:non-scaling-stroke}.s-num circle{stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke}.s-num text{fill:#fff;font-family:Arial;font-weight:700;text-anchor:middle;dominant-baseline:central}.s-fxl{stroke:#8f99a3;stroke-width:.9;fill:none;vector-effect:non-scaling-stroke}.s-fx,.s-fxv{font-family:Arial;dominant-baseline:central}.s-fx{fill:#1b2a2e}.s-fxv{fill:#7d8285}.s-fx.c,.s-fxv.c{text-anchor:middle}.s-ct{stroke:#666;stroke-width:.9;vector-effect:non-scaling-stroke}.s-ctx{fill:#666;font-family:Arial;text-anchor:middle}`;
@@ -3301,7 +3307,7 @@ $('#bAbrir').addEventListener('click', () => $('#fAbrir').click());
 $('#fAbrir').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try { const o = JSON.parse(await f.text()); if (!o || !Array.isArray(o.pecas)) throw 0; S = normalizar(o); S.exemplo = false; UNDO = []; REDO = []; ED = { mat: null, ch: 0, sel: null }; salvar(); location.hash = 'pecas'; renderPecas(); aviso('Projeto aberto: ' + (S.nome || f.name)); }
-  catch (x) { aviso('Este arquivo não é um projeto do Espaço Marceneiro.'); }
+  catch (x) { alerta('Este arquivo não é um projeto do Espaço Marceneiro.'); }
 });
 
 let IMP = { passo: 1, rows: [], map: [], cab: false, grp: {} };
@@ -3449,7 +3455,7 @@ function mudouGrp(e) {
   r.querySelector('.st').innerHTML = statusGrp(s); botaoImp();
 }
 function carregarRows(rows) {
-  if (!rows.length) { aviso('Não encontrei linhas com peças.'); return false; }
+  if (!rows.length) { alerta('Não encontrei linhas com peças.'); return false; }
   const d = detectar(rows); IMP.rows = rows; IMP.map = d.map; IMP.cab = d.cab; IMP.grp = {}; IMP.lembrou = false;
   const pf = lerPerfis()[IMP.fmt];
   if (pf && pf.nc === d.map.length && pf.sig === assinImp(rows, pf.cab)) { IMP.map = pf.map.slice(); IMP.cab = pf.cab; IMP.lembrou = true; }
@@ -3458,7 +3464,7 @@ function carregarRows(rows) {
 }
 async function lerArquivo(f) {
   try {
-    if (/\.xls$/i.test(f.name)) { aviso('Arquivo .xls antigo: abra no Excel e salve como .xlsx ou CSV.'); return; }
+    if (/\.xls$/i.test(f.name)) { alerta('Arquivo .xls antigo: abra no Excel e salve como .xlsx ou CSV.'); return; }
     let rows;
     if (/\.xlsx$/i.test(f.name)) rows = filtrarLinhas(await lerXlsx(await f.arrayBuffer()));
     else {
@@ -3466,7 +3472,7 @@ async function lerArquivo(f) {
       rows = /\.xml$/i.test(f.name) || /^\s*</.test(t) ? lerXml(t) : lerTexto(t);
     }
     if (carregarRows(rows)) passoImp(2);
-  } catch (x) { aviso('Não consegui ler este arquivo. Tente salvar como CSV.'); }
+  } catch (x) { alerta('Não consegui ler este arquivo. Tente salvar como CSV.'); }
 }
 $('#iSeg').addEventListener('click', e => { const b = e.target.closest('[data-im]'); if (b) modoImp(b.dataset.im); });
 $('#iFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) lerArquivo(f); });
@@ -3571,7 +3577,7 @@ $('#bPedido').addEventListener('click', async () => {
   const b = $('#bPedido'); b.disabled = true; b.textContent = 'Calculando…';
   await new Promise(r => setTimeout(r, 30));
   let t = ''; try { t = textoPedido(); } finally { b.disabled = false; b.textContent = 'Copiar pedido para o vendedor'; }
-  if (!t) { aviso('Cadastre as peças com quantidade, comprimento e largura para montar o pedido.'); return; }
+  if (!t) { alerta('Cadastre as peças com quantidade, comprimento e largura para montar o pedido.'); return; }
   const ok = await copiarTexto(t);
   $('#dPedidoT').textContent = ok ? 'Pedido copiado' : 'Copie o pedido';
   $('#pdMsg').textContent = ok ? 'O pedido foi copiado. Agora abra o WhatsApp ou outro aplicativo de mensagens, cole na conversa com o vendedor e envie.' : 'Não foi possível copiar automaticamente. Selecione o texto abaixo, copie e cole no aplicativo de mensagens.';
@@ -3593,7 +3599,7 @@ function textoCloud() {
 }
 $('#bCloud').addEventListener('click', async () => {
   const r = textoCloud();
-  if (!r.n) { aviso(r.fora.length ? 'As peças no tamanho total da chapa não vão para o Corte Cloud. Ajuste as medidas descontando o refilo.' : 'Cadastre as peças com quantidade, comprimento e largura para copiar a tabela.'); return; }
+  if (!r.n) { alerta(r.fora.length ? 'As peças no tamanho total da chapa não vão para o Corte Cloud. Ajuste as medidas descontando o refilo.' : 'Cadastre as peças com quantidade, comprimento e largura para copiar a tabela.'); return; }
   const ok = await copiarTexto(r.t);
   $('#dCloudT').textContent = ok ? 'Tabela copiada' : 'Copie a tabela';
   $('#clMsg').textContent = ok ? `A tabela com ${r.n} ${r.n === 1 ? 'linha de peça' : 'linhas de peças'} foi copiada. Abra o Corte Cloud, vá até a aba de peças e cole a tabela (Ctrl + V, ou toque e segure no celular e escolha Colar). Confira medidas, fitas e material antes de enviar.` : 'Não foi possível copiar automaticamente. Selecione a tabela abaixo, copie e cole na aba de peças do Corte Cloud.';
@@ -4633,6 +4639,23 @@ html body .rod .rod-l b{font:700 1em EMSans,sans-serif;letter-spacing:.06em;colo
  html body .aa .btn:not(.p):not(.o){background:#1b2920;color:#e3ece5;border-color:#4b6b55}
  html body .aa .btn:not(.p):not(.o):hover{background:#24402e;border-color:#8fbf94}
  html body input::placeholder,html body .tp input.nm::placeholder,html body textarea::placeholder{color:#58695d}
+}
+</style>
+<style id="aviso-grave">
+html body #toast.alerta{left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(440px,calc(100% - 32px));max-width:none;flex-direction:column;align-items:stretch;gap:12px;padding:18px 18px 16px;font-size:15.5px;line-height:1.45;border-radius:14px;background:#fff8ec;color:#3a2a10;border:2px solid #d5a03a;box-shadow:0 0 0 100vmax rgba(5,20,14,.5),0 20px 50px rgba(0,0,0,.4)}
+html body #toast.alerta .al-t{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;color:#9a5b00}
+html body #toast.alerta .al-t::before{content:"!";display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#d5a03a;color:#fff;font-size:14px;font-weight:900}
+html body #toast .al-b{display:flex;gap:8px}
+html body #toast.alerta .al-b{justify-content:flex-end}
+html body #toast.alerta .lnk{min-height:42px;padding:0 18px;border-radius:10px;background:#1f5a3a;color:#fff;border:0;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
+html body #toast.alerta .lnk.sec{background:transparent;color:#5a4320;border:1px solid #d8c39a}
+html body #toast.alerta .lnk:hover{filter:brightness(1.08)}
+@media (max-width:700px){html body #toast.alerta .al-b{flex-direction:column-reverse}html body #toast.alerta .lnk{width:100%}}
+@media (prefers-color-scheme: dark){
+ html body #toast.alerta{background:#2a2113;color:#f5ead6;border-color:#d5a03a}
+ html body #toast.alerta .al-t{color:#f0c060}
+ html body #toast.alerta .lnk{background:#d9eddb;color:#153b29}
+ html body #toast.alerta .lnk.sec{background:transparent;color:#e8d9bd;border-color:#6b5631}
 }
 </style>
 <style id="fio">
