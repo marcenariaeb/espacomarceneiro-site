@@ -472,7 +472,13 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
     <div id="plOn" hidden>
       <div id="plAviso"></div>
       <div class="plmaq" id="plMaq"></div>
-      <div class="plan-actions"><span class="hint">Plano de MDF pronto para conferência.</span><button class="btn p" id="printMdf">Exportar em PDF</button><button class="btn mob-only" id="bPedido2" type="button">Copiar pedido para o vendedor</button><button class="btn btn-cloud mob-only" id="bCloud2" type="button">Copiar para Corte Cloud</button></div>
+      <div class="plan-actions"><button class="btn pa-voltar" id="bVoltarPecas" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Voltar para peças</button><span class="hint">Plano de MDF pronto para conferência.</span><span class="pa-b"><button class="btn" id="bPedido2" type="button">Copiar pedido para o vendedor</button><button class="btn btn-cloud" id="bCloud2" type="button">Copiar para Corte Cloud</button><details class="menu xmenu" id="mExp"><summary class="btn p">Exportar ▾</summary><div class="mn">
+        <button id="printMdf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="1"/><path d="M7 14h10v7H7z"/></svg><span>PDF<small>Plano de corte para imprimir ou enviar</small></span></button>
+        <button data-exp="#rDxf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h9v9M12 3v9h9"/></svg><span>CNC · DXF dos layouts (.zip)<small>Um arquivo DXF por layout de chapa</small></span></button>
+        <button data-exp="#rCsvCh" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M4 10h16M10 10v10"/></svg><span>Seccionadora e esquadrejadeira · CSV<small>Peças por chapa e por layout</small></span></button>
+        <button data-exp="#rCsv" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg><span>Lista de peças · CSV<small>Abre no Excel</small></span></button>
+        <button data-exp="#rHtml" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Relatório completo (.html)<small>Para guardar ou abrir sem internet</small></span></button>
+      </div></details></span></div>
       <div class="stats" id="stats"></div>
       <div class="ed">
         <aside class="side" aria-label="Materiais e layouts">
@@ -3767,6 +3773,12 @@ $('#bCloud').addEventListener('click', async () => {
   const tx = $('#clTxt'); tx.textContent = r.t; tx.hidden = ok;
   $('#dCloud').showModal();
 });
+$('#bVoltarPecas').addEventListener('click', () => { location.hash = '#pecas'; });
+$('#mExp').addEventListener('click', e => {
+  const b = e.target.closest('.mn button'); if (!b) return; $('#mExp').open = false;
+  if (!b.dataset.exp) return;
+  const r = $(b.dataset.exp), d = r.disabled; r.disabled = false; r.click(); r.disabled = d;
+});
 $('#bPedido2').addEventListener('click', () => $('#bPedido').click());
 $('#bVoltar').addEventListener('click', () => { const h = location.hash.replace('#', ''); location.hash = h === 'relatorio' ? '#plano' : h === 'plano' ? '#pecas' : '#inicio'; });
 $('#bCloud2').addEventListener('click', () => $('#bCloud').click());
@@ -4870,6 +4882,28 @@ html body .tema-b .t-lua,html.tema-claro body .tema-b .t-sol{display:none}
 html.tema-claro body .tema-b .t-lua{display:inline-flex}
 html body .tema-b .t-sol{display:inline-flex}
 html body .tema-rod{display:inline-flex;height:34px;padding:0 10px;margin-left:6px}
+</style>
+<style id="exportar">
+html body #plOn .plan-actions{justify-content:flex-start}
+html body #plOn .plan-actions .pa-b{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+html body #plOn .plan-actions .pa-voltar{display:inline-flex;align-items:center;gap:4px;height:40px;min-height:40px;padding:0 14px 0 8px;font-size:14px;font-weight:600}
+html body #plOn .plan-actions .pa-voltar svg{width:18px;height:18px}
+html body #plOn .plan-actions .pa-b>.btn{height:40px;min-height:40px;font-size:14px;padding:0 16px}
+html body #mExp{position:relative}
+html body #mExp>summary.btn{display:inline-flex;align-items:center;height:40px;min-height:40px;padding:0 20px;font-size:14px;font-weight:700;cursor:pointer;background:var(--p-bg);border-color:var(--p-bd);color:var(--p-tx)}
+html body #mExp .mn{position:absolute!important;left:auto!important;right:0!important;top:calc(100% + 6px)!important;bottom:auto!important;transform:none!important;width:auto!important;min-width:330px!important;max-height:none!important;z-index:30}
+html body #mExp .mn button{align-items:center;padding:10px 12px;min-height:54px;line-height:1.3}
+html body #mExp .mn button span{display:grid;gap:2px;text-align:left}
+html body #mExp .mn button small{font:500 12.5px EMSans,sans-serif;color:var(--mut)}
+@media (max-width:700px){
+ html body #plOn .plan-actions .pa-voltar{display:none}
+ html body #plOn .plan-actions .pa-b{display:contents}
+ html body #plOn .plan-actions #mExp{grid-column:1/-1;order:-1}
+ html body #mExp>summary.btn{width:100%;justify-content:center}
+ html body #mExp .mn{left:0!important;right:0!important;min-width:0!important}
+ html body #plOn .plan-actions #mExp #printMdf{height:auto;min-height:54px;font-size:15px}
+ html body #plOn .plan-actions .pa-b>.btn{height:auto;min-height:38px;font-size:13px;padding:6px 8px}
+}
 </style>
 <style id="fio">
 .fd-sec{position:relative;background:radial-gradient(120% 140% at 0% 0%,#123826 0%,#0a1d14 55%,#07130d 100%);color:#e9f1ea;padding:28px 0}
