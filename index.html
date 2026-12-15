@@ -226,6 +226,7 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
 <section id="v-app" class="view">
   <div class="appbar">
     <div class="wrap">
+      <button class="btn voltar mob-only" id="bVoltar" type="button" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Voltar</button>
       <label class="pn"><span class="sr">Nome do plano de corte</span><input id="pNome" placeholder="Nome do plano de corte"></label>
       <nav class="abas" aria-label="Etapas do plano">
         <a href="#pecas" data-aba="pecas">Peças</a>
@@ -233,9 +234,9 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
         <a href="#relatorio" data-aba="relatorio">Relatório</a>
       </nav>
       <div class="aa">
-        <button class="btn s" id="bNovo">Novo plano</button>
-        <button class="btn s" id="bAbrir">Abrir projeto</button>
-        <button class="btn s" id="bSalvar">Salvar projeto</button>
+        <button class="btn s" id="bNovo"><svg class="mob-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Novo plano</button>
+        <button class="btn s" id="bAbrir"><svg class="mob-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/></svg>Abrir projeto</button>
+        <button class="btn s" id="bSalvar"><svg class="mob-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg>Salvar projeto</button>
         <input type="file" id="fAbrir" accept=".json,application/json" hidden>
       </div>
     </div>
@@ -3484,6 +3485,7 @@ $('#bCloud').addEventListener('click', async () => {
   $('#dCloud').showModal();
 });
 $('#bPedido2').addEventListener('click', () => $('#bPedido').click());
+$('#bVoltar').addEventListener('click', () => { const h = location.hash.replace('#', ''); location.hash = h === 'relatorio' ? '#plano' : h === 'plano' ? '#pecas' : '#inicio'; });
 $('#bCloud2').addEventListener('click', () => $('#bCloud').click());
 (() => {
   const vv = window.visualViewport; if (!vv) return;
@@ -4226,6 +4228,7 @@ html body .btn.btn-cloud:not(.p):not(.o){background:#2563eb;border-color:#2563eb
 html body .btn.btn-cloud:not(.p):not(.o):not(:disabled):hover{background:#1d4ed8;border-color:#1d4ed8}
 html body .mob-only{display:none}
 html body .lf-ic{display:none}
+html body .mob-ico{display:none}
 html body .faq-box{max-width:860px;margin-top:28px;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 html body .faq-box h2{font:700 20px/1.2 EMSans,sans-serif;margin:0 0 8px}
 html body .faq-box p,html body .faq-box li{color:var(--mut);line-height:1.55}
@@ -4247,12 +4250,27 @@ html body .rod .rod-l b{font:700 1em EMSans,sans-serif;letter-spacing:.06em;colo
  html body .top nav{flex-wrap:nowrap;gap:0;min-width:0}
  html body .top nav a{min-height:36px;padding:6px 6px;font-size:13px;white-space:nowrap}
 
- html body .appbar .wrap{gap:6px 10px;padding-top:8px}
- html body .pn{margin-bottom:4px}
- html body .pn input{min-height:38px;height:38px}
- html body .abas a{min-height:36px;padding:0 12px;font-size:14px}
- html body .aa{gap:6px}
- html body .aa .btn{min-height:32px;height:32px;padding:0 10px;font-size:13px}
+ html body .appbar .wrap{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"v n" "aa aa" "ab ab";align-items:center;gap:8px;padding-top:8px;padding-bottom:0}
+ html body #bVoltar{grid-area:v;display:inline-flex;align-items:center;gap:2px;height:38px;min-height:38px;padding:0 10px 0 6px;font-size:13.5px;font-weight:600;border:1px solid #cfddce;border-radius:8px;background:#fff!important;color:#244c34}
+ html body #bVoltar svg{width:18px;height:18px;flex:none}
+ html body .pn{grid-area:n;margin:0!important;max-width:none!important;width:100%}
+ html body .pn input{min-height:38px;height:38px;width:100%}
+ html body .aa{grid-area:aa;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0!important;width:100%}
+ html body .aa .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:34px;height:34px;padding:0 6px;font-size:12.5px;white-space:nowrap}
+ html body .aa .mob-ico{display:block;width:15px;height:15px;flex:none}
+ html body .abas{grid-area:ab;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;width:100%;margin:4px 0 0!important;align-self:end}
+ html body .abas a{justify-content:center;text-align:center;min-height:40px;padding:0 4px;font-size:14px}
+
+ html body .menu .mn{transform:none!important;width:auto!important;left:8px!important;right:8px!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;margin:0!important;max-height:70vh!important;z-index:80;border-radius:14px;box-shadow:0 0 0 100vmax rgba(5,20,14,.4),0 -8px 30px rgba(0,0,0,.25)!important}
+ html body:has(details.menu[open]){overflow:hidden}
+
+ html body #a-relatorio .rtb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 12px}
+ html body #a-relatorio .rtb .btn{width:100%;min-height:38px;height:auto;padding:6px 8px;font-size:13px;line-height:1.2;white-space:normal}
+ html body #a-relatorio .rtb #rImp{grid-column:1/-1}
+ html body #v-app .rel{max-width:100%;box-sizing:border-box;overflow:hidden}
+ html body #rel table{display:block;max-width:100%;overflow-x:auto;font-size:12px;-webkit-overflow-scrolling:touch}
+ html body #rel :is(th,td){padding:6px}
+ html body #rel svg{max-width:100%;height:auto}
 
  html body #v-app .wrap,html body #v-plugin .wrap,html body #v-duvidas .wrap,html body .rod .wrap{padding-left:12px;padding-right:12px}
  html body #v-app .card{padding:12px;border-radius:12px}
