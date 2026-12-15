@@ -1248,12 +1248,27 @@ function faixasPack(its, Wu, Hu, k, mn, dir, giroPref, ordem) {
     if (!mudou) break;
   }
   faixas.sort((a, b) => b.h - a.h);
-  const chapas = [];
+  let chapas = [];
   for (const f of faixas) {
     let alvo = null;
     for (const c of chapas) if (c.used + f.h <= SH + E && (!alvo || SH - c.used - f.h < SH - alvo.used - f.h)) alvo = c;
     if (!alvo) { alvo = { used: 0, fs: [] }; chapas.push(alvo); }
     alvo.fs.push(f); alvo.used += f.h + k;
+  }
+  // segunda tentativa: cada chapa recebe a combinação de faixas que mais a enche, sempre começando pela maior que sobrou
+  const minFx = Math.ceil(faixas.reduce((t, f) => t + f.h + k, 0) / (SH + k) - 1e-9);
+  if (faixas.length > 2 && faixas.length <= 400 && chapas.length > minFx) {
+    const cap = Math.floor((SH + k) * 10 + 1e-6), alt = f => Math.ceil((f.h + k) * 10 - 1e-6);
+    let resto = faixas.slice(); const ch2 = [];
+    while (resto.length) {
+      const prim = resto[0], c0 = alt(prim), dp = new Int32Array(cap + 1).fill(-1); dp[c0] = 0;
+      const de = new Int32Array(cap + 1).fill(-1), usado = [];
+      for (let i = 1; i < resto.length; i++) { const a = alt(resto[i]); for (let v = cap; v >= c0 + a; v--) if (dp[v] < 0 && dp[v - a] >= 0 && (v - a === c0 || de[v - a] !== i)) { dp[v] = i; de[v] = i; } }
+      let v = cap; while (v > c0 && dp[v] < 0) v--;
+      const pega = new Set([0]); while (v > c0) { const i = dp[v]; pega.add(i); v -= alt(resto[i]); }
+      const fs = resto.filter((_, i) => pega.has(i)); ch2.push({ used: fs.reduce((t, f) => t + f.h + k, 0), fs }); resto = resto.filter((_, i) => !pega.has(i));
+    }
+    if (ch2.length < chapas.length) chapas = ch2;
   }
   return chapas.map(c => {
     const itens = [], livres = []; let y = 0, n = 0;
@@ -1308,7 +1323,7 @@ function otimizar(its, m, cfg, maq, tempo = 600) {
   const fits = cnc ? ['BSSF', 'BAF', 'BL'] : ['BSSF', 'BAF', 'BLSF'];
   const splits = cnc ? [null] : ['SAS', 'LAS', 'H', 'V'];
   const melhor = {}, nota = {};
-  let base = null, notaBase = null;
+  let base = null, notaBase = null, baseF = null, notaF = null;
   let pool = [];
   const guardar = b => { if (!pool.length || b.length < pool[0].length) pool = [b]; else if (b.length === pool[0].length) { if (pool.length < 60) pool.push(b); else pool[Math.floor(Math.random() * 60)] = b; } };
   const testar = (b, extra) => {
@@ -1316,7 +1331,9 @@ function otimizar(its, m, cfg, maq, tempo = 600) {
     guardar(b);
     const ns = notas(b, Wu);
     for (const p of PERFIS) if (!melhor[p] || menor3(ns[p], nota[p])) { melhor[p] = b; nota[p] = ns[p]; }
-    const ku = [ns.aprov[0], ns.aprov[2]]; if (extra && (!notaBase || menor3(ku, notaBase))) { base = extra; notaBase = ku; }
+    const ku = [ns.aprov[0], ns.aprov[2]];
+    if (extra && extra.fx) { if (!notaF || menor3(ku, notaF) || (extra.lat && !menor3(notaF, ku))) { baseF = extra; notaF = ku; } }
+    else if (extra && (!notaBase || menor3(ku, notaBase) || (extra.lat && !menor3(notaBase, ku)))) { base = extra; notaBase = ku; }
   };
   const juntar = (pre, b) => b && [...copiaPre(pre), ...b];
   const pres = lims.map(lim => preLongos(longos, m, k, r, lim));
@@ -1326,16 +1343,17 @@ function otimizar(its, m, cfg, maq, tempo = 600) {
       for (const o of ordens) {
         const l = ok.slice().sort(o);
         for (const f of fits) for (const s of splits) testar(cnc ? maxrects(l, W, H, k, f, pre) : guilhotina(l, W, H, k, f, s, pre, mn, false), { l, f, s, pre });
-        if (!cnc && !pre.length) for (const d of ['H', 'V']) for (const g of ['baixa', 'alta', '']) testar(faixasPack(ok, Wu, Hu, k, mn, d, g, o));
+        if (!cnc && !pre.length) for (const d of ['H', 'V']) for (const g of ['baixa', 'alta', '']) testar(faixasPack(ok, Wu, Hu, k, mn, d, g, o), { fx: true, l: ok.slice().sort(o), d, g, pre: [] });
       }
-      if (!cnc && pre.length) for (const d of ['H', 'V']) for (const g of ['baixa', 'alta']) for (const o of ordens.slice(0, 3)) testar(juntar(pre, faixasPack(ok, Wu, Hu, k, mn, d, g, o)));
+      if (!cnc && pre.length) for (const d of ['H', 'V']) for (const g of ['baixa', 'alta']) for (const o of ordens.slice(0, 3)) testar(juntar(pre, faixasPack(ok, Wu, Hu, k, mn, d, g, o)), { fx: true, l: ok.slice().sort(o), d, g, pre });
     }
     const t0 = Date.now(); let n = 0;
-    while (base && ok.length > 2 && n < 4000 && Date.now() - t0 < tempo) {
+    while ((base || baseF) && ok.length > 2 && n < 4000 && Date.now() - t0 < tempo) {
       n++;
+      if (baseF && (!base || n % 2 === 0)) { const l = baseF.l.slice(), tr = 1 + Math.floor(Math.random() * 3); for (let q = 0; q < tr; q++) { const i = Math.floor(Math.random() * l.length), j = Math.floor(Math.random() * l.length); [l[i], l[j]] = [l[j], l[i]]; } testar(juntar(baseF.pre, faixasPack(l, Wu, Hu, k, mn, baseF.d, baseF.g, () => 0)), { ...baseF, l, lat: true }); continue; }
       const l = base.l.slice(), tr = 1 + Math.floor(Math.random() * 3);
       for (let q = 0; q < tr; q++) { const i = Math.floor(Math.random() * l.length), j = Math.floor(Math.random() * l.length); [l[i], l[j]] = [l[j], l[i]]; }
-      testar(cnc ? maxrects(l, W, H, k, base.f, base.pre) : guilhotina(l, W, H, k, base.f, base.s, base.pre, mn, false), { ...base, l });
+      testar(cnc ? maxrects(l, W, H, k, base.f, base.pre) : guilhotina(l, W, H, k, base.f, base.s, base.pre, mn, false), { ...base, l, lat: true });
       if (!cnc && n % 3 === 0) { const o = ordens[n % ordens.length]; const sh = ok.slice().sort((a, b) => o(a, b) || Math.random() - 0.5); testar(faixasPack(sh, Wu, Hu, k, mn, n % 8 < 4 ? 'H' : 'V', ['baixa', 'alta', ''][n % 3], () => 0)); }
     }
     if (mn && melhor.aprov) {
@@ -1354,7 +1372,7 @@ function otimizar(its, m, cfg, maq, tempo = 600) {
     let bF = null, nF = null, bS = null, nS = null;
     for (const b of cand) {
       let cortes = 0, sb = 0, cp = 0, okk = true;
-      for (const ch of conv(b)) { const d = decompor(ch.itens, m.comp, m.larg, k, r); if (!d.ok) { okk = false; break; } cortes += d.cortes.length; for (const q of d.sobras) { if (Math.min(q.w, q.h) >= 100) sb += (q.w * q.h / 1e6) ** 2; if (q.w >= Wu - 1 && q.h >= 60) cp += q.w * q.h / 1e6; } }
+      for (const ch of conv(b)) { const d = decompor(ch.itens, m.comp, m.larg, k, r, undefined, mn); if (!d.ok) { okk = false; break; } cortes += d.cortes.length; for (const q of d.sobras) { if (Math.min(q.w, q.h) >= 100) sb += (q.w * q.h / 1e6) ** 2; if (q.w >= Wu - 1 && q.h >= 60) cp += q.w * q.h / 1e6; } }
       if (!okk) continue;
       cp = Math.round(cp * 20) / 20;
       const f = [-cp, cortes, -sb], g = [-cp, -sb, cortes];
@@ -1368,13 +1386,14 @@ function otimizar(its, m, cfg, maq, tempo = 600) {
 }
 
 
-function decompor(itens0, C, L, k, r, dir1) {
+function decompor(itens0, C, L, k, r, dir1, mn = 0) {
   if (dir1) return decompor1(itens0, C, L, k, r, dir1);
   const a = decompor1(itens0, C, L, k, r, 'H'), b = decompor1(itens0, C, L, k, r, 'V');
   if (a.ok !== b.ok) return a.ok ? a : b;
-  const nota = d => { const sb = d.sobras.filter(q => Math.min(q.w, q.h) >= 50), cp = sb.filter(q => q.w >= C - 2 * r - 1 && q.h >= 60).reduce((t, q) => t + q.w * q.h, 0); return [-Math.round(cp / 5e4), d.cortes.length, -Math.max(0, ...sb.map(q => q.w * q.h)), sb.length]; };
+  const fina = q => mn > 0 && ((q.w > 0.5 && q.w < mn - E && q.x > r + E && q.x + q.w < C - r - E) || (q.h > 0.5 && q.h < mn - E && q.y > r + E && q.y + q.h < L - r - E));
+  const nota = d => { const sb = d.sobras.filter(q => Math.min(q.w, q.h) >= 50), cp = sb.filter(q => q.w >= C - 2 * r - 1 && q.h >= 60).reduce((t, q) => t + q.w * q.h, 0); return [d.sobras.filter(fina).length, -Math.round(cp / 5e4), d.cortes.length, -Math.max(0, ...sb.map(q => q.w * q.h)), sb.length]; };
   const na = nota(a), nb = nota(b);
-  for (let i = 0; i < 4; i++) { if (na[i] < nb[i]) return a; if (nb[i] < na[i]) return b; }
+  for (let i = 0; i < 5; i++) { if (na[i] < nb[i]) return a; if (nb[i] < na[i]) return b; }
   return a;
 }
 function decompor1(itens0, C, L, k, r, dir1 = 'H') {
@@ -2727,7 +2746,7 @@ function resumoOpcao(mats) {
     const m = mat(id); if (!m) continue;
     for (const c of pm.chapas) {
       ch++; tot += m.comp * m.larg; area += areaCh(c);
-      const d = decompor(c.itens, m.comp, m.larg, P.corte, P.refilo);
+      const d = decompor(c.itens, m.comp, m.larg, P.corte, P.refilo, undefined, P.corteMin || 0);
       if (d.ok) { cortes += d.cortes.length; for (const q of d.sobras) maior = Math.max(maior, q.w * q.h); }
     }
   }
@@ -2740,7 +2759,7 @@ function abrirOpcoes() {
     const mats = P.opcoes[k], js = JSON.stringify(Object.values(mats).map(pm => pm.chapas.map(c => c.itens.map(t => [t.pid, Math.round(t.x), Math.round(t.y)]))));
     const igual = vistos.indexOf(js); vistos.push(js);
     const r = resumoOpcao(mats), id1 = Object.keys(mats).find(id => mat(id) && mats[id].chapas.length), m = mat(id1), c0 = id1 && mats[id1].chapas[0];
-    const dec = c0 && decompor(c0.itens, m.comp, m.larg, P.corte, P.refilo);
+    const dec = c0 && decompor(c0.itens, m.comp, m.larg, P.corte, P.refilo, undefined, P.corteMin || 0);
     const svg = c0 ? svgChapa(c0, m, { k: P.corte, r: P.refilo, cotas: false, sobras: dec?.ok ? dec.sobras.filter(q => q.w >= 20 && q.h >= 20) : [], cortes: dec?.ok ? dec.cortes : null, txt: false }) : '';
     return `<button class="opc${P.opcao === k ? ' on' : ''}" data-opc="${k}"><span class="ot"><b>${i + 1}. ${OPC_T[k][0]}</b>${P.opcao === k ? '<em>em uso</em>' : ''}</span><span class="od">${OPC_T[k][1]}</span>${igual >= 0 ? `<span class="oi">Mesmo resultado da opção ${igual + 1}.</span>` : ''}<span class="ov">${svg}</span><span class="on2"><span><b>${r.ch}</b> chapas</span><span><b>${fmt(r.ap, 1)}%</b> aproveitamento</span><span><b>${r.cortes}</b> cortes</span><span>maior sobra <b>${fmt(r.maior, 2)} m²</b></span></span></button>`;
   }).join('');
@@ -2814,7 +2833,7 @@ function renderEd() {
   let bad = new Set(), dec = null, sbs = [];
   if (ch) {
     bad = conflitos(ch.itens, m.comp, m.larg, P.corte, P.refilo);
-    if (!cnc && !bad.size) dec = decompor(ch.itens, m.comp, m.larg, P.corte, P.refilo);
+    if (!cnc && !bad.size) dec = decompor(ch.itens, m.comp, m.larg, P.corte, P.refilo, undefined, P.corteMin || 0);
     sbs = sobrasDe(ch, m, P, bad, dec);
     $('#edBox').innerHTML = svgChapa(ch, m, { k: P.corte, r: P.refilo, bad, sel: ED.sel, cotas: true, sobras: sbs, cortes: dec?.ok ? dec.cortes : null, faixas: dec?.ok ? dec.faixas : null, num: S.numerar, busca: BUSCA, cnc, attrs: `tabindex="0" role="application" aria-label="Layout ${j + 1} de ${esc(nomeMat(m))}, ${ch.itens.length} peças"` });
   } else $('#edBox').innerHTML = `<p class="hint" style="padding:30px;text-align:center">Nenhum layout disponível para este material. Confira as peças cadastradas e gere o plano novamente.</p>`;
@@ -2905,7 +2924,7 @@ function renderResumo() {
   for (const id of mids) {
     const m = mat(id), pm = P.mats[id], gs = grupos(pm), a = pm.chapas.reduce((t, c) => t + areaCh(c), 0), tt = pm.chapas.length * m.comp * m.larg;
     let todas = [];
-    for (const ch of pm.chapas) { const bad = conflitos(ch.itens, m.comp, m.larg, P.corte, P.refilo); const dec = P.maquina !== 'cnc' && !bad.size ? decompor(ch.itens, m.comp, m.larg, P.corte, P.refilo) : null; todas = todas.concat(sobrasDe(ch, m, P, bad, dec)); }
+    for (const ch of pm.chapas) { const bad = conflitos(ch.itens, m.comp, m.larg, P.corte, P.refilo); const dec = P.maquina !== 'cnc' && !bad.size ? decompor(ch.itens, m.comp, m.larg, P.corte, P.refilo, undefined, P.corteMin || 0) : null; todas = todas.concat(sobrasDe(ch, m, P, bad, dec)); }
     const sb = sobrasAprov(todas);
     h += `<tr><td>${esc(nomeMat(m))}</td><td class="r">${m.comp} × ${m.larg}</td><td class="r">${pm.chapas.length}</td><td class="r">${gs.length}</td><td class="r">${pm.chapas.reduce((t, c) => t + c.itens.length, 0)}</td><td class="r">${fmt(tt ? a / tt * 100 : 0, 1)}%</td><td>${sb.length ? sb.map(x => `${mm(x.w)} × ${mm(x.h)}${x.n > 1 ? ` (${x.n}×)` : ''}`).join(' · ') : '-'}</td></tr>`;
     lays += `<h4>${esc(nomeMat(m))}</h4><div class="rl">${gs.map((g, j) => `<button class="rlay" data-mat="${esc(id)}" data-ch="${g[0]}">${svgChapa(pm.chapas[g[0]], m, { txt: false })}<span>Layout ${j + 1} · produzir ${g.length}× · ${fmt(pct(pm.chapas[g[0]], m), 0)}%</span></button>`).join('')}</div>`;
@@ -3090,7 +3109,7 @@ function relatorio(opcoes = {}) {
       gs.forEach((g, j) => {
         const ch = pm.chapas[g[0]], N = g.length;
         const bad = conflitos(ch.itens, m.comp, m.larg, P.corte, P.refilo);
-        const dec = P.maquina !== 'cnc' && !bad.size ? decompor(ch.itens, m.comp, m.larg, P.corte, P.refilo) : null;
+        const dec = P.maquina !== 'cnc' && !bad.size ? decompor(ch.itens, m.comp, m.larg, P.corte, P.refilo, undefined, P.corteMin || 0) : null;
         h += `<section class="rsheet"><h3>${esc(nomeMat(m))} · layout ${j + 1} de ${gs.length}</h3>`;
         h += `<div class="lk"><span class="prod">Produzir <b>${N}×</b></span><span>Peças por chapa <b>${ch.itens.length}</b></span><span>Aproveitamento <b>${fmt(pct(ch, m), 1)}%</b></span>${dec?.ok ? `<span>Cortes <b>${dec.cortes.length}</b></span>` : ''}</div>`;
         h += svgChapa(ch, m, { linhas: !!O.linhas, k: P.corte, r: P.refilo, bad, cotas: true, sobras: sobrasDe(ch, m, P, bad, dec), cortes: dec?.ok ? dec.cortes : null, faixas: dec?.ok ? dec.faixas : null, num: S.numerar, cnc: P.maquina === 'cnc' });
