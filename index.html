@@ -9,6 +9,13 @@
 <meta name="copyright" content="© 2026 Marcenaria Espaço Brasileiro. Todos os direitos reservados.">
 <meta name="robots" content="index, follow, noai, noimageai">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Espaço Marceneiro">
+<meta name="application-name" content="Espaço Marceneiro">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Espaço Marceneiro | Plano de corte grátis</title>
 <meta name="description" content="Monte planos de corte para marcenaria. Importe peças, otimize chapas de MDF e visualize layouts para esquadrejadeira, seccionadora ou CNC.">
@@ -625,6 +632,7 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
       <details><summary>Qual espessura de serra eu coloco?</summary><p>A do disco que está na máquina. O site usa 3,2 mm na esquadrejadeira, 4,4 mm na seccionadora e fresa de 6 mm na CNC como valores iniciais. Ajuste conforme a ferramenta instalada; esse espaço é considerado entre as peças.</p></details>
       <details><summary>O que é o refilo?</summary><p>É a faixa tirada de cada borda da chapa para deixar o canto no esquadro e limpar batidas. O plano usa a área de dentro do refilo. Uma peça do tamanho da chapa inteira, como 2750 mm numa chapa de 2750, sai sem refilo naquele sentido, e o site avisa na linha da peça.</p></details>
       <details><summary>E se a peça for maior que a chapa?</summary><p>A linha fica vermelha e a peça não entra no plano. Divida a peça em duas e faça a emenda no encontro dos montantes.</p></details>
+      <details><summary>Dá para usar sem internet?</summary><p>Sim. No computador, abra o site no Chrome ou no Edge e clique em <b>Instalar app</b>, no rodapé, ou no ícone de instalar na barra de endereço. O Espaço Marceneiro vira um ícone na área de trabalho, abre numa janela própria e funciona sem internet. Sempre que houver conexão, ele se atualiza sozinho. No celular Android, use o menu do Chrome e escolha Instalar app; no iPhone, toque em Compartilhar e depois em Adicionar à Tela de Início.</p></details>
       <details><summary>Como funciona o veio?</summary><p>Marque “veio” na chapa madeirada. Nas peças, o C (comprimento) é sempre a medida no sentido do veio. Na coluna Veios, clique no botão para escolher: segue o veio da chapa (padrão nas chapas com veio), veio invertido (troca C e L, com confirmação) ou giro automático, que pode ser desligado peça a peça.</p></details>
       <details><summary>O que é um layout?</summary><p>É um jeito de cortar a chapa. Quando duas ou mais chapas saem iguais, o site junta tudo num layout só e mostra quantas vezes produzir, como “Produzir 3×”.</p></details>
       <details><summary>Posso mudar o plano depois de gerado?</summary><p>Pode. Arraste as peças, gire, mande para outra chapa ou tire do plano. O site avisa quando duas peças ficam sobrepostas e, na esquadrejadeira e na seccionadora, quando o arranjo não sai em cortes de ponta a ponta.</p></details>
@@ -659,7 +667,7 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
 <footer class="rod">
   <div class="wrap">
     <div><span class="rod-l"><b>ESPAÇO MARCENEIRO</b> · espacomarceneiro.com.br · plano de corte gratuito para marceneiros</span><br><small class="dir">© 2026 Marcenaria Espaço Brasileiro. Todos os direitos reservados.</small></div>
-    <nav aria-label="Rodapé"><a href="#pecas">Plano de corte</a><a href="#plugin">Plugin</a><a href="#duvidas">Dúvidas</a><a class="ig" href="https://www.instagram.com/marcenariaeb/" target="_blank" rel="noopener" aria-label="Instagram @marcenariaeb" title="@marcenariaeb"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a><button type="button" class="tema-b tema-rod" data-tema hidden aria-label="Usar modo claro" title="Usar modo claro"><span class="t-sol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="t-lua"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span><span class="t-tx">Modo claro</span></button></nav>
+    <nav aria-label="Rodapé"><a href="#pecas">Plano de corte</a><a href="#plugin">Plugin</a><a href="#duvidas">Dúvidas</a><a class="ig" href="https://www.instagram.com/marcenariaeb/" target="_blank" rel="noopener" aria-label="Instagram @marcenariaeb" title="@marcenariaeb"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a><button type="button" class="tema-b inst-b" id="bInstalar" hidden aria-label="Instalar o app neste aparelho" title="Instala o Espaço Marceneiro como app e ele passa a funcionar sem internet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Instalar app</span></button><button type="button" class="tema-b tema-rod" data-tema hidden aria-label="Usar modo claro" title="Usar modo claro"><span class="t-sol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="t-lua"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span><span class="t-tx">Modo claro</span></button></nav>
   </div>
 </footer>
 
@@ -2871,6 +2879,11 @@ $('#dChapas').addEventListener('close', () => { renderPecas(); if (rotaAtual ===
 
 
 
+
+let PEDIDO_INST = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); PEDIDO_INST = e; $('#bInstalar').hidden = false; });
+$('#bInstalar').addEventListener('click', async () => { if (!PEDIDO_INST) return; PEDIDO_INST.prompt(); try { await PEDIDO_INST.userChoice; } catch (x) {} PEDIDO_INST = null; $('#bInstalar').hidden = true; });
+addEventListener('appinstalled', () => { $('#bInstalar').hidden = true; aviso('App instalado. Abra pelo ícone: ele funciona mesmo sem internet.'); });
 const TEMA_K = 'em-tema', mqEscuro = matchMedia('(prefers-color-scheme: dark)'), MEDIA_ORIG = new WeakMap();
 function regrasEscuro(fn) {
   for (const sh of document.styleSheets) {
@@ -5028,6 +5041,8 @@ html body .tema-b .t-lua,html.tema-claro body .tema-b .t-sol{display:none}
 html.tema-claro body .tema-b .t-lua{display:inline-flex}
 html body .tema-b .t-sol{display:inline-flex}
 html body .tema-rod{display:inline-flex;height:34px;padding:0 10px;margin-left:6px}
+html body .inst-b{display:inline-flex;height:34px;padding:0 10px;margin-left:6px;color:#e3ece5;border-color:rgba(213,178,91,.6)}
+html body .inst-b svg{width:17px;height:17px}
 </style>
 <style id="exportar">
 html body #plOn .plan-actions{justify-content:flex-start}
@@ -5157,5 +5172,6 @@ b.addEventListener("click",function(e){var r=e.target.getAttribute("data-r");if(
 }
 })();
 </script>
+<script>if('serviceWorker' in navigator&&window.isSecureContext){addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}</script>
 </body>
 </html>
