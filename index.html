@@ -476,7 +476,6 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
         <button id="printMdf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="1"/><path d="M7 14h10v7H7z"/></svg><span>PDF<small>Plano de corte para imprimir ou enviar</small></span></button>
         <button data-exp="#rDxf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h9v9M12 3v9h9"/></svg><span>CNC · DXF dos layouts (.zip)<small>Um arquivo DXF por layout de chapa</small></span></button>
         <button data-exp="inmes-zip" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 3 12l5 9M16 3l5 9-5 9"/></svg><span>Seccionadora INMES · XML (.zip)<small>Um arquivo por chapa, na ordem de corte</small></span></button>
-        <button data-exp="inmes" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 3 12l5 9M16 3l5 9-5 9"/></svg><span>INMES · XML num arquivo só<small>Alternativa: todas as chapas juntas</small></span></button>
         <button data-exp="#rCsvCh" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M4 10h16M10 10v10"/></svg><span>Seccionadora e esquadrejadeira · CSV<small>Peças por chapa e por layout</small></span></button>
         <button data-exp="#rCsv" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg><span>Lista de peças · CSV<small>Abre no Excel</small></span></button>
         <button data-exp="#rHtml" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Relatório completo (.html)<small>Para guardar ou abrir sem internet</small></span></button>
@@ -550,7 +549,6 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
       <button class="btn" id="rCsv">Baixar peças (CSV)</button>
       <button class="btn" id="rCsvCh">Peças por chapa (CSV)</button>
       <button class="btn" id="rXmlZip">Baixar XML INMES (.zip, um por chapa)</button>
-      <button class="btn" id="rXml">XML INMES num arquivo só</button>
       <button class="btn" id="rDxf">Baixar DXF dos layouts (.zip)</button>
     </div>
     <div id="rel" class="rel"></div>
@@ -3425,7 +3423,7 @@ function renderRel() {
   const tem = !!S.plano;
   $('#rImp').hidden = emQuadro; ['#rImp', '#rHtml', '#rDxf', '#rCsvCh'].forEach(s => { $(s).disabled = !tem; });
   $('#rDxf').hidden = !tem;
-  $('#rXml').disabled = !tem || S.plano?.maquina === 'cnc'; $('#rXmlZip').disabled = $('#rXml').disabled; $('#rXml').title = S.plano?.maquina === 'cnc' ? 'Gere o plano para seccionadora ou esquadrejadeira' : '';
+  $('#rXmlZip').disabled = !tem || S.plano?.maquina === 'cnc'; $('#rXmlZip').title = S.plano?.maquina === 'cnc' ? 'Gere o plano para seccionadora ou esquadrejadeira' : '';
 }
 function opcoesPdf() {
   return {
@@ -3875,12 +3873,10 @@ function xmlInmes(porChapa = false) {
 }
 function baixarInmesZip() { if (!S.plano) return; baixar(`${slug(S.nome)}-inmes-por-chapa.zip`, zipar(xmlInmes(true))); aviso('Arquivos da INMES baixados: um XML por chapa, na ordem de corte.'); }
 $('#rXmlZip').addEventListener('click', baixarInmesZip);
-$('#rXml').addEventListener('click', () => { if (S.plano) { baixar(`${slug(S.nome)}-inmes.xml`, xmlInmes()); aviso('XML da INMES baixado. Importe no InmesCut e confira o primeiro plano antes de cortar.'); } });
 $('#bVoltarPecas').addEventListener('click', () => { location.hash = '#pecas'; });
 $('#mExp').addEventListener('click', e => {
   const b = e.target.closest('.mn button'); if (!b) return; $('#mExp').open = false;
   if (b.dataset.exp === 'inmes-zip') { baixarInmesZip(); return; }
-  if (b.dataset.exp === 'inmes') { if (S.plano) { baixar(`${slug(S.nome)}-inmes.xml`, xmlInmes()); aviso('XML da INMES baixado. Importe no InmesCut e confira o primeiro plano antes de cortar.'); } return; }
   if (!b.dataset.exp) return;
   const r = $(b.dataset.exp), d = r.disabled; r.disabled = false; r.click(); r.disabled = d;
 });
