@@ -12,9 +12,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Espaço Marceneiro | Plano de corte grátis</title>
 <meta name="description" content="Monte planos de corte para marcenaria. Importe peças, otimize chapas de MDF e visualize layouts para esquadrejadeira, seccionadora ou CNC.">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <meta name="theme-color" content="#173b2d" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0a130d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#173b2d" media="(prefers-color-scheme: dark)">
 <meta property="og:title" content="Espaço Marceneiro | Plano de corte">
 <meta property="og:description" content="Planejamento de corte de chapas para marcenaria.">
 
@@ -2875,17 +2875,17 @@ const TEMA_K = 'em-tema', mqEscuro = matchMedia('(prefers-color-scheme: dark)'),
 function regrasEscuro(fn) {
   for (const sh of document.styleSheets) {
     let rs; try { rs = sh.cssRules; } catch (e) { continue; }
-    for (const r of rs) if (r instanceof CSSMediaRule) { if (!MEDIA_ORIG.has(r)) MEDIA_ORIG.set(r, r.media.mediaText); if (/prefers-color-scheme:\s*dark/.test(MEDIA_ORIG.get(r))) fn(r); }
+    for (const r of rs) if (r instanceof CSSMediaRule) { if (!MEDIA_ORIG.has(r)) MEDIA_ORIG.set(r, r.media.mediaText); if (/min-width:\s*77777px/.test(MEDIA_ORIG.get(r))) fn(r); }
   }
 }
 function lerTema() { try { return localStorage.getItem(TEMA_K) || ''; } catch (e) { return ''; } }
 function aplicarTema() {
-  const pref = lerTema(), escuro = pref === 'escuro' || (pref !== 'claro' && mqEscuro.matches);
+  const pref = lerTema(), escuro = pref === 'escuro';
   const el = document.documentElement; el.classList.toggle('tema-claro', !escuro); el.classList.toggle('tema-escuro', escuro);
-  regrasEscuro(r => { const o = MEDIA_ORIG.get(r); r.media.mediaText = !escuro ? 'not all' : pref === 'escuro' ? o.replace(/\(\s*prefers-color-scheme:\s*dark\s*\)/g, '(min-width:0px)') : o; });
-  el.style.colorScheme = pref ? (escuro ? 'dark' : 'light') : '';
-  $('meta[name=color-scheme]')?.setAttribute('content', pref ? (escuro ? 'dark' : 'light') : 'light dark');
-  $$('meta[name=theme-color]').forEach(m => m.setAttribute('content', pref ? (escuro ? '#0a130d' : '#173b2d') : (/dark/.test(m.media) ? '#0a130d' : '#173b2d')));
+  regrasEscuro(r => { const o = MEDIA_ORIG.get(r); r.media.mediaText = escuro ? o.replace(/\(\s*min-width:\s*77777px\s*\)/g, '(min-width:0px)') : o; });
+  el.style.colorScheme = escuro ? 'dark' : 'light';
+  $('meta[name=color-scheme]')?.setAttribute('content', escuro ? 'dark' : 'light');
+  $$('meta[name=theme-color]').forEach(m => m.setAttribute('content', escuro ? '#0a130d' : '#173b2d'));
   $$('[data-tema]').forEach(b => { b.hidden = false; const t = escuro ? 'Usar modo claro' : 'Usar modo escuro'; b.title = t; b.setAttribute('aria-label', t); const x = b.querySelector('.t-tx'); if (x) x.textContent = escuro ? 'Modo claro' : 'Modo escuro'; });
 }
 document.addEventListener('click', e => { if (!e.target.closest('[data-tema]')) return; const escuro = document.documentElement.classList.contains('tema-escuro'); try { localStorage.setItem(TEMA_K, escuro ? 'claro' : 'escuro'); } catch (e) {} aplicarTema(); });
@@ -4879,7 +4879,7 @@ html body .rod .rod-l b{font:700 1em EMSans,sans-serif;letter-spacing:.06em;colo
 
 </style>
 <style id="escuro">
-@media (prefers-color-scheme: dark){
+@media (min-width: 77777px){
  :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#0e1611;--card:#16211a;--ink:#e3ece5;--mut:#9fb2a4;--line:#2a3a2f;--soft:#1b2920;--zeb:#18241c;--selr:#24402e;--acc:#93c29a;--acc2:#93c29a;--lk:#9fd3ad;--mdf:#d9ccb4;--hatch:#5e5644;--sob:#1f2b23;--sobl:#34453a;--sobt:#9fb2a4;--saw:#8fbf94;--erro:#f08b8b;--aviso:#e3c27a;--ok:#8fd3a5}
  html body{background:var(--bg);color:var(--ink)}
  html body .top{background:#0a130d;border-bottom-color:#1f3326}
@@ -4912,7 +4912,7 @@ html body .rod .rod-l b{font:700 1em EMSans,sans-serif;letter-spacing:.06em;colo
 }
 </style>
 <style id="escuro-mob">
-@media (max-width:700px) and (prefers-color-scheme: dark){
+@media (max-width:700px) and (min-width: 77777px){
  html body .aa .btn:not(.p):not(.o){background:#1b2920;color:#e3ece5;border-color:#4b6b55;opacity:1}
  html body .aa .btn:not(.p):not(.o) .mob-ico{color:#e3ece5;opacity:1}
  html body input::placeholder,html body .tp input.nm::placeholder,html body textarea::placeholder{color:#58695d;opacity:1}
@@ -4950,7 +4950,7 @@ html body .rod .rod-l b{font:700 1em EMSans,sans-serif;letter-spacing:.06em;colo
  html body #toast .lnk{flex:none;min-height:34px;padding:0 14px;border-radius:8px;background:#d3e4d0;color:#0a2f36;text-decoration:none;font-weight:700;font-size:13.5px;display:flex;align-items:center;justify-content:center}
  html body #toast .lnk:hover{background:#e3efe0}
 }
-@media (min-width:701px) and (prefers-color-scheme: dark){
+@media (min-width:701px) and (min-width: 77777px){
  html body .aa .btn:not(.p):not(.o){background:#1b2920;color:#e3ece5;border-color:#4b6b55}
  html body .aa .btn:not(.p):not(.o):hover{background:#24402e;border-color:#8fbf94}
  html body input::placeholder,html body .tp input.nm::placeholder,html body textarea::placeholder{color:#58695d}
@@ -4968,7 +4968,7 @@ html body #toast.alerta .lnk{min-height:42px;padding:0 18px;border-radius:10px;b
 html body #toast.alerta .lnk.sec{background:transparent;color:#5a4320;border:1px solid #d8c39a}
 html body #toast.alerta .lnk:hover{filter:brightness(1.08)}
 @media (max-width:700px){html body #toast.alerta .al-b{flex-direction:column-reverse}html body #toast.alerta .lnk{width:100%}}
-@media (prefers-color-scheme: dark){
+@media (min-width: 77777px){
  html body #toast.alerta{background:#2a2113;color:#f5ead6;border-color:#d5a03a}
  html body #toast.alerta .al-t{color:#f0c060}
  html body #toast.alerta .lnk{background:#d9eddb;color:#153b29}
