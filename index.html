@@ -3422,8 +3422,9 @@ function renderRel() {
   $('#rel').innerHTML = relatorio();
   const tem = !!S.plano;
   $('#rImp').hidden = emQuadro; ['#rImp', '#rHtml', '#rDxf', '#rCsvCh'].forEach(s => { $(s).disabled = !tem; });
-  $('#rDxf').hidden = !tem;
-  $('#rXmlZip').disabled = !tem || S.plano?.maquina === 'cnc'; $('#rXmlZip').title = S.plano?.maquina === 'cnc' ? 'Gere o plano para seccionadora ou esquadrejadeira' : '';
+  const cncR = S.plano?.maquina === 'cnc';
+  $('#rDxf').hidden = !tem || !cncR; $('#rHtml').hidden = true; $('#rCsvCh').hidden = true;
+  $('#rXmlZip').hidden = cncR; $('#rXmlZip').disabled = !tem;
 }
 function opcoesPdf() {
   return {
@@ -3874,6 +3875,14 @@ function xmlInmes(porChapa = false) {
 function baixarInmesZip() { if (!S.plano) return; baixar(`${slug(S.nome)}-inmes-por-chapa.zip`, zipar(xmlInmes(true))); aviso('Arquivos da INMES baixados: um XML por chapa, na ordem de corte.'); }
 $('#rXmlZip').addEventListener('click', baixarInmesZip);
 $('#bVoltarPecas').addEventListener('click', () => { location.hash = '#pecas'; });
+function filtrarExp() {
+  const cnc = S.plano?.maquina === 'cnc';
+  $('#mExp [data-exp="#rDxf"]').hidden = !cnc;
+  $('#mExp [data-exp="inmes-zip"]').hidden = cnc;
+  $('#mExp [data-exp="#rCsvCh"]').hidden = true;
+  $('#mExp [data-exp="#rHtml"]').hidden = true;
+}
+$('#mExp').addEventListener('toggle', filtrarExp);
 $('#mExp').addEventListener('click', e => {
   const b = e.target.closest('.mn button'); if (!b) return; $('#mExp').open = false;
   if (b.dataset.exp === 'inmes-zip') { baixarInmesZip(); return; }
