@@ -3086,6 +3086,7 @@ function ajustar() {
 }
 
 function renderPlano() {
+  if ($('#eDxf')) $('#eDxf').hidden = S.plano?.maquina !== 'cnc';
   const P = S.plano;
   $('#plVazio').hidden = !!P; $('#plOn').hidden = !P;
   if (!P) return;
@@ -5058,6 +5059,37 @@ html body #mExp .mn button small{font:500 12.5px EMSans,sans-serif;color:var(--m
  html body .maq3 button{font-size:11px!important;letter-spacing:-.02em;padding-left:2px!important;padding-right:2px!important;white-space:nowrap}
 }
 @media (max-width:345px){html body .maq3 button{font-size:9.6px!important;letter-spacing:-.03em}html body .top nav a{padding-left:5px;padding-right:5px;font-size:12.5px}}
+</style>
+<style id="tablets">
+@media (min-width:701px) and (max-width:1219px){
+ html body .tp .fb span{display:none}
+ html body .tp .fb{width:auto;min-width:46px;justify-content:center;padding:0 8px}
+ html body .tp .tdmat{min-width:0;width:196px}
+ html body .tp .tdmat .cmb-i{width:190px;min-width:0}
+ html body .tp input[data-k=nome]{min-width:110px!important;width:100%}
+ html body .tp input[data-k=comp],html body .tp input[data-k=larg]{width:82px!important}
+ html body .tp .ac .ic{width:34px}
+ html body #plOn .plan-actions .hint{display:none}
+ html body #plOn .plan-actions .pa-b{flex-wrap:nowrap}
+ html body #plOn .plan-actions .pa-b>.btn{padding:0 12px}
+ html body #plOn .plan-actions .pa-voltar{flex:none;white-space:nowrap}
+}
+@media (min-width:701px) and (max-width:900px){
+ html body .tp td,html body .tp th{padding-left:2px;padding-right:2px}
+ html body .tp .tdmat{min-width:0;width:130px}
+ html body .tp .tdmat .cmb-i{width:126px;font-size:13px}
+ html body .tp input[data-k=comp],html body .tp input[data-k=larg]{width:62px!important}
+ html body .tp input[data-k=qtd]{width:48px!important}
+ html body .tp input[data-k=nome]{min-width:0!important;width:108px!important;font-size:13px}
+ html body .tp th{white-space:normal;line-height:1.15}
+ html body .tp .selcol,html body .tp td.selcell{width:36px}
+ html body .tp th.th-dim{width:64px}
+ html body table.tp{min-width:0}
+ html body .tp .gb{width:40px}
+ html body .tp .ac .ic{width:30px}
+ html body .tp .th-dim small{display:none}
+}
+@media (min-width:701px) and (max-width:790px){html body .tp .tdmat{width:108px}html body .tp .tdmat .cmb-i{width:104px;padding-left:6px;padding-right:4px}html body .tp input[data-k=nome]{width:94px!important}html body .tp input[data-k=qtd]{width:42px!important}html body .tp .fb{min-width:40px;padding:0 4px}}
 </style>
 <style id="fio">
 .fd-sec{position:relative;background:radial-gradient(120% 140% at 0% 0%,#123826 0%,#0a1d14 55%,#07130d 100%);color:#e9f1ea;padding:28px 0}
