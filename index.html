@@ -5066,13 +5066,14 @@ html body #mExp .mn button small{font:500 12.5px EMSans,sans-serif;color:var(--m
  html body .tp .fb{width:auto;min-width:46px;justify-content:center;padding:0 8px}
  html body .tp .tdmat{min-width:0;width:196px}
  html body .tp .tdmat .cmb-i{width:190px;min-width:0}
- html body .tp input[data-k=nome]{min-width:110px!important;width:100%}
+ html body .tp input[data-k=nome]{min-width:100px!important;width:100%}
  html body .tp input[data-k=comp],html body .tp input[data-k=larg]{width:82px!important}
  html body .tp .ac .ic{width:34px}
  html body #plOn .plan-actions .hint{display:none}
  html body #plOn .plan-actions .pa-b{flex-wrap:nowrap}
  html body #plOn .plan-actions .pa-b>.btn{padding:0 12px}
  html body #plOn .plan-actions .pa-voltar{flex:none;white-space:nowrap}
+ html body table.tp{min-width:0}
 }
 @media (min-width:701px) and (max-width:900px){
  html body .tp td,html body .tp th{padding-left:2px;padding-right:2px}
@@ -5105,6 +5106,15 @@ html body #mExp .mn button small{font:500 12.5px EMSans,sans-serif;color:var(--m
  html body .card .ch .tb .btn,html body .card .ch .tb select,html body .card .ch .tb summary{font-size:12.5px!important;padding-left:6px!important;padding-right:6px!important;min-width:0}
  html body .wrap{padding-left:8px;padding-right:8px}
  html body .h-copy h1{font-size:clamp(30px,15vw,44px)!important}
+}
+</style>
+<style id="tela-baixa">
+@media (max-height:500px){
+ html body .top{position:static!important}
+}
+@media (min-width:701px) and (max-height:599px){
+ html body #pTab{max-height:none!important;overflow-x:auto;overflow-y:visible}
+ html body .tp thead th{position:static}
 }
 </style>
 <style id="fio">
