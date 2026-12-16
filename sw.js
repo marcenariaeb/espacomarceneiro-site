@@ -1,5 +1,5 @@
 /* Espaço Marceneiro: funciona sem internet. A página vem da rede quando há conexão e do cache quando não há. */
-const VERSAO = 'e29785aeaf';
+const VERSAO = '9ce994b01e';
 const CACHE = 'espaco-marceneiro-' + VERSAO;
 const BASE = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png', '/icons/apple-touch-icon.png', '/icons/favicon-32.png'];
 
