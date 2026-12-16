@@ -475,7 +475,8 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
       <div class="plan-actions"><button class="btn pa-voltar" id="bVoltarPecas" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Voltar para peças</button><span class="hint">Plano de MDF pronto para conferência.</span><span class="pa-b"><button class="btn" id="bPedido2" type="button">Copiar pedido para o vendedor</button><button class="btn btn-cloud" id="bCloud2" type="button">Copiar para Corte Cloud</button><details class="menu xmenu" id="mExp"><summary class="btn p">Exportar ▾</summary><div class="mn">
         <button id="printMdf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="1"/><path d="M7 14h10v7H7z"/></svg><span>PDF<small>Plano de corte para imprimir ou enviar</small></span></button>
         <button data-exp="#rDxf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h9v9M12 3v9h9"/></svg><span>CNC · DXF dos layouts (.zip)<small>Um arquivo DXF por layout de chapa</small></span></button>
-        <button data-exp="inmes-zip" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 3 12l5 9M16 3l5 9-5 9"/></svg><span>Seccionadora INMES · XML (.zip)<small>Um arquivo por chapa, na ordem de corte</small></span></button>
+        <button data-exp="inmes-livre" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 3 12l5 9M16 3l5 9-5 9"/></svg><span>INMES · Saída Automática (.zip)<small>O empurrador avança e a peça sai sozinha pela frente</small></span></button>
+        <button data-exp="inmes-zip" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 3 12l5 9M16 3l5 9-5 9"/></svg><span>INMES · Saída Manual (.zip)<small>A peça fica no batente e o operador retira</small></span></button>
         <button data-exp="#rCsvCh" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M4 10h16M10 10v10"/></svg><span>Seccionadora e esquadrejadeira · CSV<small>Peças por chapa e por layout</small></span></button>
         <button data-exp="#rCsv" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg><span>Lista de peças · CSV<small>Abre no Excel</small></span></button>
         <button data-exp="#rHtml" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Relatório completo (.html)<small>Para guardar ou abrir sem internet</small></span></button>
@@ -548,7 +549,8 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
       <button class="btn" id="rHtml">Baixar relatório</button>
       <button class="btn" id="rCsv">Baixar peças (CSV)</button>
       <button class="btn" id="rCsvCh">Peças por chapa (CSV)</button>
-      <button class="btn" id="rXmlZip">Baixar XML INMES (.zip, um por chapa)</button>
+      <button class="btn" id="rXmlLivre">INMES · Saída Automática (.zip)</button>
+      <button class="btn" id="rXmlZip">INMES · Saída Manual (.zip)</button>
       <button class="btn" id="rDxf">Baixar DXF dos layouts (.zip)</button>
     </div>
     <div id="rel" class="rel"></div>
@@ -3424,7 +3426,7 @@ function renderRel() {
   $('#rImp').hidden = emQuadro; ['#rImp', '#rHtml', '#rDxf', '#rCsvCh'].forEach(s => { $(s).disabled = !tem; });
   const cncR = S.plano?.maquina === 'cnc';
   $('#rDxf').hidden = !tem || !cncR; $('#rHtml').hidden = true; $('#rCsvCh').hidden = true;
-  $('#rXmlZip').hidden = cncR; $('#rXmlZip').disabled = !tem;
+  $('#rXmlZip').hidden = cncR; $('#rXmlZip').disabled = !tem; $('#rXmlLivre').hidden = cncR; $('#rXmlLivre').disabled = !tem;
 }
 function opcoesPdf() {
   return {
@@ -3842,7 +3844,33 @@ function progInmes(itens, C, L, k, r, dir1) {
   passo({ x0: r, y0: r, x1: C - r, y1: L - r, its: itens }, dir1, 1);
   return cortes;
 }
-function xmlInmes(porChapa = false) {
+/* Saída Automática: o empurrador vai para o que fica atrás dele, e a peça sai pela frente.
+   Começa cada chapa e cada tira com a limpeza, corta as maiores primeiro e respeita o corte mínimo. */
+function saidaLivre(prog, C, L, k, r, mn, dir1, areaDe) {
+  const raiz = { lv: 0, filhos: [] }, pilha = [raiz];
+  for (const c of prog) { while (pilha.length > 1 && pilha[pilha.length - 1].lv >= c.code) pilha.pop(); const nd = { lv: c.code, c, filhos: [] }; pilha[pilha.length - 1].filhos.push(nd); pilha.push(nd); }
+  const area = nd => { let a = nd.c && nd.c.pid ? areaDe(nd.c.pid) : 0; for (const f of nd.filhos) a = Math.max(a, area(f)); return a; };
+  const vazio = nd => !nd.c.pid && !nd.filhos.length;
+  const ord = nd => { nd.filhos.forEach(ord); nd.filhos.sort((a, b) => (vazio(a) - vazio(b)) || (area(b) - area(a)) || (b.c.L - a.c.L)); };
+  ord(raiz);
+  const seq = []; const pl = nd => { if (nd.c) seq.push(nd.c); nd.filhos.forEach(pl); }; pl(raiz);
+  const board = { x: r, y: r, w: C - r, h: L - r }, eixo = lv => ((lv % 2 === 1) === (dir1 === 'H')) ? 'y' : 'x';
+  const ult = { 0: board }, cur = {}, cursor = {}, out = [];
+  for (const c of seq) {
+    const pai = ult[c.code - 1] || board, ax = eixo(c.code);
+    if (cur[c.code] !== pai) {
+      cur[c.code] = pai; cursor[c.code] = ax === 'y' ? pai.y : pai.x;
+      if (c.code <= 2 && r > 0) out.push({ code: c.code, L: ax === 'y' ? pai.h : pai.w, pid: 0 });
+    }
+    const fatia = ax === 'y' ? { x: pai.x, y: cursor[c.code], w: pai.w, h: c.L } : { x: cursor[c.code], y: pai.y, w: c.L, h: pai.h };
+    const resto = (ax === 'y' ? pai.y + pai.h : pai.x + pai.w) - cursor[c.code];
+    cursor[c.code] += c.L + k; ult[c.code] = fatia;
+    const sobra = resto - c.L - k;
+    out.push({ code: c.code, L: sobra < mn - 0.05 ? c.L : Math.max(0, sobra), pid: c.pid });
+  }
+  return out;
+}
+function xmlInmes(porChapa = false, modo = 'encosto') {
   const P = S.plano; if (!P) return '';
   const x = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const n = v => (Math.round(num(v) * 10) / 10).toFixed(1);
@@ -3856,7 +3884,9 @@ function xmlInmes(porChapa = false) {
       const dir1 = dec?.cortes?.[0]?.dir || 'H';
       const ids = new Map(); let pn = 0;
       const itens = ch.itens.map(it => { const key = String(it.pid); if (!ids.has(key)) ids.set(key, ++pn); return { ...it, pidN: ids.get(key) }; });
-      const prog = progInmes(itens, m.comp, m.larg, P.corte, P.refilo, dir1);
+      const prog0 = progInmes(itens, m.comp, m.larg, P.corte, P.refilo, dir1);
+      const dimDe = pidN => { const it = itens.find(q => q.pidN === pidN); return it ? it.w * it.h : 0; };
+      const prog = modo === 'livre' ? saidaLivre(prog0, m.comp, m.larg, P.corte, P.refilo, P.corteMin || 0, dir1, dimDe) : prog0;
       const parts = o => [...ids].map(([key, pidN0]) => { const pidN = pidN0 + o;
         const pp = peca(key) || {}, f = pp.fita || [0, 0, 0, 0], fn = pp.fitaId ? fita(pp.fitaId).nome : '', q = ch.itens.filter(it => String(it.pid) === key).length * g.length;
         const it0 = ch.itens.find(it => String(it.pid) === key);
@@ -3872,13 +3902,15 @@ function xmlInmes(porChapa = false) {
   if (porChapa) return wl.map((w, q) => ({ nome: `${String(q + 1).padStart(2, '0')}-${slug((w.match(/Comment="([^"]*)"/)?.[1] || 'chapa').split(' · ')[0])}.xml`, dados: doc(w.replace(/WorkList Code="" ID="\d+"/, 'WorkList Code="" ID="1"')) }));
   return doc(wl.join(''));
 }
-function baixarInmesZip() { if (!S.plano) return; baixar(`${slug(S.nome)}-inmes-por-chapa.zip`, zipar(xmlInmes(true))); aviso('Arquivos da INMES baixados: um XML por chapa, na ordem de corte.'); }
+function baixarInmesZip() { if (!S.plano) return; baixar(`${slug(S.nome)}-inmes-saida-manual.zip`, zipar(xmlInmes(true))); aviso('INMES Saída Manual baixado: um XML por chapa, na ordem de corte.'); }
+function baixarInmesLivre() { if (!S.plano) return; baixar(`${slug(S.nome)}-inmes-saida-automatica.zip`, zipar(xmlInmes(true, 'livre'))); aviso('INMES Saída Automática baixado: um XML por chapa, na ordem de corte.'); }
+$('#rXmlLivre').addEventListener('click', baixarInmesLivre);
 $('#rXmlZip').addEventListener('click', baixarInmesZip);
 $('#bVoltarPecas').addEventListener('click', () => { location.hash = '#pecas'; });
 function filtrarExp() {
   const cnc = S.plano?.maquina === 'cnc';
   $('#mExp [data-exp="#rDxf"]').hidden = !cnc;
-  $('#mExp [data-exp="inmes-zip"]').hidden = cnc;
+  $('#mExp [data-exp="inmes-zip"]').hidden = cnc; $('#mExp [data-exp="inmes-livre"]').hidden = cnc;
   $('#mExp [data-exp="#rCsvCh"]').hidden = true;
   $('#mExp [data-exp="#rHtml"]').hidden = true;
 }
@@ -3886,6 +3918,7 @@ $('#mExp').addEventListener('toggle', filtrarExp);
 $('#mExp').addEventListener('click', e => {
   const b = e.target.closest('.mn button'); if (!b) return; $('#mExp').open = false;
   if (b.dataset.exp === 'inmes-zip') { baixarInmesZip(); return; }
+  if (b.dataset.exp === 'inmes-livre') { baixarInmesLivre(); return; }
   if (!b.dataset.exp) return;
   const r = $(b.dataset.exp), d = r.disabled; r.disabled = false; r.click(); r.disabled = d;
 });
