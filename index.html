@@ -2880,8 +2880,18 @@ $('#dChapas').addEventListener('close', () => { renderPecas(); if (rotaAtual ===
 
 
 let PEDIDO_INST = null;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); PEDIDO_INST = e; $('#bInstalar').hidden = false; });
-$('#bInstalar').addEventListener('click', async () => { if (!PEDIDO_INST) return; PEDIDO_INST.prompt(); try { await PEDIDO_INST.userChoice; } catch (x) {} PEDIDO_INST = null; $('#bInstalar').hidden = true; });
+const ehDominio = () => !!document.querySelector('link[rel="manifest"]');
+const jaInstalado = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function mostrarInstalar() { if (ehDominio() && !jaInstalado()) $('#bInstalar').hidden = false; }
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); PEDIDO_INST = e; mostrarInstalar(); });
+mostrarInstalar();
+$('#bInstalar').addEventListener('click', async () => {
+  if (PEDIDO_INST) { PEDIDO_INST.prompt(); try { await PEDIDO_INST.userChoice; } catch (x) {} PEDIDO_INST = null; $('#bInstalar').hidden = true; return; }
+  const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  alerta(ios
+    ? 'Para instalar no iPhone ou iPad: toque em Compartilhar (o quadrado com a seta para cima) e depois em "Adicionar à Tela de Início". O app abre numa janela própria e funciona sem internet.'
+    : 'Para instalar: no Chrome ou Edge, clique no ícone de instalar na barra de endereço, à direita, ou abra o menu do navegador e escolha "Instalar Espaço Marceneiro". O app funciona sem internet.');
+});
 addEventListener('appinstalled', () => { $('#bInstalar').hidden = true; aviso('App instalado. Abra pelo ícone: ele funciona mesmo sem internet.'); });
 const TEMA_K = 'em-tema', mqEscuro = matchMedia('(prefers-color-scheme: dark)'), MEDIA_ORIG = new WeakMap();
 function regrasEscuro(fn) {
