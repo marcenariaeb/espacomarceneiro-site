@@ -340,7 +340,7 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
             <details class="menu" id="mImp"><summary class="btn s import-btn">Importar peças ▾</summary>
               <div class="mn">
                 <button data-imp="colar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6M9 14h6"/></svg>Colar dados da planilha ou Excel</button>
-                <button data-imp="arq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>Carregar planilha CSV ou XLSX</button>
+                <button data-imp="arq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>Carregar planilha, CSV ou PDF do SketchCut</button>
                 <p class="mnh">Exportados do Promob</p>
                 <button data-imp="promob-txt" class="f">Arquivo texto</button>
                 <button data-imp="promob-xml" class="f">Arquivo XML</button>
@@ -627,6 +627,7 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
       <h1>Dúvidas</h1>
       <details open><summary>O plano de corte é grátis mesmo?</summary><p>Sim. Não precisa de cadastro nem de cartão. O projeto fica salvo no seu navegador; para guardar ou levar para outro computador, use Salvar projeto.</p></details>
       <details><summary>Como importo a lista de peças do Promob?</summary><p>Exporte a lista de peças do Promob em planilha (CSV ou XLSX) e use Importar planilha. O site reconhece as colunas mais comuns, como descrição, comprimento, largura, quantidade e material, e você confere tudo antes de importar. Arquivos .xls antigos precisam ser salvos como .xlsx ou CSV antes.</p></details>
+      <details><summary>Importo plano do SketchCut?</summary><p>Sim, as medidas. No SketchCut, salve o relatório em PDF e use Importar peças, Carregar arquivo, e escolha o PDF. O site lê a tabela de peças (comprimento, largura, quantidade e rotação) e monta o próprio plano de corte. Para ler o PDF é preciso estar com internet. O layout do SketchCut em si não é copiado; o plano é gerado pelo nosso motor.</p></details>
       <details><summary>Qual espessura de serra eu coloco?</summary><p>A do disco que está na máquina. O site usa 3,2 mm na esquadrejadeira, 4,4 mm na seccionadora e fresa de 6 mm na CNC como valores iniciais. Ajuste conforme a ferramenta instalada; esse espaço é considerado entre as peças.</p></details>
       <details><summary>O que é o refilo?</summary><p>É a faixa tirada de cada borda da chapa para deixar o canto no esquadro e limpar batidas. O plano usa a área de dentro do refilo. Uma peça do tamanho da chapa inteira, como 2750 mm numa chapa de 2750, sai sem refilo naquele sentido, e o site avisa na linha da peça.</p></details>
       <details><summary>E se a peça for maior que a chapa?</summary><p>A linha fica vermelha e a peça não entra no plano. Divida a peça em duas e faça a emenda no encontro dos montantes.</p></details>
@@ -727,8 +728,8 @@ html body #tbP tr.pr.cheia,html body #tbP tr.msg.cheia{background:light-dark(#f5
       </div>
       <div id="iArq" hidden style="margin-top:12px">
         <label class="drop" id="iDrop">
-          <span>Escolha ou solte aqui o arquivo (TXT, CSV, XML ou XLSX)</span>
-          <input type="file" id="iFile" accept=".csv,.txt,.tsv,.xlsx,.xml,.prn,.dat,.lst">
+          <span>Escolha ou solte aqui o arquivo (TXT, CSV, XML, XLSX ou PDF do SketchCut)</span>
+          <input type="file" id="iFile" accept=".csv,.txt,.tsv,.xlsx,.xml,.prn,.dat,.lst,.pdf">
         </label>
         <p class="hint" id="iDicaArq" style="margin-top:8px">Arquivos .xls antigos: abra no Excel e salve como .xlsx ou CSV.</p>
       </div>
@@ -3683,11 +3684,51 @@ function carregarRows(rows) {
   $('#iLidas').textContent = `${rows.length - (d.cab ? 1 : 0)} linhas lidas.`;
   botaoImp(); return true;
 }
+const PDFJS = { js: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', worker: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js' };
+let _pdfjs;
+function carregarPdfJs() {
+  if (_pdfjs) return Promise.resolve(_pdfjs);
+  return new Promise((ok, err) => {
+    if (window.pdfjsLib) { _pdfjs = window.pdfjsLib; _pdfjs.GlobalWorkerOptions.workerSrc = PDFJS.worker; return ok(_pdfjs); }
+    const s = document.createElement('script'); s.src = PDFJS.js;
+    s.onload = () => { _pdfjs = window.pdfjsLib; _pdfjs.GlobalWorkerOptions.workerSrc = PDFJS.worker; ok(_pdfjs); };
+    s.onerror = () => err(new Error('pdfjs')); document.head.appendChild(s);
+  });
+}
+async function lerPdfSketchCut(buf) {
+  const pdfjs = await carregarPdfJs();
+  const doc = await pdfjs.getDocument({ data: buf, disableWorker: true }).promise;
+  const pecas = [], cx = it => it.x + it.w / 2;
+  for (let p = 1; p <= doc.numPages; p++) {
+    const pg = await doc.getPage(p), tc = await pg.getTextContent();
+    const items = tc.items.map(it => ({ s: (it.str || '').trim(), x: it.transform[4], y: it.transform[5], w: it.width || 0 })).filter(it => it.s !== '');
+    const hc = {};
+    for (const it of items) { const t = it.s.replace(/\.$/, '').toLowerCase();
+      if (t.startsWith('compr')) hc.c = cx(it); else if (t.startsWith('largura')) hc.l = cx(it);
+      else if (t.startsWith('quant')) hc.q = cx(it); else if (t.startsWith('rota')) hc.r = cx(it); }
+    if (hc.c == null || hc.l == null || hc.q == null) continue;
+    if (!(hc.l - hc.c > 25 && hc.q - hc.l > 25)) continue;
+    const perto = (colx, y, tolx, toly, pat) => { for (const w of items) if (Math.abs(cx(w) - colx) < tolx && Math.abs(w.y - y) < toly && pat.test(w.s)) return w.s; return null; };
+    for (const wc of items) {
+      if (!(Math.abs(cx(wc) - hc.c) < 22 && /^\d+$/.test(wc.s))) continue;
+      const l = perto(hc.l, wc.y, 24, 3, /^\d+$/), q = perto(hc.q, wc.y, 24, 3, /^\d+$/);
+      if (!l || !q) continue;
+      const rot = hc.r != null ? perto(hc.r, wc.y, 40, 10, /^(Não|Nao|Sim)$/) : null;
+      pecas.push([wc.s, l, q, rot === 'Sim' ? 'Não' : 'Sim']);
+    }
+  }
+  return pecas.length ? [['Comprimento', 'Largura', 'Quantidade', 'Veio'], ...pecas] : null;
+}
 async function lerArquivo(f) {
   try {
     if (/\.xls$/i.test(f.name)) { alerta('Arquivo .xls antigo: abra no Excel e salve como .xlsx ou CSV.'); return; }
     let rows;
-    if (/\.xlsx$/i.test(f.name)) rows = filtrarLinhas(await lerXlsx(await f.arrayBuffer()));
+    if (/\.pdf$/i.test(f.name)) {
+      try { rows = await lerPdfSketchCut(await f.arrayBuffer()); }
+      catch (e) { alerta('Para ler PDF preciso de internet para carregar o leitor. Conecte e tente de novo, ou use a planilha/CSV.'); return; }
+      if (!rows) { alerta('Não encontrei a lista de peças neste PDF. Use o relatório do SketchCut com a tabela de peças (Compr., Largura, Quant.).'); return; }
+    }
+    else if (/\.xlsx$/i.test(f.name)) rows = filtrarLinhas(await lerXlsx(await f.arrayBuffer()));
     else {
       const b = await f.arrayBuffer(); let t = new TextDecoder('utf-8').decode(b); if (t.includes('\uFFFD')) t = new TextDecoder('windows-1252').decode(b);
       rows = /\.xml$/i.test(f.name) || /^\s*</.test(t) ? lerXml(t) : lerTexto(t);
