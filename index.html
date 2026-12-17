@@ -380,7 +380,7 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
           </table>
         </div>
         <button class="btn p add-fim" id="bAddFim" type="button">+ Inserir peça</button>
-        <p class="dica" id="pDica">Dica: <kbd>Ctrl</kbd> + <kbd>D</kbd> duplica a peça · <kbd>Enter</kbd> insere uma nova peça · <kbd>↑</kbd> <kbd>↓</kbd> trocam de linha. C é a medida no sentido do veio.</p>
+        <p class="dica" id="pDica"><kbd>Enter</kbd> avança: quantidade, C, L, função e nova peça · <kbd>Ctrl</kbd> + <kbd>D</kbd> duplica a peça · <kbd>↑</kbd> <kbd>↓</kbd> trocam de linha. C é a medida no sentido do veio.</p>
         <div class="tot">
           <div id="tot"></div>
           <div class="tot-b"><button class="btn g" id="bPedido" type="button">Copiar pedido para o vendedor</button><button class="btn g btn-cloud" id="bCloud" type="button">Copiar para Corte Cloud</button><button class="btn p g" id="bGerar">Gerar plano de corte</button></div>
@@ -2332,13 +2332,13 @@ function linha(p, i) {
   const v = validar(p), m = mat(p.mat), z = i % 2 === 1, pode = podeGirar(p, m), inv = invertido(p, m);
   return `<tr data-i="${i}" class="pr ${v.t}${v.cheia ? ' cheia' : ''}${z ? ' z' : ''}${i === selRow ? ' on' : ''}${inv ? ' vinv' : ''}">
     <td class="n selcell"><label class="row-select"><input type="checkbox" data-select-row="${esc(p.id)}" aria-label="Selecionar peça ${i + 1}"${selectedPieces.has(String(p.id)) ? ' checked' : ''}><span>${i + 1}</span></label></td>
-    <td><input data-k="qtd" class="q" inputmode="numeric" value="${esc(vIn(p.qtd))}" aria-label="Quantidade da peça ${i + 1}" style="width:62px"></td>
-    <td><input data-k="comp" class="nm" inputmode="decimal" value="${esc(vIn(p.comp))}" placeholder="até ${m?.comp ?? ''}" aria-label="Comprimento da peça ${i + 1}" style="width:96px"></td>
-    <td><input data-k="larg" class="nm" inputmode="decimal" value="${esc(vIn(p.larg))}" placeholder="até ${m?.larg ?? ''}" aria-label="Largura da peça ${i + 1}" style="width:96px"></td>
+    <td><input data-k="qtd" class="q" inputmode="numeric" enterkeyhint="next" value="${esc(vIn(p.qtd))}" aria-label="Quantidade da peça ${i + 1}" style="width:62px"></td>
+    <td><input data-k="comp" class="nm" inputmode="decimal" enterkeyhint="next" value="${esc(vIn(p.comp))}" placeholder="até ${m?.comp ?? ''}" aria-label="Comprimento da peça ${i + 1}" style="width:96px"></td>
+    <td><input data-k="larg" class="nm" inputmode="decimal" enterkeyhint="next" value="${esc(vIn(p.larg))}" placeholder="até ${m?.larg ?? ''}" aria-label="Largura da peça ${i + 1}" style="width:96px"></td>
     <td><button type="button" class="gb${inv ? ' inv' : ''}" data-a="gira" aria-haspopup="menu" aria-expanded="false" aria-pressed="${pode}"${m ? '' : ' disabled'} aria-label="Peça ${i + 1}: veio e giro" title="${esc(rotuloGiro(p, m))}">${travado(p, m) ? ICO.veio : ICO.gira}</button></td>
     <td class="tdmat"><div class="cmb"><input class="cmb-i" data-cmb value="${esc(rotMat(m))}" autocomplete="off" spellcheck="false" aria-label="Chapa da peça ${i + 1}. Digite para buscar" title="${esc(rotMat(m))}"><select data-k="mat" hidden tabindex="-1" aria-hidden="true">${optsMat(p.mat)}</select></div></td>
     <td><button type="button" class="fb" data-a="fita" aria-label="Fita de borda da peça ${i + 1}: ${esc(rotFita(p))}" title="${esc(rotFita(p))}">${miniFita(p.fita)}<span>${esc(rotFita(p))}</span></button></td>
-    <td><input data-k="nome" data-list="nomesLista" data-min="3" autocomplete="off" spellcheck="false" value="${esc(p.nome)}" placeholder="Função da peça" aria-label="Função da peça ${i + 1}" style="min-width:150px"></td>
+    <td><input data-k="nome" data-list="nomesLista" data-min="3" enterkeyhint="done" autocomplete="off" spellcheck="false" value="${esc(p.nome)}" placeholder="Função da peça" aria-label="Função da peça ${i + 1}" style="min-width:150px"></td>
     <td class="ac"><button class="ic" data-a="dup" aria-label="Duplicar peça ${i + 1}" title="Duplicar (Ctrl + D)">${ICO.dup}</button><button class="ic ver${temUsin(p) ? ' us' : ''}" data-a="ver" aria-label="Visualizar peça ${i + 1}" title="Visualizar peça">${ICO.olho}</button><button class="ic" data-a="del" aria-label="Excluir peça ${i + 1}">${ICO.del}</button></td>
   </tr>${msgLinha(v, i, z)}`;
 }
@@ -2581,7 +2581,7 @@ function sugAbrir(inp) {
   if (norm(inp.value).replace(/\s/g, '').length < (+inp.dataset.min || 0)) { SUG.box.hidden = true; return; }
   const dl = document.getElementById(inp.dataset.list), todos = dl ? [...dl.options].map(o => o.value) : [];
   const q = norm(inp.value).split(/\s+/).filter(Boolean);
-  SUG.itens = todos.filter(t => q.every(x => norm(t).includes(x))).slice(0, 40); SUG.ativo = 0;
+  SUG.itens = todos.filter(t => q.every(x => norm(t).includes(x))).slice(0, 40); SUG.ativo = -1;
   if (!SUG.itens.length) { SUG.box.hidden = true; return; }
   SUG.box.innerHTML = SUG.itens.map((t, k) => `<button type="button" data-si="${k}"><b>${esc(t)}</b></button>`).join('');
   SUG.box.hidden = false; sugPos(); sugMarca();
@@ -2601,7 +2601,7 @@ document.addEventListener('keydown', e => {
   if (!e.target.matches('input[data-list]') || !SUG.box || SUG.box.hidden) return;
   if (e.key === 'ArrowDown') { e.preventDefault(); SUG.ativo = Math.min(SUG.itens.length - 1, SUG.ativo + 1); sugMarca(); }
   else if (e.key === 'ArrowUp') { e.preventDefault(); SUG.ativo = Math.max(0, SUG.ativo - 1); sugMarca(); }
-  else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); sugEscolher(SUG.ativo); }
+  else if (e.key === 'Enter') { if (SUG.ativo >= 0) { e.preventDefault(); e.stopPropagation(); sugEscolher(SUG.ativo); } else { sugFechar(); } }
   else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); sugFechar(); }
 }, true);
 window.addEventListener('scroll', sugPos, true); window.addEventListener('resize', sugPos);
@@ -2653,8 +2653,10 @@ tb.addEventListener('keydown', e => {
   e.preventDefault();
   const vis = $$('#tbP tr.pr').filter(r => !r.hidden), pos = vis.indexOf(tr);
   if (e.key === 'ArrowUp') { if (pos > 0) vis[pos - 1].querySelector(`[data-k=${k}]`)?.focus(); return; }
-  if (pos < vis.length - 1) { vis[pos + 1].querySelector(`[data-k=${k}]`)?.focus(); return; }
-  if (e.key === 'Enter') { novaPeca(); focar(S.pecas.length - 1, 'qtd'); }
+  if (e.key === 'ArrowDown') { if (pos < vis.length - 1) vis[pos + 1].querySelector(`[data-k=${k}]`)?.focus(); return; }
+  const SEQ = ['qtd', 'comp', 'larg', 'nome'], idx = SEQ.indexOf(k);
+  if (idx >= 0 && idx < SEQ.length - 1) { tr.querySelector(`[data-k=${SEQ[idx + 1]}]`)?.focus(); return; }
+  novaPeca(); focar(S.pecas.length - 1, 'qtd');
 });
 function novaPeca() {
   const ult = S.pecas[S.pecas.length - 1], m = mat(ult?.mat) || S.mats[0];
