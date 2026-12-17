@@ -2684,6 +2684,12 @@ tb.addEventListener('click', e => {
   if (a.dataset.a === 'del') abrirConfirmacaoExclusao([S.pecas[i].id]);
   if (a.dataset.a === 'ver') abrirVer(i);
 });
+/* ordem de navegacao (Enter/Proximo) conforme o layout:
+   cartao (celular, nome no topo): nome -> Qtde -> C -> L -> nova peca
+   tabela (desktop/iPad, Funcao na ultima coluna): Qtde -> C -> L -> Funcao -> nova peca */
+const emCartao = () => window.matchMedia && matchMedia('(max-width:700px)').matches;
+const seqCampos = () => emCartao() ? ['nome', 'qtd', 'comp', 'larg'] : ['qtd', 'comp', 'larg', 'nome'];
+const primCampo = () => emCartao() ? 'nome' : 'qtd';
 tb.addEventListener('keydown', e => {
   const tr = e.target.closest('tr.pr'); if (!tr) return;
   const i = +tr.dataset.i, k = e.target.dataset.k || 'qtd';
@@ -2694,16 +2700,16 @@ tb.addEventListener('keydown', e => {
   const vis = $$('#tbP tr.pr').filter(r => !r.hidden), pos = vis.indexOf(tr);
   if (e.key === 'ArrowUp') { if (pos > 0) vis[pos - 1].querySelector(`[data-k=${k}]`)?.focus(); return; }
   if (e.key === 'ArrowDown') { if (pos < vis.length - 1) vis[pos + 1].querySelector(`[data-k=${k}]`)?.focus(); return; }
-  const SEQ = ['qtd', 'comp', 'larg', 'nome'], idx = SEQ.indexOf(k);
+  const SEQ = seqCampos(), idx = SEQ.indexOf(k);
   if (idx >= 0 && idx < SEQ.length - 1) { tr.querySelector(`[data-k=${SEQ[idx + 1]}]`)?.focus(); return; }
-  novaPeca(); focar(S.pecas.length - 1, 'qtd');
+  novaPeca(); focar(S.pecas.length - 1, primCampo());
 });
 function novaPeca() {
   const ult = S.pecas[S.pecas.length - 1], m = mat(ult?.mat) || S.mats[0];
   S.pecas.push({ id: uid(), nome: '', comp: '', larg: '', qtd: 1, mat: m.id, veio: m.veio, fita: [0, 0, 0, 0], fitaId: ult?.fitaId || S.fitas[0].id });
   selRow = S.pecas.length - 1; $('#pBusca').value = ''; mexeu(); renderPecas();
 }
-const inserir = () => { novaPeca(); focar(S.pecas.length - 1, 'qtd'); };
+const inserir = () => { novaPeca(); focar(S.pecas.length - 1, primCampo()); };
 $('#bAdd').addEventListener('click', inserir);
 $('#bAddFim').addEventListener('click', inserir);
 $('#bAdd2').addEventListener('click', inserir);
@@ -2725,7 +2731,7 @@ function kbEsconder() { $('#keypad').classList.remove('on'); document.body.class
 function kbEnvia(inp) { inp.dispatchEvent(new Event('input', { bubbles: true })); }
 function kbDigito(ch) { const inp = KB.inp; if (!inp) return; let v = KB.fresh ? '' : inp.value; KB.fresh = false; if (ch === ',') { if (/[.,]/.test(v)) return; v = (v || '0') + ','; } else v += ch; inp.value = v; kbEnvia(inp); }
 function kbApaga() { const inp = KB.inp; if (!inp) return; inp.value = KB.fresh ? '' : inp.value.slice(0, -1); KB.fresh = false; kbEnvia(inp); }
-function kbProx() { const inp = KB.inp; if (!inp) return; const tr = inp.closest('tr.pr'); if (!tr) return; const SEQ = ['qtd', 'comp', 'larg', 'nome'], idx = SEQ.indexOf(inp.dataset.k); if (idx >= 0 && idx < SEQ.length - 1) tr.querySelector(`[data-k=${SEQ[idx + 1]}]`)?.focus(); else { novaPeca(); focar(S.pecas.length - 1, 'qtd'); } }
+function kbProx() { const inp = KB.inp; if (!inp) return; const tr = inp.closest('tr.pr'); if (!tr) return; const SEQ = seqCampos(), idx = SEQ.indexOf(inp.dataset.k); if (idx >= 0 && idx < SEQ.length - 1) tr.querySelector(`[data-k=${SEQ[idx + 1]}]`)?.focus(); else { novaPeca(); focar(S.pecas.length - 1, primCampo()); } }
 if (KB_TOUCH) {
   document.addEventListener('focusin', e => {
     if (kbCampo(e.target)) kbMostrar(e.target);
