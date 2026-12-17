@@ -958,8 +958,6 @@ html body #tbP tr.pr.cheia,html body #tbP tr.msg.cheia{background:light-dark(#f5
 @media (pointer:coarse) and (min-width:701px){
   html body #pTab{overflow:visible!important;max-height:none!important}
   html body .tp thead th{position:sticky!important;top:var(--topH,56px)!important;z-index:7;background:var(--card);box-shadow:0 1px 0 var(--line)}
-  html body #toast{left:50%!important;right:auto!important;top:auto!important;bottom:calc(20px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;max-width:min(460px,calc(100% - 40px))!important}
-  html body #v-app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 }
 @media (pointer:coarse){ html body.kb-open{padding-bottom:280px} }
 </style>
@@ -1992,6 +1990,7 @@ function assinatura() {
 
 let tT;
 function aviso(msg, acao, fn, grave) {
+  if (!grave) return; // avisos de rodape (inclui "Desfazer") removidos a pedido; alertas graves continuam
   const t = $('#toast'), dl = [...document.querySelectorAll('dialog[open]')].pop();
   if (t.parentNode !== (dl || document.body)) (dl || document.body).append(t);
   t.classList.toggle('alerta', !!grave);
@@ -4986,8 +4985,7 @@ html body .rod .rod-l b{font:700 1em EMSans,sans-serif;letter-spacing:.06em;colo
  html body #dIni .opcs{gap:10px}
  html body .maq3 button{font-size:12px!important}
 
- html body #toast{left:50%;right:auto;top:auto;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:auto;max-width:calc(100% - 20px);flex-direction:row;align-items:center;gap:10px;padding:9px 10px 9px 14px;font-size:13.5px;line-height:1.35;border-radius:10px;border:1px solid rgba(213,178,91,.6);box-shadow:0 8px 24px rgba(0,0,0,.35)}
- html body #v-app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ html body #toast{left:auto;top:auto;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));transform:none;width:auto;max-width:min(320px,calc(100% - 24px));flex-direction:row;align-items:center;gap:10px;padding:9px 10px 9px 14px;font-size:13.5px;line-height:1.35;border-radius:10px;border:1px solid rgba(213,178,91,.6);box-shadow:0 8px 24px rgba(0,0,0,.35)}
  html body #toast .lnk{flex:none;min-height:32px;padding:0 12px;border-radius:8px;background:#d3e4d0;color:#0a2f36;text-decoration:none;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
 
  html body #dLeitura{width:100%!important;max-width:100%;height:var(--vvh,100dvh);max-height:var(--vvh,100dvh);margin:0;inset:auto 0 auto 0;top:var(--vvt,0);border-radius:0;padding:0;border:0}
