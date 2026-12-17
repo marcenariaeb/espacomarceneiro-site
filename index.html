@@ -213,6 +213,17 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
 .lnk{background:none;border:0;color:var(--lk);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0a2f36;color:#fff;padding:10px 12px 10px 18px;border-radius:10px;display:flex;gap:12px;align-items:center;z-index:50;max-width:calc(100% - 32px);font-size:16px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 #toast .lnk{color:#d3e4d0;min-height:36px}
+#keypad{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--soft);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.18);padding:4px 8px calc(8px + env(safe-area-inset-bottom));display:none}
+#keypad.on{display:block}
+#keypad .kp-head{display:flex;justify-content:flex-end}
+#keypad .kp-min{appearance:none;border:0;background:transparent;color:var(--mut);font:600 13px EMSans,sans-serif;display:flex;align-items:center;gap:4px;padding:5px 8px;cursor:pointer}
+#keypad .kp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:520px;margin:0 auto}
+#keypad button.kp{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:700 22px EMSans,sans-serif;min-height:50px;display:flex;align-items:center;justify-content:center;touch-action:manipulation;cursor:pointer}
+#keypad button.kp:active{background:var(--soft)}
+#keypad button.kp-prox{grid-row:span 2;background:var(--pet);color:#fff;border-color:var(--pet);font-size:16px}
+#keypad button.kp-zero{grid-column:span 2}
+#keypad button.kp-ok{background:#d9eddb;color:#153b29;border-color:#bcd9c0;font-size:17px;font-weight:800}
+#kpAbrir{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;display:none;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;border:1px solid var(--pet);background:var(--pet);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer}
 .menu{position:relative}
 .menu summary.import-btn{min-height:44px;padding:0 16px;background:#e5efe2;border:1px solid #b9d0b8;color:#28543c;font-weight:700}
 .menu[open] summary.import-btn{background:#dcebd8;border-color:#8eaf8e}
@@ -937,6 +948,16 @@ html body #tbP tr.pr.cheia,html body #tbP tr.msg.cheia{background:light-dark(#f5
 .plg-av{margin:0 0 20px}
 </style>
 <div id="toast" hidden></div>
+<div id="keypad" aria-hidden="true">
+  <div class="kp-head"><button type="button" class="kp-min" data-kp="min" aria-label="Minimizar teclado"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>Minimizar</button></div>
+  <div class="kp-grid">
+    <button type="button" class="kp" data-kp="7">7</button><button type="button" class="kp" data-kp="8">8</button><button type="button" class="kp" data-kp="9">9</button><button type="button" class="kp kp-del" data-kp="del" aria-label="Apagar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/><path d="M18 9l-5 6M13 9l5 6"/></svg></button>
+    <button type="button" class="kp" data-kp="4">4</button><button type="button" class="kp" data-kp="5">5</button><button type="button" class="kp" data-kp="6">6</button><button type="button" class="kp kp-prox" data-kp="prox">Próximo</button>
+    <button type="button" class="kp" data-kp="1">1</button><button type="button" class="kp" data-kp="2">2</button><button type="button" class="kp" data-kp="3">3</button>
+    <button type="button" class="kp" data-kp=",">,</button><button type="button" class="kp kp-zero" data-kp="0">0</button><button type="button" class="kp kp-ok" data-kp="ok">OK</button>
+  </div>
+</div>
+<button type="button" id="kpAbrir" aria-label="Abrir teclado numérico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M8 16h8"/></svg></button>
 
 <svg id="defsChapa" width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -1085,6 +1106,7 @@ const fmt = (n, d = 0) => Number(n || 0).toLocaleString('pt-BR', { minimumFracti
 const mm = n => { const v = Math.round((+n || 0) * 10) / 10; return Number.isInteger(v) ? String(v) : String(v).replace('.', ','); };
 const uid = () => Math.random().toString(36).slice(2, 9);
 const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+const KB_TOUCH = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches);
 const slug = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'plano';
 function num(v) {
   if (typeof v === 'number') return v;
@@ -2332,9 +2354,9 @@ function linha(p, i) {
   const v = validar(p), m = mat(p.mat), z = i % 2 === 1, pode = podeGirar(p, m), inv = invertido(p, m);
   return `<tr data-i="${i}" class="pr ${v.t}${v.cheia ? ' cheia' : ''}${z ? ' z' : ''}${i === selRow ? ' on' : ''}${inv ? ' vinv' : ''}">
     <td class="n selcell"><label class="row-select"><input type="checkbox" data-select-row="${esc(p.id)}" aria-label="Selecionar peça ${i + 1}"${selectedPieces.has(String(p.id)) ? ' checked' : ''}><span>${i + 1}</span></label></td>
-    <td><input data-k="qtd" class="q" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" value="${esc(vIn(p.qtd))}" aria-label="Quantidade da peça ${i + 1}" style="width:62px"></td>
-    <td><input data-k="comp" class="nm" inputmode="decimal" pattern="[0-9]*" enterkeyhint="next" value="${esc(vIn(p.comp))}" placeholder="até ${m?.comp ?? ''}" aria-label="Comprimento da peça ${i + 1}" style="width:96px"></td>
-    <td><input data-k="larg" class="nm" inputmode="decimal" pattern="[0-9]*" enterkeyhint="next" value="${esc(vIn(p.larg))}" placeholder="até ${m?.larg ?? ''}" aria-label="Largura da peça ${i + 1}" style="width:96px"></td>
+    <td><input data-k="qtd" class="q" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next"${KB_TOUCH ? ' readonly' : ''} value="${esc(vIn(p.qtd))}" aria-label="Quantidade da peça ${i + 1}" style="width:62px"></td>
+    <td><input data-k="comp" class="nm" inputmode="decimal" pattern="[0-9]*" enterkeyhint="next"${KB_TOUCH ? ' readonly' : ''} value="${esc(vIn(p.comp))}" placeholder="até ${m?.comp ?? ''}" aria-label="Comprimento da peça ${i + 1}" style="width:96px"></td>
+    <td><input data-k="larg" class="nm" inputmode="decimal" pattern="[0-9]*" enterkeyhint="next"${KB_TOUCH ? ' readonly' : ''} value="${esc(vIn(p.larg))}" placeholder="até ${m?.larg ?? ''}" aria-label="Largura da peça ${i + 1}" style="width:96px"></td>
     <td><button type="button" class="gb${inv ? ' inv' : ''}" data-a="gira" aria-haspopup="menu" aria-expanded="false" aria-pressed="${pode}"${m ? '' : ' disabled'} aria-label="Peça ${i + 1}: veio e giro" title="${esc(rotuloGiro(p, m))}">${travado(p, m) ? ICO.veio : ICO.gira}</button></td>
     <td class="tdmat"><div class="cmb"><input class="cmb-i" data-cmb value="${esc(rotMat(m))}" autocomplete="off" spellcheck="false" aria-label="Chapa da peça ${i + 1}. Digite para buscar" title="${esc(rotMat(m))}"><select data-k="mat" hidden tabindex="-1" aria-hidden="true">${optsMat(p.mat)}</select></div></td>
     <td><button type="button" class="fb" data-a="fita" aria-label="Fita de borda da peça ${i + 1}: ${esc(rotFita(p))}" title="${esc(rotFita(p))}">${miniFita(p.fita)}<span>${esc(rotFita(p))}</span></button></td>
@@ -2667,6 +2689,33 @@ const inserir = () => { novaPeca(); focar(S.pecas.length - 1, 'qtd'); };
 $('#bAdd').addEventListener('click', inserir);
 $('#bAddFim').addEventListener('click', inserir);
 $('#bAdd2').addEventListener('click', inserir);
+const KB = { inp: null, fresh: false };
+const kbCampo = el => KB_TOUCH && el && el.closest && el.closest('#tbP') && ['qtd', 'comp', 'larg'].includes(el.dataset.k);
+function kbScroll(inp) { const r = inp.getBoundingClientRect(), lim = innerHeight - 300; if (r.bottom > lim) scrollBy({ top: r.bottom - lim + 12, behavior: 'smooth' }); }
+function kbMostrar(inp) { KB.inp = inp; KB.fresh = true; $('#keypad').classList.add('on'); $('#kpAbrir').style.display = 'none'; kbScroll(inp); }
+function kbEsconder() { $('#keypad').classList.remove('on'); $('#kpAbrir').style.display = 'none'; KB.inp = null; }
+function kbEnvia(inp) { inp.dispatchEvent(new Event('input', { bubbles: true })); }
+function kbDigito(ch) { const inp = KB.inp; if (!inp) return; let v = KB.fresh ? '' : inp.value; KB.fresh = false; if (ch === ',') { if (/[.,]/.test(v)) return; v = (v || '0') + ','; } else v += ch; inp.value = v; kbEnvia(inp); }
+function kbApaga() { const inp = KB.inp; if (!inp) return; inp.value = KB.fresh ? '' : inp.value.slice(0, -1); KB.fresh = false; kbEnvia(inp); }
+function kbProx() { const inp = KB.inp; if (!inp) return; const tr = inp.closest('tr.pr'); if (!tr) return; const SEQ = ['qtd', 'comp', 'larg', 'nome'], idx = SEQ.indexOf(inp.dataset.k); if (idx >= 0 && idx < SEQ.length - 1) tr.querySelector(`[data-k=${SEQ[idx + 1]}]`)?.focus(); else { novaPeca(); focar(S.pecas.length - 1, 'qtd'); } }
+if (KB_TOUCH) {
+  document.addEventListener('focusin', e => {
+    if (kbCampo(e.target)) kbMostrar(e.target);
+    else if (!e.target.closest('#keypad') && !e.target.closest('#kpAbrir')) kbEsconder();
+  });
+  const kp = $('#keypad');
+  kp.addEventListener('pointerdown', e => { if (e.target.closest('button')) e.preventDefault(); });
+  kp.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset.kp;
+    if (d === 'min') { $('#keypad').classList.remove('on'); if (KB.inp) $('#kpAbrir').style.display = 'flex'; }
+    else if (d === 'del') kbApaga();
+    else if (d === 'prox') kbProx();
+    else if (d === 'ok') { const inp = KB.inp; kbEsconder(); inp?.blur(); }
+    else kbDigito(d);
+  });
+  $('#kpAbrir').addEventListener('pointerdown', e => e.preventDefault());
+  $('#kpAbrir').addEventListener('click', () => { if (KB.inp) { $('#keypad').classList.add('on'); $('#kpAbrir').style.display = 'none'; KB.inp.focus(); } });
+}
 $('#bColar2').addEventListener('click', () => abrirImp('colar'));
 $('#bPromobVazio').addEventListener('click', () => abrirImp('promob'));
 $('#bLimpar').addEventListener('click', () => {
@@ -4928,7 +4977,7 @@ html body .rod .rod-l b{font:700 1em EMSans,sans-serif;letter-spacing:.06em;colo
  html body #dIni .opcs{gap:10px}
  html body .maq3 button{font-size:12px!important}
 
- html body #toast{left:auto;top:auto;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));transform:none;width:auto;max-width:min(300px,calc(100% - 24px));flex-direction:row;align-items:center;gap:10px;padding:9px 10px 9px 14px;font-size:13.5px;line-height:1.35;border-radius:10px;border:1px solid rgba(213,178,91,.6);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+ html body #toast{left:auto;top:auto;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));transform:none;width:auto;max-width:min(300px,calc(100% - 24px));flex-direction:row;align-items:center;gap:10px;padding:9px 10px 9px 14px;font-size:13.5px;line-height:1.35;border-radius:10px;border:1px solid rgba(213,178,91,.6);box-shadow:0 8px 24px rgba(0,0,0,.35)}
  html body #toast .lnk{flex:none;min-height:32px;padding:0 12px;border-radius:8px;background:#d3e4d0;color:#0a2f36;text-decoration:none;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
 
  html body #dLeitura{width:100%!important;max-width:100%;height:var(--vvh,100dvh);max-height:var(--vvh,100dvh);margin:0;inset:auto 0 auto 0;top:var(--vvt,0);border-radius:0;padding:0;border:0}
@@ -5026,7 +5075,7 @@ html body .rod .rod-l b{font:700 1em EMSans,sans-serif;letter-spacing:.06em;colo
  html body #dIni .opc:not(:has(svg)){grid-template-columns:minmax(0,1fr)}
  html body #dIni .opc:not(:has(svg))>:is(b,span){grid-column:1}
 
- html body #toast{left:auto;top:auto;right:24px;bottom:24px;transform:none;width:auto;max-width:360px;flex-direction:row;align-items:center;gap:12px;padding:10px 12px 10px 16px;font-size:14px;line-height:1.4;border-radius:10px;border:1px solid rgba(213,178,91,.75);box-shadow:0 10px 28px rgba(0,0,0,.3)}
+ html body #toast{left:auto;top:auto;right:24px;bottom:88px;transform:none;width:auto;max-width:360px;flex-direction:row;align-items:center;gap:12px;padding:10px 12px 10px 16px;font-size:14px;line-height:1.4;border-radius:10px;border:1px solid rgba(213,178,91,.75);box-shadow:0 10px 28px rgba(0,0,0,.3)}
  html body #toast .lnk{flex:none;min-height:34px;padding:0 14px;border-radius:8px;background:#d3e4d0;color:#0a2f36;text-decoration:none;font-weight:700;font-size:13.5px;display:flex;align-items:center;justify-content:center}
  html body #toast .lnk:hover{background:#e3efe0}
 }
