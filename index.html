@@ -3937,6 +3937,7 @@ function progInmes(itens, C, L, k, r, dir1) {
   const cortes = [], idDe = it => it.pidN;
   const passo = (g, d, nivel) => {
     const its = g.its; if (!its.length) return;
+    if (nivel > 6) throw new Error('INMES_FUNDO');
     const a0 = d === 'H' ? g.y0 : g.x0, a1 = d === 'H' ? g.y1 : g.x1, b0 = d === 'H' ? g.x0 : g.y0, b1 = d === 'H' ? g.x1 : g.y1;
     const ini = it => d === 'H' ? it.y : it.x, fim = it => d === 'H' ? it.y + it.h : it.x + it.w;
     const iniB = it => d === 'H' ? it.x : it.y, fimB = it => d === 'H' ? it.x + it.w : it.y + it.h;
@@ -3973,33 +3974,7 @@ function progInmes(itens, C, L, k, r, dir1) {
   passo({ x0: r, y0: r, x1: C - r, y1: L - r, its: itens }, dir1, 1);
   return cortes;
 }
-/* Saída Automática: o empurrador vai para o que fica atrás dele, e a peça sai pela frente.
-   Começa cada chapa e cada tira com a limpeza, corta as maiores primeiro e respeita o corte mínimo. */
-function saidaLivre(prog, C, L, k, r, mn, dir1, areaDe) {
-  const raiz = { lv: 0, filhos: [] }, pilha = [raiz];
-  for (const c of prog) { while (pilha.length > 1 && pilha[pilha.length - 1].lv >= c.code) pilha.pop(); const nd = { lv: c.code, c, filhos: [] }; pilha[pilha.length - 1].filhos.push(nd); pilha.push(nd); }
-  const area = nd => { let a = nd.c && nd.c.pid ? areaDe(nd.c.pid) : 0; for (const f of nd.filhos) a = Math.max(a, area(f)); return a; };
-  const vazio = nd => !nd.c.pid && !nd.filhos.length;
-  const ord = nd => { nd.filhos.forEach(ord); nd.filhos.sort((a, b) => (vazio(a) - vazio(b)) || (area(b) - area(a)) || (b.c.L - a.c.L)); };
-  ord(raiz);
-  const seq = []; const pl = nd => { if (nd.c) seq.push(nd.c); nd.filhos.forEach(pl); }; pl(raiz);
-  const board = { x: r, y: r, w: C - r, h: L - r }, eixo = lv => ((lv % 2 === 1) === (dir1 === 'H')) ? 'y' : 'x';
-  const ult = { 0: board }, cur = {}, cursor = {}, out = [];
-  for (const c of seq) {
-    const pai = ult[c.code - 1] || board, ax = eixo(c.code);
-    if (cur[c.code] !== pai) {
-      cur[c.code] = pai; cursor[c.code] = ax === 'y' ? pai.y : pai.x;
-      if (c.code <= 2 && r > 0) out.push({ code: c.code, L: ax === 'y' ? pai.h : pai.w, pid: 0 });
-    }
-    const fatia = ax === 'y' ? { x: pai.x, y: cursor[c.code], w: pai.w, h: c.L } : { x: cursor[c.code], y: pai.y, w: c.L, h: pai.h };
-    const resto = (ax === 'y' ? pai.y + pai.h : pai.x + pai.w) - cursor[c.code];
-    cursor[c.code] += c.L + k; ult[c.code] = fatia;
-    const sobra = resto - c.L - k;
-    out.push({ code: c.code, L: sobra < mn - 0.05 ? c.L : Math.max(0, sobra), pid: c.pid });
-  }
-  return out;
-}
-function xmlInmes(porChapa = false, modo = 'encosto') {
+function xmlInmes(porChapa = false) {
   const P = S.plano; if (!P) return '';
   const x = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const n = v => (Math.round(num(v) * 10) / 10).toFixed(1);
@@ -4013,11 +3988,9 @@ function xmlInmes(porChapa = false, modo = 'encosto') {
       const dir1 = dec?.cortes?.[0]?.dir || 'H';
       const ids = new Map(); let pn = 0;
       const itens = ch.itens.map(it => { const key = String(it.pid); if (!ids.has(key)) ids.set(key, ++pn); return { ...it, pidN: ids.get(key) }; });
-      const prog0 = progInmes(itens, m.comp, m.larg, P.corte, P.refilo, dir1);
-      const dimDe = pidN => { const it = itens.find(q => q.pidN === pidN); return it ? it.w * it.h : 0; };
-      const prog = modo === 'livre' ? saidaLivre(prog0, m.comp, m.larg, P.corte, P.refilo, P.corteMin || 0, dir1, dimDe) : prog0;
+      const prog = progInmes(itens, m.comp, m.larg, P.corte, P.refilo, dir1);
       const parts = o => [...ids].map(([key, pidN0]) => { const pidN = pidN0 + o;
-        const pp = peca(key) || {}, f = pp.fita || [0, 0, 0, 0], fn = pp.fitaId ? fita(pp.fitaId).nome : '', q = ch.itens.filter(it => String(it.pid) === key).length * g.length;
+        const pp = peca(key) || {}, f = pp.fita || [0, 0, 0, 0], fn = pp.fitaId ? fita(pp.fitaId).nome : '', q = ch.itens.filter(it => String(it.pid) === key).length;
         const it0 = ch.itens.find(it => String(it.pid) === key);
         return `<Part Code="" id="${pidN}" MatEdgeLo="${f[1] ? x(fn) : ''}" MatEdgeUp="${f[0] ? x(fn) : ''}" MatEdgeR="${f[3] ? x(fn) : ''}" MatEdgeL="${f[2] ? x(fn) : ''}" IIDesc="${pidN}" IDesc="${x(`${pidN} - ${pp.nome || 'Peça'}`)}" Grain="${travado(pp, m) ? 1 : ''}" qMin="${q}" W="${n(it0.h)}" L="${n(it0.w)}" WorkpieceID="" Client="${x(S.nome || '')}" CNCProgram="" CNCProgram2=""/>`;
       });
@@ -4031,7 +4004,14 @@ function xmlInmes(porChapa = false, modo = 'encosto') {
   if (porChapa) return wl.map((w, q) => ({ nome: `${String(q + 1).padStart(2, '0')}-${slug((w.match(/Comment="([^"]*)"/)?.[1] || 'chapa').split(' · ')[0])}.xml`, dados: doc(w.replace(/WorkList Code="" ID="\d+"/, 'WorkList Code="" ID="1"')) }));
   return doc(wl.join(''));
 }
-function baixarInmesZip() { if (!S.plano) return; baixar(`${slug(S.nome)}-inmes.zip`, zipar(xmlInmes(true))); aviso('Seccionadora INMES: um XML por chapa, na ordem de corte.'); }
+function baixarInmesZip() {
+  if (!S.plano) return;
+  let arqs;
+  try { arqs = xmlInmes(true); }
+  catch (e) { alerta('Não consegui montar o corte INMES de uma das chapas dentro das 6 fases da máquina. Isso acontece com peças muito subdivididas ou fora do corte reto (guilhotina). Tente simplificar o plano dessa chapa e gerar de novo.'); return; }
+  baixar(`${slug(S.nome)}-inmes.zip`, zipar(arqs));
+  aviso('Seccionadora INMES: um XML por chapa, na ordem de corte.');
+}
 $('#rXmlZip').addEventListener('click', baixarInmesZip);
 $('#bVoltarPecas').addEventListener('click', () => { location.hash = '#pecas'; });
 function filtrarExp() {
