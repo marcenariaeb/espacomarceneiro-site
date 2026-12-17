@@ -948,6 +948,18 @@ html body #tbP tr.pr.cheia,html body #tbP tr.msg.cheia{background:light-dark(#f5
 .mpick button:hover{background:var(--soft)}.mpick b{display:block;font-size:15px}.mpick small{color:var(--mut);font-size:13px}
 .mpick .mph{font-size:12px;color:var(--mut);padding:6px 10px;margin:0}
 .plg-av{margin:0 0 20px}
+@media (pointer:coarse){
+  html body[data-rota="pecas"] .rod,
+  html body[data-rota="plano"] .rod,
+  html body[data-rota="relatorio"] .rod{display:none!important}
+}
+/* toque em tablet: planilha sem rolagem propria, cabecalho fixo em relacao a pagina
+   (assim ele nao some ao digitar e sempre da pra ver qual coluna e qual) */
+@media (pointer:coarse) and (min-width:701px){
+  html body #pTab{overflow:visible!important;max-height:none!important}
+  html body .tp thead th{position:sticky!important;top:var(--topH,56px)!important;z-index:7;background:var(--card);box-shadow:0 1px 0 var(--line)}
+}
+@media (pointer:coarse){ html body.kb-open{padding-bottom:280px} }
 </style>
 <div id="toast" hidden></div>
 <div id="keypad" aria-hidden="true">
@@ -2186,6 +2198,7 @@ function rota() {
   let h = location.hash.slice(1); if (!VIEW[h]) h = 'inicio';
   const v = VIEW[h], mudou = rotaAtual !== h, deFora = VIEW[rotaAtual] !== 'v-app';
   rotaAtual = h;
+  document.body.dataset.rota = h;
   $$('.view').forEach(x => x.classList.toggle('on', x.id === v));
   $$('.top nav a').forEach(a => cur(a, a.dataset.r === (v === 'v-app' ? 'app' : h)));
   if (v === 'v-app') {
@@ -2200,6 +2213,8 @@ function rota() {
   if (mudou) window.scrollTo(0, 0);
 }
 addEventListener('hashchange', rota);
+function ajTopH() { const t = document.querySelector('.top'); const h = (t && getComputedStyle(t).position === 'sticky') ? t.offsetHeight : 0; document.documentElement.style.setProperty('--topH', h + 'px'); }
+addEventListener('load', ajTopH); addEventListener('resize', ajTopH); addEventListener('orientationchange', () => setTimeout(ajTopH, 120)); ajTopH();
 
 const ICO = {
   olho: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
@@ -2693,9 +2708,19 @@ $('#bAddFim').addEventListener('click', inserir);
 $('#bAdd2').addEventListener('click', inserir);
 const KB = { inp: null, fresh: false };
 const kbCampo = el => KB_TOUCH && el && el.closest && el.closest('#tbP') && ['qtd', 'comp', 'larg'].includes(el.dataset.k);
-function kbScroll(inp) { const r = inp.getBoundingClientRect(), lim = innerHeight - 300; if (r.bottom > lim) scrollBy({ top: r.bottom - lim + 12, behavior: 'smooth' }); }
-function kbMostrar(inp) { KB.inp = inp; KB.fresh = true; $('#keypad').classList.add('on'); $('#kpAbrir').style.display = 'none'; kbScroll(inp); }
-function kbEsconder() { $('#keypad').classList.remove('on'); $('#kpAbrir').style.display = 'none'; KB.inp = null; }
+function kbScroll(inp) {
+  // rolagem unica da pagina: mantem a linha ativa entre o cabecalho fixo e o teclado
+  const kp = $('#keypad'), kbH = kp.classList.contains('on') ? (kp.offsetHeight || 234) : 0;
+  const top = document.querySelector('.top'), topH = (top && getComputedStyle(top).position === 'sticky') ? top.offsetHeight : 0;
+  const thead = inp.closest('table')?.querySelector('thead'), th = thead?.querySelector('th');
+  const headH = (th && getComputedStyle(th).position === 'sticky') ? thead.offsetHeight : 0;
+  const safeTop = topH + headH + 10, safeBot = innerHeight - kbH - 16;
+  const r = inp.getBoundingClientRect();
+  if (r.top < safeTop) scrollBy({ top: r.top - safeTop, behavior: 'smooth' });
+  else if (r.bottom > safeBot) scrollBy({ top: r.bottom - safeBot, behavior: 'smooth' });
+}
+function kbMostrar(inp) { KB.inp = inp; KB.fresh = true; $('#keypad').classList.add('on'); document.body.classList.add('kb-open'); $('#kpAbrir').style.display = 'none'; kbScroll(inp); }
+function kbEsconder() { $('#keypad').classList.remove('on'); document.body.classList.remove('kb-open'); $('#kpAbrir').style.display = 'none'; KB.inp = null; }
 function kbEnvia(inp) { inp.dispatchEvent(new Event('input', { bubbles: true })); }
 function kbDigito(ch) { const inp = KB.inp; if (!inp) return; let v = KB.fresh ? '' : inp.value; KB.fresh = false; if (ch === ',') { if (/[.,]/.test(v)) return; v = (v || '0') + ','; } else v += ch; inp.value = v; kbEnvia(inp); }
 function kbApaga() { const inp = KB.inp; if (!inp) return; inp.value = KB.fresh ? '' : inp.value.slice(0, -1); KB.fresh = false; kbEnvia(inp); }
@@ -2709,14 +2734,14 @@ if (KB_TOUCH) {
   kp.addEventListener('pointerdown', e => { if (e.target.closest('button')) e.preventDefault(); });
   kp.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset.kp;
-    if (d === 'min') { $('#keypad').classList.remove('on'); if (KB.inp) $('#kpAbrir').style.display = 'flex'; }
+    if (d === 'min') { $('#keypad').classList.remove('on'); document.body.classList.remove('kb-open'); if (KB.inp) $('#kpAbrir').style.display = 'flex'; }
     else if (d === 'del') kbApaga();
     else if (d === 'prox') kbProx();
     else if (d === 'ok') { const inp = KB.inp; kbEsconder(); inp?.blur(); }
     else kbDigito(d);
   });
   $('#kpAbrir').addEventListener('pointerdown', e => e.preventDefault());
-  $('#kpAbrir').addEventListener('click', () => { if (KB.inp) { $('#keypad').classList.add('on'); $('#kpAbrir').style.display = 'none'; KB.inp.focus(); } });
+  $('#kpAbrir').addEventListener('click', () => { if (KB.inp) { $('#keypad').classList.add('on'); document.body.classList.add('kb-open'); $('#kpAbrir').style.display = 'none'; KB.inp.focus(); } });
 }
 $('#bColar2').addEventListener('click', () => abrirImp('colar'));
 $('#bPromobVazio').addEventListener('click', () => abrirImp('promob'));
