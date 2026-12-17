@@ -4781,10 +4781,10 @@ html body .pd-txt{white-space:pre-wrap;font:500 14px/1.55 var(--f-ui);background
  html body #tbP tr.pr>td:nth-child(1),html body #tbP tr.pr>td:nth-child(8){padding-top:10px!important}
  html body #tbP tr.pr::before{content:"";grid-column:1/-1;grid-row:1;margin:0 -12px;height:100%;background:light-dark(#e6f0e8,#1f3027);border-bottom:1px solid light-dark(#cbdccf,#33473b);align-self:stretch;margin-bottom:-0px}
  html body #tbP tr.pr>td:nth-child(1),html body #tbP tr.pr>td:nth-child(8){position:relative;z-index:1;padding-bottom:10px!important}
- html body #tot{flex-wrap:nowrap!important;gap:12px!important;white-space:nowrap}
+ html body #tot{flex-wrap:wrap!important;gap:4px 16px!important;white-space:normal;align-items:baseline}
  html body #tot b{font-size:16px!important}
- html body #tot span{font-size:12.5px}
- html body #tot .e,html body #tot .a{white-space:normal}
+ html body #tot>span{font-size:12.5px;white-space:nowrap}
+ html body #tot .e,html body #tot .a{flex:1 0 100%;white-space:normal;line-height:1.3}
 }
 
 html body .add-fim{display:none}
