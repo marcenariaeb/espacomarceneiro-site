@@ -2287,8 +2287,8 @@ function renderCfg() {
 function renderMats() {
   $('#mats').innerHTML = S.mats.map(m => `<div class="mrow" data-m="${esc(m.id)}">
     <div class="l1"><input data-k="nome" value="${esc(m.nome)}" aria-label="Nome da chapa">${S.mats.length > 1 ? `<button class="ic" data-a="del" aria-label="Excluir chapa ${esc(m.nome)}">${ICO.del}</button>` : ''}</div>
-    <div class="l2"><input data-k="comp" inputmode="decimal" value="${m.comp}" aria-label="Comprimento real da chapa em mm"><span>×</span><input data-k="larg" inputmode="decimal" value="${m.larg}" aria-label="Largura real da chapa em mm"></div>
-    <div class="l3"><label class="es"><span>Esp.</span><input data-k="esp" inputmode="decimal" aria-label="Espessura da chapa em mm" value="${String(m.esp).replace('.', ',')}"><span>mm</span></label><label class="ck"><input type="checkbox" data-k="veio"${m.veio ? ' checked' : ''}>veio</label></div>
+    <div class="l2"><input data-k="comp" inputmode="numeric" pattern="[0-9]*" value="${m.comp}" aria-label="Comprimento real da chapa em mm"><span>×</span><input data-k="larg" inputmode="numeric" pattern="[0-9]*" value="${m.larg}" aria-label="Largura real da chapa em mm"></div>
+    <div class="l3"><label class="es"><span>Esp.</span><input data-k="esp" inputmode="decimal" pattern="[0-9]*" aria-label="Espessura da chapa em mm" value="${String(m.esp).replace('.', ',')}"><span>mm</span></label><label class="ck"><input type="checkbox" data-k="veio"${m.veio ? ' checked' : ''}>veio</label></div>
   </div>`).join('');
 }
 function renderFitas() {
@@ -2332,9 +2332,9 @@ function linha(p, i) {
   const v = validar(p), m = mat(p.mat), z = i % 2 === 1, pode = podeGirar(p, m), inv = invertido(p, m);
   return `<tr data-i="${i}" class="pr ${v.t}${v.cheia ? ' cheia' : ''}${z ? ' z' : ''}${i === selRow ? ' on' : ''}${inv ? ' vinv' : ''}">
     <td class="n selcell"><label class="row-select"><input type="checkbox" data-select-row="${esc(p.id)}" aria-label="Selecionar peça ${i + 1}"${selectedPieces.has(String(p.id)) ? ' checked' : ''}><span>${i + 1}</span></label></td>
-    <td><input data-k="qtd" class="q" inputmode="numeric" enterkeyhint="next" value="${esc(vIn(p.qtd))}" aria-label="Quantidade da peça ${i + 1}" style="width:62px"></td>
-    <td><input data-k="comp" class="nm" inputmode="decimal" enterkeyhint="next" value="${esc(vIn(p.comp))}" placeholder="até ${m?.comp ?? ''}" aria-label="Comprimento da peça ${i + 1}" style="width:96px"></td>
-    <td><input data-k="larg" class="nm" inputmode="decimal" enterkeyhint="next" value="${esc(vIn(p.larg))}" placeholder="até ${m?.larg ?? ''}" aria-label="Largura da peça ${i + 1}" style="width:96px"></td>
+    <td><input data-k="qtd" class="q" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" value="${esc(vIn(p.qtd))}" aria-label="Quantidade da peça ${i + 1}" style="width:62px"></td>
+    <td><input data-k="comp" class="nm" inputmode="decimal" pattern="[0-9]*" enterkeyhint="next" value="${esc(vIn(p.comp))}" placeholder="até ${m?.comp ?? ''}" aria-label="Comprimento da peça ${i + 1}" style="width:96px"></td>
+    <td><input data-k="larg" class="nm" inputmode="decimal" pattern="[0-9]*" enterkeyhint="next" value="${esc(vIn(p.larg))}" placeholder="até ${m?.larg ?? ''}" aria-label="Largura da peça ${i + 1}" style="width:96px"></td>
     <td><button type="button" class="gb${inv ? ' inv' : ''}" data-a="gira" aria-haspopup="menu" aria-expanded="false" aria-pressed="${pode}"${m ? '' : ' disabled'} aria-label="Peça ${i + 1}: veio e giro" title="${esc(rotuloGiro(p, m))}">${travado(p, m) ? ICO.veio : ICO.gira}</button></td>
     <td class="tdmat"><div class="cmb"><input class="cmb-i" data-cmb value="${esc(rotMat(m))}" autocomplete="off" spellcheck="false" aria-label="Chapa da peça ${i + 1}. Digite para buscar" title="${esc(rotMat(m))}"><select data-k="mat" hidden tabindex="-1" aria-hidden="true">${optsMat(p.mat)}</select></div></td>
     <td><button type="button" class="fb" data-a="fita" aria-label="Fita de borda da peça ${i + 1}: ${esc(rotFita(p))}" title="${esc(rotFita(p))}">${miniFita(p.fita)}<span>${esc(rotFita(p))}</span></button></td>
@@ -4674,8 +4674,8 @@ html body .bx-alerta b{color:light-dark(#7f1414,#ffd0d0)}
 html body .tot-b{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 html body .pd-txt{white-space:pre-wrap;font:500 14px/1.55 var(--f-ui);background:light-dark(#f3f7f4,#17221c);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0 4px;max-height:260px;overflow:auto;user-select:all}
 @media (max-width:560px){html body .tot-b{width:100%}html body .tot-b .btn{flex:1 1 100%}}
-@media (pointer:coarse){html body #pDica{display:none!important}}
-@media (min-width:701px) and (max-width:1219px) and (pointer:coarse){html body .tot-b{flex-wrap:nowrap;align-items:stretch;gap:8px}html body .tot-b .btn{flex:1 1 0;min-width:0;white-space:normal;line-height:1.15;padding:9px 10px;font-size:13.5px;display:flex;align-items:center;justify-content:center;text-align:center}}
+@media (pointer:coarse), (max-width:900px){html body #pDica{display:none!important}}
+@media (min-width:701px) and (max-width:1219px){html body .tot-b{flex-wrap:nowrap;align-items:stretch;gap:8px}html body .tot-b .btn{flex:1 1 0;min-width:0;white-space:normal;line-height:1.15;padding:9px 10px;font-size:13.5px;display:flex;align-items:center;justify-content:center;text-align:center}}
 
 @media (max-width:700px){
  html body .card .ch{flex-direction:column;align-items:stretch;gap:12px}
