@@ -213,17 +213,18 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
 .lnk{background:none;border:0;color:var(--lk);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0a2f36;color:#fff;padding:10px 12px 10px 18px;border-radius:10px;display:flex;gap:12px;align-items:center;z-index:50;max-width:calc(100% - 32px);font-size:16px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 #toast .lnk{color:#d3e4d0;min-height:36px}
-#keypad{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--soft);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.18);padding:2px 8px calc(6px + env(safe-area-inset-bottom));display:none}
+#keypad{position:fixed;right:6px;bottom:6px;left:auto;z-index:60;width:min(330px,calc(100% - 12px));background:var(--soft);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:3px 6px calc(6px + env(safe-area-inset-bottom));display:none}
 #keypad.on{display:block}
 #keypad .kp-head{display:flex;justify-content:flex-end}
-#keypad .kp-min{appearance:none;border:0;background:transparent;color:var(--mut);font:600 12.5px EMSans,sans-serif;display:flex;align-items:center;gap:4px;padding:3px 8px;cursor:pointer}
-#keypad .kp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;max-width:440px;margin:0 auto}
-#keypad button.kp{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;font:700 19px EMSans,sans-serif;min-height:40px;display:flex;align-items:center;justify-content:center;touch-action:manipulation;cursor:pointer}
+#keypad .kp-min{appearance:none;border:0;background:transparent;color:var(--mut);font:600 12px EMSans,sans-serif;display:flex;align-items:center;gap:4px;padding:2px 6px 4px;cursor:pointer}
+#keypad .kp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#keypad button.kp{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;font:700 19px EMSans,sans-serif;min-height:46px;display:flex;align-items:center;justify-content:center;touch-action:manipulation;cursor:pointer}
 #keypad button.kp:active{background:var(--soft)}
-#keypad button.kp-prox{grid-row:span 2;background:var(--pet);color:#fff;border-color:var(--pet);font-size:14.5px}
+#keypad button.kp-prox{grid-row:span 2;background:var(--pet);color:#fff;border-color:var(--pet);font-size:14px}
 #keypad button.kp-zero{grid-column:span 2}
-#keypad button.kp-ok{background:#d9eddb;color:#153b29;border-color:#bcd9c0;font-size:15px;font-weight:800}
-@media (max-height:520px){#keypad{padding:0 8px calc(4px + env(safe-area-inset-bottom))}#keypad .kp-min{padding:2px 8px;font-size:11.5px}#keypad .kp-grid{gap:4px;max-width:560px}#keypad button.kp{min-height:30px;font-size:16px;border-radius:7px}#keypad button.kp-prox{font-size:13px}#keypad button.kp-ok{font-size:13.5px}}
+#keypad button.kp-ok{background:#d9eddb;color:#153b29;border-color:#bcd9c0;font-size:14px;font-weight:800}
+@media (max-height:520px){#keypad{right:4px;bottom:4px;width:min(300px,calc(100% - 8px))}#keypad .kp-min{padding:1px 6px 2px;font-size:11px}#keypad .kp-grid{gap:4px}#keypad button.kp{min-height:30px;font-size:16px;border-radius:7px}#keypad button.kp-prox{font-size:12.5px}#keypad button.kp-ok{font-size:13px}}
+@media (max-width:360px){#keypad{right:0;bottom:0;width:100%;border-radius:12px 12px 0 0;border-left:0;border-right:0;border-bottom:0}}
 #kpAbrir{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;display:none;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;border:1px solid var(--pet);background:var(--pet);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer}
 .menu{position:relative}
 .menu summary.import-btn{min-height:44px;padding:0 16px;background:#e5efe2;border:1px solid #b9d0b8;color:#28543c;font-weight:700}
