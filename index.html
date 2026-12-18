@@ -463,8 +463,16 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
   .leg i{display:inline-block;width:26px;height:0;vertical-align:middle}
   .leg i.f{border-top:3px solid #d9878d}.leg i.s{height:12px;border:1px solid #9aa3ad;background:repeating-linear-gradient(45deg,#f9f9f8 0 4px,#aeb4ba 4px 5px)}
   .tray{margin-top:14px}.tray h3{font-size:22px;margin-bottom:8px}
-  .chips{display:flex;flex-wrap:wrap;gap:6px}
-  .chips button{min-height:40px;padding:0 12px;border-radius:8px;border:1px dashed var(--mut);background:var(--card);color:var(--ink);font:600 15px EMSans,sans-serif;cursor:pointer}
+  .chips{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+  .tchip{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 8px 6px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:grab;touch-action:none;box-shadow:0 1px 2px rgba(20,50,35,.08)}
+  .tchip:hover{border-color:var(--pet)}
+  .tchip.arr{opacity:.35}
+  .tchip-sv{display:flex;align-items:center;justify-content:center}
+  .tchip-sv svg{width:100%;height:100%;display:block;overflow:visible;border:1px solid rgba(20,50,35,.18);border-radius:2px}
+  .tchip-nm{font:600 12.5px EMSans,sans-serif;color:var(--ink);white-space:nowrap;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+  .tchip-nm small{color:var(--mut);font-size:11px}
+  .tray-prev{fill:rgba(22,64,46,.22);stroke:#16402e;stroke-width:2.5;stroke-dasharray:9 6;vector-effect:non-scaling-stroke;pointer-events:none}
+  .tray-prev.nao{fill:rgba(198,40,40,.16);stroke:#c62828}
   .seq{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:0 16px;background:var(--card)}
   .seq summary{min-height:52px;display:flex;align-items:center;font:700 22px EMSans,sans-serif;cursor:pointer}
   .seq ol{margin:0 0 16px;padding:0;list-style:none}
@@ -3250,7 +3258,10 @@ function renderEd() {
   $('#pag').innerHTML = gs.length > 1 ? `<button data-ch="${gs[j - 1]?.[0] ?? ''}"${j <= 0 ? ' disabled' : ''}>Anterior</button>${gs.map((x, i) => `<button data-ch="${x[0]}" aria-current="${i === j}" aria-label="Layout ${i + 1}">${i + 1}</button>`).join('')}<button data-ch="${gs[j + 1]?.[0] ?? ''}"${j >= gs.length - 1 ? ' disabled' : ''}>Próximo</button>` : '';
   $('#eDel').hidden = !(ch && !ch.itens.length);
   info(bad, dec);
-  $('#tray').innerHTML = pm.fora.map((f, i) => `<button data-f="${i}">${esc(nomeDe(f.pid))} · ${mm(f.w)} × ${mm(f.h)}</button>`).join('') || '<span class="hint">Nenhuma peça fora do plano. Selecione uma peça e use “Tirar do plano” para separá-la.</span>';
+  $('#tray').innerHTML = pm.fora.length ? pm.fora.map((f, i) => {
+    const sc = 150 / Math.max(f.w, f.h), dw = Math.max(32, Math.round(f.w * sc)), dh = Math.max(18, Math.round(f.h * sc));
+    return `<button class="tchip" data-f="${i}" draggable="false" title="Arraste para o layout, ou clique para encaixar sozinho"><span class="tchip-sv" style="width:${dw}px;height:${dh}px">${miniPeca(f, m)}</span><span class="tchip-nm">${esc(nomeDe(f.pid))}<small>${mm(f.w)} × ${mm(f.h)}</small></span></button>`;
+  }).join('') : '<span class="hint">Nenhuma peça fora do plano. Selecione uma peça e use “Tirar do plano” para separá-la.</span>';
   $('#lpc').innerHTML = ch && ch.itens.length ? tabPecasCh(ch, N, true) : '<p class="hint" style="margin-bottom:16px">Nenhuma peça nesta chapa.</p>';
   $('#lpcT').textContent = N > 1 ? `Peças desta chapa (produzir ${N}×)` : 'Peças desta chapa';
   const s = $('#seq');
@@ -3363,6 +3374,20 @@ function tirar() {
   const it = itemSel(); if (!it) return;
   mudar(() => { const ch = CH(); ch.itens.splice(ch.itens.indexOf(it), 1); PM().fora.push({ id: it.id, pid: it.pid, w: it.w, h: it.h, rot: it.rot }); ED.sel = null; });
 }
+function miniPeca(f, m) {
+  const p = peca(f.pid), ap = aparencia(m), w = f.w, h = f.h, rot = !!f.rot;
+  let s = `<svg class="sv" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">`;
+  s += ap ? `<rect class="s-pc ${ap.cls}${ap.wood && rot ? 'r' : ''}"${ap.cor ? ` style="--ap:${ap.cor}"` : ''} width="${w}" height="${h}"/>`
+          : `<rect class="s-pc" width="${w}" height="${h}"/>`;
+  if (!ap) { s += `<rect fill="url(#p-tex)" width="${w}" height="${h}"/>`; if (m.veio) s += `<rect fill="url(#p-veio)" width="${w}" height="${h}"/>`; }
+  if (p && p.fita.some(Boolean)) {
+    const f4 = p.fita, i6 = Math.min(9, w * 0.14, h * 0.14), X0 = i6, X1 = w - i6, Y0 = i6, Y1 = h - i6;
+    const lados = rot ? [[f4[0], X0, Y0, X0, Y1], [f4[1], X1, Y0, X1, Y1], [f4[2], X0, Y0, X1, Y0], [f4[3], X0, Y1, X1, Y1]]
+                      : [[f4[0], X0, Y0, X1, Y0], [f4[1], X0, Y1, X1, Y1], [f4[2], X0, Y0, X0, Y1], [f4[3], X1, Y0, X1, Y1]];
+    for (const [on, a, b, c, d] of lados) if (on) s += `<line class="s-ft" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`;
+  }
+  return s + '</svg>';
+}
 function colocar(peca0, alvo) {
   const m = MM(), P = S.plano, ch = PM().chapas[alvo], p = peca(peca0.pid);
   const pos = encaixar(ch.itens, peca0.w, peca0.h, m.comp, m.larg, P.corte, P.refilo, podeGirar(p, m));
@@ -3380,13 +3405,55 @@ $('#eMover').addEventListener('change', e => {
   if (!colocar(it, alvo)) { S.plano = JSON.parse(antes); alerta('Não há espaço livre para esta peça nesse layout. Escolha outro layout ou ajuste as peças.'); renderPlano(); return; }
   UNDO.push(antes); REDO = []; ED.ch = alvo; salvar(); renderPlano(); aviso('Peça movida.');
 });
-$('#tray').addEventListener('click', e => {
+// arrastar da reserva para o layout (ou clicar para encaixe automático)
+let DT = null;
+function trayPrevLimpa(svg) { svg?.querySelector('#trayPrev')?.remove(); }
+function trayPrevDesenha(svg, x, y, w, h, ok) {
+  trayPrevLimpa(svg);
+  const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  r.setAttribute('id', 'trayPrev'); r.setAttribute('class', 'tray-prev' + (ok ? '' : ' nao'));
+  r.setAttribute('x', x); r.setAttribute('y', y); r.setAttribute('width', w); r.setAttribute('height', h);
+  svg.appendChild(r);
+}
+$('#tray').addEventListener('pointerdown', e => {
   const b = e.target.closest('[data-f]'); if (!b || !CH()) return;
-  const antes = JSON.stringify(S.plano), pm = PM(), [f] = pm.fora.splice(+b.dataset.f, 1);
-  const n = colocar(f, ED.ch);
-  if (!n) { S.plano = JSON.parse(antes); alerta('Não há espaço livre neste layout. Escolha outro layout ou ajuste as peças e gere o plano novamente.'); return; }
-  UNDO.push(antes); REDO = []; ED.sel = n.id; salvar(); renderPlano();
+  e.preventDefault();
+  const idx = +b.dataset.f, f = PM().fora[idx]; if (!f) return;
+  DT = { idx, f, el: b, pid: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, ok: false, pos: null };
+  try { b.setPointerCapture(e.pointerId); } catch (x) {}
 });
+$('#tray').addEventListener('pointermove', e => {
+  if (!DT || e.pointerId !== DT.pid) return;
+  if (!DT.moved) { if (Math.hypot(e.clientX - DT.x0, e.clientY - DT.y0) < 4) return; DT.moved = true; DT.el.classList.add('arr'); }
+  const svg = box.querySelector('svg'); if (!svg) return;
+  const r = svg.getBoundingClientRect();
+  const over = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  if (!over) { DT.ok = false; DT.pos = null; trayPrevLimpa(svg); return; }
+  const p = ptSvg(svg, e), m = MM(), P = S.plano, outros = CH().itens, esc = svg.getScreenCTM().a || 1;
+  let x = p.x - DT.f.w / 2, y = p.y - DT.f.h / 2;
+  [x, y] = grudar(DT.f, x, y, outros, m.comp, m.larg, P.corte, P.refilo, 12 / esc);
+  const pos = posLivre(DT.f.w, DT.f.h, x, y, outros, m.comp, m.larg, P.corte, P.refilo);
+  DT.ok = !!pos; DT.pos = pos || [Math.min(Math.max(x, 0), m.comp - DT.f.w), Math.min(Math.max(y, 0), m.larg - DT.f.h)];
+  trayPrevDesenha(svg, DT.pos[0], DT.pos[1], DT.f.w, DT.f.h, DT.ok);
+});
+function trayFim() {
+  if (!DT) return;
+  const d = DT; DT = null; d.el.classList.remove('arr');
+  trayPrevLimpa(box.querySelector('svg'));
+  if (!d.moved) { // clique simples: encaixe automático (comportamento antigo)
+    const antes = JSON.stringify(S.plano), pm = PM(), [f] = pm.fora.splice(d.idx, 1);
+    const n = colocar(f, ED.ch);
+    if (!n) { S.plano = JSON.parse(antes); alerta('Não há espaço livre neste layout. Escolha outro layout ou ajuste as peças e gere o plano novamente.'); return; }
+    UNDO.push(antes); REDO = []; ED.sel = n.id; salvar(); renderPlano(); return;
+  }
+  if (d.ok && d.pos) { // soltou em posição válida
+    const antes = JSON.stringify(S.plano), pm = PM(), [f] = pm.fora.splice(d.idx, 1);
+    CH().itens.push({ id: f.id, pid: f.pid, x: +d.pos[0].toFixed(1), y: +d.pos[1].toFixed(1), w: f.w, h: f.h, rot: !!f.rot });
+    UNDO.push(antes); REDO = []; ED.sel = f.id; salvar(); renderPlano();
+  }
+}
+$('#tray').addEventListener('pointerup', trayFim);
+$('#tray').addEventListener('pointercancel', trayFim);
 $('#eDesf').addEventListener('click', desfazer);
 $('#eRef').addEventListener('click', refazer);
 $('#eReot').addEventListener('click', () => {
