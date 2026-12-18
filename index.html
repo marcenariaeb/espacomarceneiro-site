@@ -234,6 +234,10 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
 .empty-testes{margin-top:8px}
 .empty-actions .promob-btn{background:#e7f0e4;border-color:#bfd3bc;color:#28543c;font-weight:700}
 .empty-template{margin-top:2px;font-size:13px}
+.promob-menu>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center}.promob-menu>summary::-webkit-details-marker{display:none}
+.promob-menu[open]>summary.promob-btn{border-color:#8eaf8e;background:#dcebd8}
+@media (min-width:701px){html body .empty-actions .promob-menu .mn{position:absolute!important;top:calc(100% + 6px)!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;margin:0!important;width:280px!important;min-width:0!important;max-height:none!important;text-align:left}}
+html body .promob-menu .mn button.f{padding-left:14px}
 .tp .selcol{width:44px}.tp .selcol input,.tp .row-select input{width:16px;min-height:16px;height:16px;padding:0;accent-color:var(--acc2);cursor:pointer}
 .tp .selcell{width:44px}.tp .row-select{display:flex;align-items:center;justify-content:center;gap:5px;color:var(--mut);font:600 14px EMSans,sans-serif;cursor:pointer}.tp .row-select span{min-width:12px}
 #bDelSelected:not([hidden]){border-color:light-dark(#e7c3bd,#75423c);color:light-dark(#8d3027,#ffb0a7);background:light-dark(#fff8f6,#2a1a19)}
@@ -255,12 +259,14 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
       <nav class="abas" aria-label="Etapas do plano">
         <a href="#pecas" data-aba="pecas">Peças</a>
         <a href="#plano" data-aba="plano">Plano de corte</a>
+        <a href="#modificar" data-aba="modificar" hidden>Modificar plano de corte</a>
         <a href="#relatorio" data-aba="relatorio">Relatório</a>
       </nav>
       <div class="aa">
         <button class="btn s" id="bNovo"><svg class="mob-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Novo plano</button>
         <button class="btn s" id="bAbrir"><svg class="mob-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"/></svg>Abrir projeto</button>
         <button class="btn s" id="bSalvar"><svg class="mob-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></svg>Salvar projeto</button>
+        <button class="btn s" id="bRecup" type="button"><svg class="mob-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Recuperar plano</button>
         <input type="file" id="fAbrir" accept=".json,application/json" hidden>
       </div>
     </div>
@@ -378,7 +384,20 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
           <div class="tb empty-actions">
             <button class="btn p" id="bAdd2">+ Inserir peça</button>
             <button class="btn" id="bColar2">Colar do Excel</button>
-            <button class="btn promob-btn" id="bPromobVazio">Importar do Promob</button>
+            <details class="menu promob-menu" id="mPromob"><summary class="btn promob-btn" id="bPromobVazio">Importar do Promob ▾</summary>
+              <div class="mn">
+                <p class="mnh">Como o arquivo saiu do Promob?</p>
+                <button data-imp="promob-txt" class="f">Arquivo texto</button>
+                <button data-imp="promob-xml" class="f">Arquivo XML</button>
+                <button data-imp="lepton" class="f">Lepton</button>
+                <button data-imp="audaces" class="f">Audaces</button>
+                <button data-imp="cortecerto" class="f">Corte Certo</button>
+                <button data-imp="cutplanning" class="f">Cut Planning</button>
+                <button data-imp="optiplanning" class="f">Optiplanning</button>
+                <button data-imp="gplan" class="f">GPlan</button>
+                <button data-imp="email" class="f">E-mail (colar o texto)</button>
+              </div>
+            </details>
           </div>
           <div class="tb empty-actions empty-testes">
             <button class="btn" id="bFotoVazio" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Foto de plano à mão (teste)</button>
@@ -521,25 +540,27 @@ pre,.scroll{overflow-x:auto}.view{display:none}.view.on{display:block}.hint{font
           <div id="edMain">
           <div class="lhead" id="lhead"></div>
           <p class="lnote" id="lnote" hidden></p>
+          <div class="ed-banner ed-only"><span><b>Modificando o plano.</b> Arraste as peças, gire (R), tire do plano ou traga da reserva lá embaixo.</span><a class="btn p s" href="#plano">Concluir edição</a></div>
           <div class="etb">
-            <button class="btn s" id="eGirar">Girar (R)</button>
-            <label class="mv"><span>Mover para</span><select id="eMover"></select></label>
-            <button class="btn s" id="eTirar">Tirar do plano</button>
+            <a class="btn s vw-only vw-mod-btn" href="#modificar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></svg>Modificar plano de corte</a>
+            <button class="btn s ed-only" id="eGirar">Girar (R)</button>
+            <label class="mv ed-only"><span>Mover para</span><select id="eMover"></select></label>
+            <button class="btn s ed-only" id="eTirar">Tirar do plano</button>
             <label class="ck" id="eNumL" style="margin-left:6px"><input type="checkbox" id="eNum"><span>Numerar cortes</span></label>
             <span class="sp"></span>
-            <button class="btn s" id="eDesf">Desfazer</button>
-            <button class="btn s" id="eRef">Refazer</button>
-            <button class="btn s" id="eReot">Reotimizar este material</button>
+            <button class="btn s ed-only" id="eDesf">Desfazer</button>
+            <button class="btn s ed-only" id="eRef">Refazer</button>
+            <button class="btn s ed-only" id="eReot">Reotimizar este material</button>
             <button class="btn s" id="eDxf">DXF do layout</button>
-            <button class="btn s" id="eDel" hidden>Remover chapa vazia</button>
+            <button class="btn s ed-only" id="eDel" hidden>Remover chapa vazia</button>
           </div>
-          <div class="einfo" id="einfo" aria-live="polite"></div>
+          <div class="einfo ed-only" id="einfo" aria-live="polite"></div>
           <div id="edBox"></div>
           <nav class="pag" id="pag" aria-label="Layouts deste material"></nav>
           <div class="leg"><span><svg viewBox="0 0 40 12" aria-hidden="true"><path d="M1 6h38" stroke="#3f4a56" stroke-width="1.4"/></svg><span id="legT">Linha de corte</span></span><span class="hint" style="font-size:13px">Cores e madeirados são aproximados, só para visualizar.</span><span><i class="f"></i>Fita de borda</span><span><i class="s"></i>Sobra</span></div>
-          <p class="hint" style="margin-top:6px">Arraste as peças com o mouse ou o dedo; elas encostam sozinhas nas outras e nunca ficam mais perto que a espessura da serra (nem dentro do refilo). R gira, setas movem 1 mm (Shift: 10 mm), Delete tira do plano, Ctrl+Z desfaz.</p>
+          <p class="hint ed-only" style="margin-top:6px">Arraste as peças com o mouse ou o dedo; elas encostam sozinhas nas outras e nunca ficam mais perto que a espessura da serra (nem dentro do refilo). R gira, setas movem 1 mm (Shift: 10 mm), Delete tira do plano, Ctrl+Z desfaz.</p>
           <details class="seq" open><summary id="lpcT">Peças desta chapa</summary><div id="lpc"></div></details>
-          <div class="tray"><h3>Fora do plano</h3><div class="chips" id="tray"></div></div>
+          <div class="tray"><h3>Fora do plano</h3><p class="hint vw-only vw-mod-btn" style="margin:-4px 0 8px">Estas peças não estão em nenhuma chapa. Para encaixá-las, use Modificar plano de corte.</p><div class="chips" id="tray"></div></div>
           <details class="seq" open><summary id="seqT">Sequência de cortes</summary><div id="seq"></div></details>
           </div>
         </div>
@@ -767,7 +788,7 @@ html body #tbP tr.pr.cheia,html body #tbP tr.msg.cheia{background:light-dark(#f5
       <p class="hint" style="margin:4px 0 10px">Para cada material da planilha, confira a espessura e o nome da chapa. Nomes iguais viram uma chapa só.</p><datalist id="iChLista"></datalist><div id="iCatListas" hidden></div>
       <div id="iMats"></div>
       <div class="imat"><div><b>Fita de borda</b><span>Para os lados marcados na planilha</span></div><label class="fld"><span>Fita</span><select id="iFita"></select></label></div>
-      <label class="ck"><input type="checkbox" id="iSubst"> Substituir a lista atual</label>
+      <label class="ck" hidden><input type="checkbox" id="iSubst"> Substituir a lista atual</label>
     </div>
     <div class="dact"><button class="btn" id="iVoltar">Voltar</button><button class="btn" id="iCanc">Cancelar</button><button class="btn p" id="iOk" disabled>Continuar</button></div>
   </div>
@@ -819,6 +840,7 @@ html body #tbP tr.pr.cheia,html body #tbP tr.msg.cheia{background:light-dark(#f5
   <div class="dlg">
     <div id="ini1">
       <div class="ch" style="margin:0 0 14px"><h2 id="dIniT">Plano de corte</h2><button class="ic" data-x aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <button class="opc cont" data-op="continuar" id="iniCont" hidden><svg viewBox="0 0 64 52" aria-hidden="true"><rect x="4" y="8" width="56" height="40" rx="3" fill="#e8d2ae"/><path d="M4 26h56M26 26v22M40 8v18" stroke="#0e3b43" stroke-width="2.4"/><circle cx="52" cy="40" r="11" fill="#91b391"/><path d="M48 40l3 3 5-6" fill="none" stroke="#1b1007" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Continuar de onde parei</b><span id="iniContT"></span></button>
       <div class="opcs">
         <button class="opc" data-op="criar">
           <svg viewBox="0 0 64 52" aria-hidden="true"><rect x="4" y="8" width="56" height="40" rx="3" fill="#e8d2ae"/><path d="M4 26h56M26 26v22M40 8v18" stroke="#0e3b43" stroke-width="2.4"/><circle cx="52" cy="12" r="10" fill="#91b391"/><path d="M52 7v10M47 12h10" stroke="#1b1007" stroke-width="2.6" stroke-linecap="round"/></svg>
@@ -829,7 +851,6 @@ html body #tbP tr.pr.cheia,html body #tbP tr.msg.cheia{background:light-dark(#f5
           <b>Importar um plano de corte</b><span>Traga a lista do Excel, CSV ou Promob, ou abra um projeto salvo.</span>
         </button>
       </div>
-            <button class="opc cont" data-op="continuar" id="iniCont" hidden><b>Continuar de onde parei</b><span id="iniContT"></span></button>
       <div class="tst-grp">
         <span class="tst-h">Recursos em teste</span>
         <div class="tst-row">
@@ -870,6 +891,15 @@ html body #tbP tr.pr.cheia,html body #tbP tr.msg.cheia{background:light-dark(#f5
       <label class="fld"><span>Refilo em cada borda (mm)</span><input id="cRefilo" inputmode="decimal"></label>
       <label class="fld" id="fMin"><span>Corte mínimo (mm)</span><input id="cMin" inputmode="decimal"></label>
       <label class="fld" id="fModo"><span>Prioridade</span><select id="cModo"><option value="aprov">Melhor aproveitamento</option><option value="faixas">Cortes em faixas</option></select></label>
+    </div>
+    <div class="gsent" id="fSent" role="radiogroup" aria-labelledby="gsentT">
+      <span class="gsent-t" id="gsentT">Gerar o plano por</span>
+      <div class="gsent-op">
+        <label><input type="radio" name="cSent" value="aprov"><span><b>1. Melhor aproveitamento</b><small>Menos chapas, com a sobra concentrada</small></span></label>
+        <label><input type="radio" name="cSent" value="comp"><span><b>2. Por comprimento</b><small>Primeiros cortes no comprimento da chapa</small></span></label>
+        <label><input type="radio" name="cSent" value="larg"><span><b>3. Por largura</b><small>Primeiros cortes na largura da chapa</small></span></label>
+        <label><input type="radio" name="cSent" value="giro"><span><b>4. Menos giro</b><small>O operador gira menos as peças e as chapas</small></span></label>
+      </div>
     </div>
     <div class="aviso w" id="avCnc" hidden><span><b>CNC em fase de testes.</b> O plano para CNC ainda não foi aprovado. Confira as medidas e o arquivo DXF antes de usinar.</span></div>
     <p class="min-rule" id="minRule">A serra nunca mede uma tira menor que o corte mínimo: a parte estreita fica por último e sai como sobra.</p>
@@ -926,7 +956,7 @@ html body #tbP tr.pr.cheia,html body #tbP tr.msg.cheia{background:light-dark(#f5
 <dialog id="dOpc" aria-labelledby="dOpcT" style="width:min(1080px,calc(100% - 24px))">
   <div class="dlg">
     <div class="ch" style="margin:0"><h2 id="dOpcT">Escolha o plano de corte</h2><button class="ic" data-x aria-label="Fechar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <p class="hint">O site testou vários arranjos e separou os 3 melhores. O desenho mostra a primeira chapa de cada opção. Você pode trocar depois em “Ver as 3 opções”.</p>
+    <p class="hint" id="opcHint">O site testou vários arranjos e separou os 3 melhores. O desenho mostra a primeira chapa de cada opção. Você pode trocar depois em “Ver as 3 opções”.</p>
     <div id="opcLista" class="opcs"></div>
     <div id="opcSec"></div>
   </div>
@@ -968,6 +998,45 @@ html body #tbP tr.pr.cheia,html body #tbP tr.msg.cheia{background:light-dark(#f5
   html body .tp thead th{position:sticky!important;top:var(--topH,56px)!important;z-index:7;background:var(--card);box-shadow:0 1px 0 var(--line)}
 }
 @media (pointer:coarse){ html body.kb-open{padding-bottom:280px} }
+html body:not(.ed-mod) #plOn .ed-only{display:none!important}
+html body.ed-mod #plOn .vw-only{display:none!important}
+html body:not(.ed-mod) #plOn .tray.vazia{display:none!important}
+html body #plOn .ed-banner{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding:10px 14px;margin:0 0 8px;border:1px solid #8fbf9c;border-radius:10px;background:light-dark(#eef5ef,#16262b);font-size:14.5px;line-height:1.35}
+html body #plOn .ed-banner .btn{flex:none;text-decoration:none}
+html body.ed-mod #edBox{outline:2px dashed #8fbf9c;outline-offset:4px;border-radius:4px}
+html body:not(.ed-mod) #edBox,html body:not(.ed-mod) #edBox .pc,html body:not(.ed-mod) .tchip{cursor:default!important}
+html body:not(.ed-mod) #edBox svg,html body:not(.ed-mod) .tchip{touch-action:auto!important}
+html body #plOn a.vw-mod-btn.btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px;border-color:#8fbf9c;color:light-dark(#244c34,#cfe8d4)}
+@media (max-width:700px){ html body .abas a[data-aba="modificar"], html body .vw-mod-btn{display:none!important} }
+html body #fSent{display:grid;gap:8px}
+html body #fSent[hidden]{display:none!important}
+html body .gsent-t{font-size:14px;font-weight:700;color:var(--mut)}
+html body .gsent-op{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html body .gsent-op label{position:relative;display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;margin:0}
+html body .gsent-op label:has(input:checked){border-color:#5f9c70;background:light-dark(#eef5ef,#16262b);box-shadow:inset 0 0 0 1px #5f9c70}
+html body .gsent-op input[type=radio]{width:18px!important;height:18px!important;min-height:0!important;min-width:0!important;padding:0!important;margin:1px 0 0!important;border-radius:50%;accent-color:#3d7a50;flex:none;box-shadow:none!important}
+@media (min-width:641px){ html body #dGerar .gcfg{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.4fr)} }
+html body .gsent-op span{display:grid;gap:2px;min-width:0}
+html body .gsent-op b{font-size:14px;white-space:nowrap}
+html body .gsent-op small{font-size:12.5px;color:var(--mut);line-height:1.3}
+@media (max-width:480px){ html body .gsent-op{grid-template-columns:minmax(0,1fr)} }
+@media (min-width:821px){ html body #opcLista.q4{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (min-width:1240px){ html body #opcLista.q4{grid-template-columns:repeat(4,minmax(0,1fr))} html body #opcLista.q4 .on2{grid-template-columns:minmax(0,1fr)} html body #opcLista.q4 .ot{flex-wrap:wrap;gap:0 8px} html body #opcLista.q4 .ot b{font-size:15.5px;white-space:nowrap} }
+html body .rec-lista{display:grid;gap:8px}
+html body .rec{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
+html body .rec:hover,html body .rec:focus-visible{border-color:#8fbf9c;background:light-dark(#eef5ef,#16262b)}
+html body .rec>svg{width:30px;height:30px;flex:none;color:#4f7a5c}
+html body .rec-t{flex:1;min-width:0;display:grid;gap:2px}
+html body .rec-t b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .rec-t small{font-size:13px;color:var(--mut)}
+html body .rec-a{flex:none;font-weight:700;font-size:14px;color:light-dark(#244c34,#cfe8d4);border:1px solid #8fbf9c;border-radius:8px;padding:6px 12px}
+html body .rec-vazio{margin:0;color:var(--mut);font-size:14.5px}
+html body #dJunta .jopc{display:grid;gap:8px}
+html body #dJunta .jopc button{display:grid;gap:3px;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
+html body #dJunta .jopc button b{font-size:16px}
+html body #dJunta .jopc button span{font-size:13.5px;color:var(--mut);line-height:1.35}
+html body #dJunta .jopc button:hover,html body #dJunta .jopc button:focus-visible{border-color:#8fbf9c;background:light-dark(#eef5ef,#16262b)}
+@media (max-width:700px){ html body .aa{grid-template-columns:repeat(2,minmax(0,1fr))!important} }
 </style>
 <div id="toast" hidden></div>
 <div id="keypad" aria-hidden="true">
@@ -1033,6 +1102,7 @@ html body #tbP tr.pr.cheia,html body #tbP tr.msg.cheia{background:light-dark(#f5
       </button>
     </div>
     <p>Você está prestes a limpar todas as peças e todos os cortes do plano atual. Deseja realmente continuar?</p>
+    <p class="hint" style="margin:-6px 0 0;font-size:14px">Se mudar de ideia, o plano fica guardado em Recuperar plano.</p>
     <div class="dact">
       <button class="btn" id="lCancelar" type="button">Cancelar</button>
       <button class="btn p" id="lConfirmar" type="button">Confirmar limpeza</button>
@@ -1040,6 +1110,31 @@ html body #tbP tr.pr.cheia,html body #tbP tr.msg.cheia{background:light-dark(#f5
   </div>
 </dialog>
 
+<dialog id="dRec" aria-labelledby="dRecT" style="width:min(560px,calc(100% - 24px))">
+  <div class="dlg">
+    <div class="ch" style="margin:0">
+      <h2 id="dRecT">Recuperar plano de corte</h2>
+      <button class="ic" data-x aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <p class="hint" style="margin:0">Os últimos 3 planos que saíram da tela ficam guardados neste aparelho. Ao abrir um deles, o plano atual também fica guardado aqui.</p>
+    <div class="rec-lista" id="recLista"></div>
+    <div class="dact"><button class="btn" data-x type="button">Fechar</button></div>
+  </div>
+</dialog>
+<dialog id="dJunta" aria-labelledby="dJuntaT" style="width:min(560px,calc(100% - 24px))">
+  <div class="dlg">
+    <div class="ch" style="margin:0">
+      <h2 id="dJuntaT">Já existe um plano sendo digitado</h2>
+      <button class="ic" data-j="" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <p style="margin:0">Na tela agora: <b id="jInfo"></b>. O que fazer com as peças que você está importando?</p>
+    <div class="jopc">
+      <button type="button" data-j="juntar"><b>Colar junto no plano atual</b><span>As peças importadas entram no fim da lista que já está na tela.</span></button>
+      <button type="button" data-j="nova"><b>Excluir a lista atual e criar uma nova</b><span>Fica só o que foi importado. A lista atual fica guardada em Recuperar plano.</span></button>
+    </div>
+    <div class="dact"><button class="btn" data-j="" type="button">Cancelar</button></div>
+  </div>
+</dialog>
 <dialog id="dBaixar" aria-labelledby="dBaixarT" style="width:min(540px,calc(100% - 24px))">
   <div class="dlg">
     <div class="ch" style="margin:0">
@@ -1480,6 +1575,45 @@ function otimizar(its, m, cfg, maq, tempo = 600) {
     if (bP && (!nPA || nP[0] < nPA[0] || (nP[0] === nPA[0] && nP[1] < nPA[1]))) melhor.aprov = bP;
   }
   const perfis = {}; for (const p of PERFIS) perfis[p] = { chapas: conv(melhor[p]), fora: [], naoCabe: naoCabe.map(i => i.id) };
+  /* opções da prioridade Melhor aproveitamento: por comprimento, por largura ou menos giro.
+     Procura à parte, sem mexer nos três planos acima. Primeiro o menor número de chapas, depois o critério escolhido. */
+  const sent = !cnc && ['comp', 'larg', 'giro'].includes(cfg.sentido) ? cfg.sentido : '';
+  if (sent && melhor.aprov) {
+    const dirsS = sent === 'comp' ? ['H'] : sent === 'larg' ? ['V'] : ['H', 'V'];
+    let bS = null, nS = null, dS = null;
+    const avaliar = b => {
+      if (!b || !b.length) return;
+      const dirs = []; let gi = 0, cortes = 0;
+      for (const c of conv(b)) {
+        let esc = null;
+        for (const d of dirsS) {
+          const x = decompor1(c.itens, m.comp, m.larg, k, r, d, mn);
+          if (!x.ok || x.viol || x.cortes.some(q => q.nivel === 1 && q.dir !== d)) continue;
+          if (!esc || x.giros < esc.x.giros || (x.giros === esc.x.giros && x.cortes.length < esc.x.cortes.length)) esc = { d, x };
+        }
+        if (!esc) return;
+        dirs.push(esc.d); gi += esc.x.giros; cortes += esc.x.cortes.length;
+      }
+      const ns = notas(b, Wu).aprov;
+      const nt = sent === 'giro' ? [b.length, gi, cortes, ns[1], ns[2]] : [b.length, ns[1], ns[2], gi, cortes];
+      if (!nS || menor3(nt, nS)) { bS = b; nS = nt; dS = dirs; }
+    };
+    const cand = pool.filter(b => b.length === melhor.aprov.length);
+    for (const p of PERFIS) if (!cand.includes(melhor[p])) cand.push(melhor[p]);
+    for (const b of cand) avaliar(b);
+    if (ok.length) {
+      for (const pre of pres.slice(0, 3)) for (const d of dirsS) for (const g of ['baixa', 'alta', '']) for (const o of ordens) avaliar(juntar(pre, faixasPack(ok, Wu, Hu, k, mn, d, g, o)));
+      for (const o of ordens) { const l = ok.slice().sort(o); for (const f of fits) for (const sp of ['H', 'V']) avaliar(guilhotina(l, W, H, k, f, sp, pres[0], mn, false)); }
+      const t2 = Date.now(); let z = 0;
+      while (ok.length > 2 && z < 3000 && Date.now() - t2 < tempo * 0.5) {
+        z++;
+        const l = ok.slice().sort(ordens[z % ordens.length]), tr = 1 + Math.floor(Math.random() * 4);
+        for (let q = 0; q < tr; q++) { const i = Math.floor(Math.random() * l.length), j = Math.floor(Math.random() * l.length); [l[i], l[j]] = [l[j], l[i]]; }
+        avaliar(juntar(pres[z % pres.length], faixasPack(l, Wu, Hu, k, mn, dirsS[z % dirsS.length], ['baixa', 'alta', ''][z % 3], () => 0)));
+      }
+    }
+    if (bS) { const chs = conv(bS); chs.forEach((c, i) => { c.dir1 = dS[i]; }); perfis[sent] = { chapas: chs, fora: [], naoCabe: naoCabe.map(i => i.id) }; }
+  }
   return { ...perfis.aprov, perfis };
 }
 
@@ -1554,8 +1688,13 @@ function decompor(itens0, C, L, k, r, dir1, mn = 0, prefH = false) {
   return a;
 }
 
+function decomporPlano(itens, m, P, dir1) {
+  if (dir1) { const d = decompor1(itens, m.comp, m.larg, P.corte, P.refilo, dir1, P.corteMin || 0); if (d.ok && !d.viol) return d; }
+  return decompor(itens, m.comp, m.larg, P.corte, P.refilo, undefined, P.corteMin || 0, P.maquina === 'secc');
+}
+
 function decompor1(itens0, C, L, k, r, dir1 = 'H', mn = 0) {
-  const cortes = [], sobras = [], faixas = []; let ok = true, viol = 0;
+  const cortes = [], sobras = [], faixas = []; let ok = true, viol = 0, giros = 0;
   const semRefilo = itens0.some(it => it.x < r - E || it.y < r - E || it.x + it.w > C - r + E || it.y + it.h > L - r + E);
   const itens = itens0.map(it => { const x0 = Math.max(it.x, r), y0 = Math.max(it.y, r), x1 = Math.min(it.x + it.w, C - r), y1 = Math.min(it.y + it.h, L - r); return { ...it, x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; });
   const fila = [{ x0: r, y0: r, x1: C - r, y1: L - r, its: itens, nivel: 1, dir: dir1 }];
@@ -1577,6 +1716,7 @@ function decompor1(itens0, C, L, k, r, dir1 = 'H', mn = 0) {
         s = c + k;
       }
       if (!partes.length) continue;
+      if (g.nivel === 1 ? d !== 'H' : d === g.dir) giros++;
       partes.push([s, a1]);
       if (mn > 0) { const nf = partes.filter(([p0, p1]) => p1 - p0 > 0.5 && p1 - p0 < mn - E).length; if (nf > 1) viol += nf - 1; }
       if (g.nivel === 1) for (const [p0, p1] of partes) faixas.push({ dir: d, a0: p0, a1: p1, vazio: !its.some(it => ini(it) >= p0 - E && fim(it) <= p1 + E) });
@@ -1588,7 +1728,7 @@ function decompor1(itens0, C, L, k, r, dir1 = 'H', mn = 0) {
     }
     if (!feito && its.length > 1) ok = false;
   }
-  return { cortes, sobras: sobras.map(g => ({ x: g.x0, y: g.y0, w: g.x1 - g.x0, h: g.y1 - g.y0 })), ok, semRefilo, faixas, viol };
+  return { cortes, sobras: sobras.map(g => ({ x: g.x0, y: g.y0, w: g.x1 - g.x0, h: g.y1 - g.y0 })), ok, semRefilo, faixas, viol, giros };
 }
 
 function sobrasLivres(itens, C, L, k, r) {
@@ -1957,7 +2097,7 @@ function novoProjeto() {
   const pf = lerPref(), base = CFG0(), saved = pf?.cfg || {};
   const cfg = Object.fromEntries(Object.keys(base).map(k => [k, { ...base[k], ...(saved[k] || {}) }]));
   if (+cfg.secc.corteMin === 60) cfg.secc.corteMin = 35;
-  return { v: 2, numerar: false, nome: '', maquina: pf && MAQ[pf.maquina] ? pf.maquina : 'esq', traj: true, exemplo: false, plano: null, cfg, mats: MATS0(), fitas: FITAS0(), pecas: [] };
+  return { v: 2, pid: uid(), numerar: false, nome: '', maquina: pf && MAQ[pf.maquina] ? pf.maquina : 'esq', traj: true, exemplo: false, plano: null, cfg, mats: MATS0(), fitas: FITAS0(), pecas: [] };
 }
 function normalizar(o) {
   const b = novoProjeto();
@@ -1976,6 +2116,7 @@ function normalizar(o) {
   if (!MAQ[s.maquina]) s.maquina = 'esq';
   if (typeof s.traj !== 'boolean') s.traj = true;
   if (typeof s.numerar !== 'boolean') s.numerar = false;
+  if (!s.pid) s.pid = uid();
   return s;
 }
 let S;
@@ -1986,6 +2127,23 @@ try {
 S.pecas = S.pecas.filter(p => num(p.comp) > 0 || num(p.larg) > 0 || String(p.nome ?? '').trim());
 let tS;
 function salvar() { clearTimeout(tS); tS = setTimeout(() => { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) {} }, 250); }
+const RECENTES_K = 'espaco-marceneiro-recentes';
+function lerRecentes() { try { const a = JSON.parse(localStorage.getItem(RECENTES_K) || '[]'); return Array.isArray(a) ? a.filter(r => r && r.s && Array.isArray(r.s.pecas)) : []; } catch (e) { return []; } }
+function gravarRecentes(a) {
+  const tenta = x => { try { localStorage.setItem(RECENTES_K, JSON.stringify(x)); return true; } catch (e) { return false; } };
+  if (tenta(a)) return;
+  // sem espaço no aparelho: guarda as listas sem o desenho do plano, e se ainda faltar, menos projetos
+  const leve = a.map(r => r.s.plano ? { ...r, s: { ...r.s, plano: null } } : r);
+  for (let n = leve.length; n > 0; n--) if (tenta(leve.slice(0, n))) return;
+}
+const qtdPecas = s => s.pecas.reduce((t, p) => t + (num(p.comp) > 0 ? Math.round(num(p.qtd)) || 0 : 0), 0);
+function guardarRecente() {
+  if (!S || S.exemplo || !S.pecas.some(p => num(p.comp) > 0)) return;
+  if (!S.pid) S.pid = uid();
+  const a = lerRecentes().filter(r => r.pid !== S.pid);
+  a.unshift({ pid: S.pid, nome: S.nome || '', quando: Date.now(), pecas: qtdPecas(S), plano: !!S.plano, s: JSON.parse(JSON.stringify(S)) });
+  gravarRecentes(a.slice(0, 3));
+}
 const mat = id => S.mats.find(m => m.id === id);
 const fita = id => S.fitas.find(f => f.id === id) || S.fitas[0];
 const peca = id => S.pecas.find(p => p.id === id);
@@ -2200,27 +2358,35 @@ function grupos(pm) {
   return g;
 }
 
-const VIEW = { inicio: 'v-inicio', pecas: 'v-app', plano: 'v-app', relatorio: 'v-app', plugin: 'v-plugin', duvidas: 'v-duvidas' };
+const VIEW = { inicio: 'v-inicio', pecas: 'v-app', plano: 'v-app', modificar: 'v-app', relatorio: 'v-app', plugin: 'v-plugin', duvidas: 'v-duvidas' };
 let rotaAtual = '';
 const cur = (a, on) => on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+const celular = () => window.matchMedia && matchMedia('(max-width:700px)').matches;
+const editando = () => document.body.classList.contains('ed-mod');
 function rota() {
   let h = location.hash.slice(1); if (!VIEW[h]) h = 'inicio';
+  // edição do plano só em computador e tablet (por enquanto); sem plano, não há o que modificar
+  if (h === 'modificar' && (celular() || !S.plano)) { history.replaceState(null, '', '#plano'); h = 'plano'; }
   const v = VIEW[h], mudou = rotaAtual !== h, deFora = VIEW[rotaAtual] !== 'v-app';
   rotaAtual = h;
   document.body.dataset.rota = h;
+  document.body.classList.toggle('ed-mod', h === 'modificar');
   $$('.view').forEach(x => x.classList.toggle('on', x.id === v));
   $$('.top nav a').forEach(a => cur(a, a.dataset.r === (v === 'v-app' ? 'app' : h)));
   if (v === 'v-app') {
     $('#pNome').value = S.nome || '';
     if (deFora && h === 'pecas') setTimeout(abrirInicio, 60);
+    const aba = h === 'modificar' ? 'plano' : h;
     $$('.abas a').forEach(a => cur(a, a.dataset.aba === h));
-    $$('.aba').forEach(a => a.classList.toggle('on', a.id === 'a-' + h));
+    $$('.aba').forEach(a => a.classList.toggle('on', a.id === 'a-' + aba));
+    const abaMod = $('.abas a[data-aba="modificar"]'); if (abaMod) abaMod.hidden = !S.plano;
     if (h === 'pecas') renderPecas();
-    if (h === 'plano') renderPlano();
+    if (h === 'plano' || h === 'modificar') renderPlano();
     if (h === 'relatorio') renderRel();
   }
   if (mudou) window.scrollTo(0, 0);
 }
+window.addEventListener('resize', () => { if (rotaAtual === 'modificar' && celular()) location.hash = 'plano'; });
 addEventListener('hashchange', rota);
 function ajTopH() { const t = document.querySelector('.top'); const H = t ? t.offsetHeight : 0; const sticky = t && getComputedStyle(t).position === 'sticky'; document.documentElement.style.setProperty('--topH', (sticky ? H : 0) + 'px'); document.documentElement.style.setProperty('--navH', H + 'px'); }
 addEventListener('load', ajTopH); addEventListener('resize', ajTopH); addEventListener('orientationchange', () => setTimeout(ajTopH, 120)); ajTopH();
@@ -2330,6 +2496,7 @@ function renderCfg() {
   const cm = c.corteMin ?? MAQ[S.maquina].corteMin; $('#fMin').hidden = S.maquina === 'cnc'; $('#cMin').value = String(cm).replace('.', ',');
   $('#minRule').textContent = S.maquina === 'cnc' ? 'Na CNC as peças ficam separadas pelo diâmetro da fresa.' : `A serra nunca mede uma tira com menos de ${mm(cm)} mm: em cada etapa de cortes, a parte mais estreita que isso fica por último e sai como sobra.`;
   $('#cModo').value = c.modo === 'faixas' ? 'faixas' : 'aprov';
+  mostraSent();
   $('#pNome').value = S.nome || '';
 }
 function renderMats() {
@@ -2445,7 +2612,13 @@ $('#maq').addEventListener('click', e => { const b = e.target.closest('button');
 $('#cCorte').addEventListener('input', e => { const v = num(e.target.value); if (v >= 0) { S.cfg[S.maquina].corte = v; salvar(); gravarPref(); revalidar(); resumoGerar(); } });
 $('#cRefilo').addEventListener('input', e => { const v = num(e.target.value); if (v >= 0) { S.cfg[S.maquina].refilo = v; salvar(); gravarPref(); revalidar(); resumoGerar(); } });
 $('#cMin').addEventListener('input', e => { const v = num(e.target.value); if (v >= 0) { S.cfg[S.maquina].corteMin = v; salvar(); gravarPref(); $('#minRule').textContent = `A serra nunca mede uma tira com menos de ${mm(v)} mm: em cada etapa de cortes, a parte mais estreita que isso fica por último e sai como sobra.`; } });
-$('#cModo').addEventListener('change', e => { S.cfg[S.maquina].modo = e.target.value; salvar(); gravarPref(); });
+function mostraSent() {
+  const c = S.cfg[S.maquina], v = ['comp', 'larg', 'giro'].includes(c.sentido) ? c.sentido : 'aprov';
+  $('#fSent').hidden = S.maquina === 'cnc' || $('#cModo').value !== 'aprov';
+  $$('#fSent input').forEach(i => { i.checked = i.value === v; });
+}
+$('#cModo').addEventListener('change', e => { S.cfg[S.maquina].modo = e.target.value; salvar(); gravarPref(); mostraSent(); });
+$('#fSent').addEventListener('change', e => { if (e.target.name !== 'cSent') return; S.cfg[S.maquina].sentido = e.target.value; salvar(); gravarPref(); });
 $('#pNome').addEventListener('input', e => { S.nome = e.target.value; salvar(); });
 function revalidar() { $$('#tbP tr.pr').forEach(atualizarLinha); totais(); }
 
@@ -2759,7 +2932,7 @@ if (KB_TOUCH) {
   $('#kpAbrir').addEventListener('click', () => { if (KB.inp) { $('#keypad').classList.add('on'); document.body.classList.add('kb-open'); $('#kpAbrir').style.display = 'none'; KB.inp.focus(); } });
 }
 $('#bColar2').addEventListener('click', () => abrirImp('colar'));
-$('#bPromobVazio').addEventListener('click', () => abrirImp('promob'));
+$('#mPromob').addEventListener('click', e => { const b = e.target.closest('[data-imp]'); if (!b) return; $('#mPromob').open = false; abrirImp(b.dataset.imp); });
 $('#bLimpar').addEventListener('click', () => {
   if (!S.pecas.length && !S.plano) return;
   if (!$('#dLimpar').open) $('#dLimpar').showModal();
@@ -2777,6 +2950,7 @@ $('#lConfirmar').addEventListener('click', () => {
     redo: REDO.slice(),
     selRow
   };
+  guardarRecente(); S.pid = uid();
   S.pecas = [];
   S.plano = null;
   selectedPieces.clear();
@@ -2898,6 +3072,7 @@ function iniPasso(n) {
 }
 function iniFim(nome) {
   const antes = JSON.stringify(S), tinha = S.pecas.some(p => num(p.comp) > 0), op = INI.op;
+  guardarRecente();
   S = novoProjeto(); S.nome = nome;
   UNDO = []; REDO = []; ED = { mat: null, ch: 0, sel: null }; selectedPieces.clear(); selRow = -1; salvar();
   $('#dIni').close();
@@ -2967,7 +3142,7 @@ function abrirChapas(t = 'ch', nova = false) {
 }
 $('#chSeg').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) abaChapas(b.dataset.t); });
 $('#bChapas').addEventListener('click', () => abrirChapas('ch'));
-$('#dChapas').addEventListener('close', () => { renderPecas(); if (rotaAtual === 'plano') renderPlano(); });
+$('#dChapas').addEventListener('close', () => { renderPecas(); if (rotaAtual === 'plano' || rotaAtual === 'modificar') renderPlano(); });
 
 
 
@@ -3112,13 +3287,13 @@ document.addEventListener('keydown', e => {
 });
 
 let ED = { mat: null, ch: 0, sel: null }, UNDO = [], REDO = [];
-function cfgPlano() { const c = S.cfg[S.maquina]; return { corte: num(c.corte) || 0, refilo: num(c.refilo) || 0, modo: c.modo, corteMin: S.maquina === 'cnc' ? 0 : num(c.corteMin ?? MAQ[S.maquina].corteMin) || 0 }; }
+function cfgPlano() { const c = S.cfg[S.maquina]; return { corte: num(c.corte) || 0, refilo: num(c.refilo) || 0, modo: c.modo, corteMin: S.maquina === 'cnc' ? 0 : num(c.corteMin ?? MAQ[S.maquina].corteMin) || 0, sentido: S.maquina !== 'cnc' && c.modo !== 'faixas' && ['comp', 'larg', 'giro'].includes(c.sentido) ? c.sentido : '' }; }
 function gerar(ir = true) {
   const c = cfgPlano(), pl = { assin: assinatura(), maquina: S.maquina, ...c, mats: {} };
   let n = 0;
-  const opc = { aprov: {}, faixas: {}, sobras: {}, pacote: {} };
-  for (const m of S.mats) { const its = instancias(S.pecas, m); if (!its.length) continue; n += its.length; const r = otimizar(its, m, c, S.maquina); for (const k of PERFIS) opc[k][m.id] = r.perfis[k]; if (S.maquina !== 'cnc') { const pk = planoPacote(its, m, c, S.maquina); opc.pacote[m.id] = pk && pk.chapas.length <= r.perfis.aprov.chapas.length + (r.perfis.aprov.chapas.length >= 4 ? 1 : 0) ? pk : r.perfis.aprov; } }
-  pl.opcoes = opc; pl.opcao = S.maquina === 'esq' && c.modo === 'faixas' ? 'faixas' : 'aprov'; pl.mats = JSON.parse(JSON.stringify(opc[pl.opcao]));
+  const opc = { aprov: {}, faixas: {}, sobras: {}, pacote: {} }, sent = c.sentido; if (sent) opc[sent] = {};
+  for (const m of S.mats) { const its = instancias(S.pecas, m); if (!its.length) continue; n += its.length; const r = otimizar(its, m, c, S.maquina); for (const k of PERFIS) opc[k][m.id] = r.perfis[k]; if (sent) opc[sent][m.id] = r.perfis[sent] || r.perfis.aprov; if (S.maquina !== 'cnc') { const pk = planoPacote(its, m, c, S.maquina); opc.pacote[m.id] = pk && pk.chapas.length <= r.perfis.aprov.chapas.length + (r.perfis.aprov.chapas.length >= 4 ? 1 : 0) ? pk : r.perfis.aprov; } }
+  pl.opcoes = opc; pl.opcao = S.maquina === 'esq' && c.modo === 'faixas' ? 'faixas' : sent || 'aprov'; pl.mats = JSON.parse(JSON.stringify(opc[pl.opcao]));
   if (!n) {
     const temMedidas = S.pecas.some(p => num(p.comp) > 0 && num(p.larg) > 0 && Math.round(num(p.qtd)) > 0);
     alerta(temMedidas ? 'Nenhuma peça cabe nas chapas cadastradas.' : 'Cadastre pelo menos uma peça com quantidade, comprimento e largura.');
@@ -3137,7 +3312,7 @@ function planoPacote(its, m, c, maq) {
     const base = [], rest = [];
     for (const L of Object.values(porPid)) { const b = Math.floor(L.length / N); base.push(...L.slice(0, b)); rest.push(...L.slice(b * N)); }
     if (!base.length) continue;
-    const rb = otimizar(base, m, c, maq, 160).perfis.aprov, rr = rest.length ? otimizar(rest, m, c, maq, 160).perfis.aprov : { chapas: [], naoCabe: [] };
+    const c0 = { ...c, sentido: '' }, rb = otimizar(base, m, c0, maq, 160).perfis.aprov, rr = rest.length ? otimizar(rest, m, c0, maq, 160).perfis.aprov : { chapas: [], naoCabe: [] };
     const chapas = [];
     rb.chapas.forEach(ch => { for (let k = 0; k < N; k++) chapas.push({ id: uid(), itens: ch.itens.map(it => ({ ...it, id: it.id + '~' + k })) }); });
     chapas.push(...rr.chapas);
@@ -3146,29 +3321,33 @@ function planoPacote(its, m, c, maq) {
   }
   return best;
 }
-const OPC_T = { aprov: ['Melhor aproveitamento', 'Menos chapas, com a sobra concentrada na última chapa.'], faixas: ['Menos cortes', 'Faixas retas de ponta a ponta, mais rápido de cortar.'], sobras: ['Sobras maiores', 'Sobras inteiras e retas, boas para reaproveitar.'] };
+const OPC_T = { aprov: ['Melhor aproveitamento', 'Menos chapas, com a sobra concentrada na última chapa.'], faixas: ['Menos cortes', 'Faixas retas de ponta a ponta, mais rápido de cortar.'], sobras: ['Sobras maiores', 'Sobras inteiras e retas, boas para reaproveitar.'], comp: ['Por comprimento', 'Os primeiros cortes correm no comprimento da chapa.'], larg: ['Por largura', 'Os primeiros cortes correm na largura da chapa.'], giro: ['Menos giro', 'O operador gira menos vezes as peças e as chapas na serra.'] };
+const SENTIDOS = ['comp', 'larg', 'giro'];
 function resumoOpcao(mats) {
-  const P = S.plano; let ch = 0, area = 0, tot = 0, cortes = 0, maior = 0;
+  const P = S.plano; let ch = 0, area = 0, tot = 0, cortes = 0, maior = 0, giros = 0;
   for (const [id, pm] of Object.entries(mats)) {
     const m = mat(id); if (!m) continue;
     for (const c of pm.chapas) {
       ch++; tot += m.comp * m.larg; area += areaCh(c);
-      const d = decompor(c.itens, m.comp, m.larg, P.corte, P.refilo, undefined, P.corteMin || 0, P.maquina === 'secc');
-      if (d.ok) { cortes += d.cortes.length; for (const q of d.sobras) maior = Math.max(maior, q.w * q.h); }
+      const d = decomporPlano(c.itens, m, P, c.dir1);
+      if (d.ok) { cortes += d.cortes.length; giros += d.giros || 0; for (const q of d.sobras) maior = Math.max(maior, q.w * q.h); }
     }
   }
-  return { ch, ap: tot ? area / tot * 100 : 0, cortes, maior: maior / 1e6 };
+  return { ch, ap: tot ? area / tot * 100 : 0, cortes, maior: maior / 1e6, giros };
 }
 function abrirOpcoes() {
   const P = S.plano; if (!P?.opcoes) { alerta('Gere o plano de novo para ver as opções.'); return; }
   const vistos = [];
-  $('#opcLista').innerHTML = PERFIS.map((k, i) => {
+  const KS = [...SENTIDOS.filter(k => P.opcoes[k]), ...PERFIS];
+  $('#opcLista').classList.toggle('q4', KS.length > 3);
+  $('#opcHint').textContent = KS.length > 3 ? `O site testou vários arranjos. A opção 1 segue o que você escolheu em Gerar o plano por; as outras 3 são as melhores de cada tipo. O desenho mostra a primeira chapa de cada opção. Você pode trocar depois em “Ver as ${KS.length} opções”.` : 'O site testou vários arranjos e separou os 3 melhores. O desenho mostra a primeira chapa de cada opção. Você pode trocar depois em “Ver as 3 opções”.';
+  $('#opcLista').innerHTML = KS.map((k, i) => {
     const mats = P.opcoes[k], js = JSON.stringify(Object.values(mats).map(pm => pm.chapas.map(c => c.itens.map(t => [t.pid, Math.round(t.x), Math.round(t.y)]))));
     const igual = vistos.indexOf(js); vistos.push(js);
     const r = resumoOpcao(mats), id1 = Object.keys(mats).find(id => mat(id) && mats[id].chapas.length), m = mat(id1), c0 = id1 && mats[id1].chapas[0];
-    const dec = c0 && decompor(c0.itens, m.comp, m.larg, P.corte, P.refilo, undefined, P.corteMin || 0, P.maquina === 'secc');
+    const dec = c0 && decomporPlano(c0.itens, m, P, c0.dir1);
     const svg = c0 ? svgChapa(c0, m, { k: P.corte, r: P.refilo, cotas: false, sobras: dec?.ok ? dec.sobras.filter(q => q.w >= 20 && q.h >= 20) : [], cortes: dec?.ok ? dec.cortes : null, txt: false }) : '';
-    return `<button class="opc${P.opcao === k ? ' on' : ''}" data-opc="${k}"><span class="ot"><b>${i + 1}. ${OPC_T[k][0]}</b>${P.opcao === k ? '<em>em uso</em>' : ''}</span><span class="od">${OPC_T[k][1]}</span>${igual >= 0 ? `<span class="oi">Mesmo resultado da opção ${igual + 1}.</span>` : ''}<span class="ov">${svg}</span><span class="on2"><span><b>${r.ch}</b> chapas</span><span><b>${fmt(r.ap, 1)}%</b> aproveitamento</span><span><b>${r.cortes}</b> cortes</span><span>maior sobra <b>${fmt(r.maior, 2)} m²</b></span></span></button>`;
+    return `<button class="opc${P.opcao === k ? ' on' : ''}" data-opc="${k}"><span class="ot"><b>${i + 1}. ${OPC_T[k][0]}</b>${P.opcao === k ? '<em>em uso</em>' : ''}</span><span class="od">${OPC_T[k][1]}</span>${igual >= 0 ? `<span class="oi">Mesmo resultado da opção ${igual + 1}.</span>` : ''}<span class="ov">${svg}</span><span class="on2"><span><b>${r.ch}</b> chapas</span><span><b>${fmt(r.ap, 1)}%</b> aproveitamento</span><span><b>${r.cortes}</b> cortes</span>${P.maquina === 'secc' ? `<span><b>${r.giros}</b> giros</span>` : ''}<span>maior sobra <b>${fmt(r.maior, 2)} m²</b></span></span></button>`;
   }).join('');
   const pc = P.opcoes.pacote && Object.keys(P.opcoes.pacote).length ? P.opcoes.pacote : null;
   let sec = '';
@@ -3204,6 +3383,7 @@ function renderPlano() {
   if ($('#eDxf')) $('#eDxf').hidden = S.plano?.maquina !== 'cnc';
   const P = S.plano;
   $('#plVazio').hidden = !!P; $('#plOn').hidden = !P;
+  const abaMod = $('.abas a[data-aba="modificar"]'); if (abaMod) abaMod.hidden = !P;
   if (!P) return;
   ajustar();
   const mids = Object.keys(P.mats).filter(id => mat(id));
@@ -3214,7 +3394,7 @@ function renderPlano() {
   if (nc.length) av += `<div class="aviso e"><span>Ficaram fora por serem maiores que a chapa: ${[...new Set(nc)].map(id => esc(nomeDe(id))).join(', ')}.</span><a class="btn s" href="#pecas">Corrigir medidas</a></div>`;
   $('#plAviso').innerHTML = av;
   $('#avGerar')?.addEventListener('click', () => abrirGerar());
-  $('#plMaq').innerHTML = `${$(`#maq [data-maq="${P.maquina}"] svg`)?.outerHTML || ''}<span><b>${MAQ[P.maquina].nome}</b> · ${P.maquina === 'cnc' ? 'fresa' : 'serra'} ${mm(P.corte)} mm · refilo ${mm(P.refilo)} mm${P.corteMin ? ` · corte mínimo ${mm(P.corteMin)} mm` : ''}</span><button class="lnk" id="trocaMaq">Trocar máquina ou medidas</button>${P.opcoes && P.maquina !== 'cnc' ? `<button class="lnk" id="verOpc">Ver as 3 opções de plano</button>` : ''}`;
+  $('#plMaq').innerHTML = `${$(`#maq [data-maq="${P.maquina}"] svg`)?.outerHTML || ''}<span><b>${MAQ[P.maquina].nome}</b> · ${P.maquina === 'cnc' ? 'fresa' : 'serra'} ${mm(P.corte)} mm · refilo ${mm(P.refilo)} mm${P.corteMin ? ` · corte mínimo ${mm(P.corteMin)} mm` : ''}</span><button class="lnk" id="trocaMaq">Trocar máquina ou medidas</button>${P.opcoes && P.maquina !== 'cnc' ? `<button class="lnk" id="verOpc">Ver as ${SENTIDOS.some(k => P.opcoes[k]) ? 4 : 3} opções de plano</button>` : ''}`;
   $('#verOpc')?.addEventListener('click', abrirOpcoes);
   $('#trocaMaq').addEventListener('click', () => abrirGerar());
   let nch = 0, aP = 0, aC = 0, npl = 0, nlay = 0;
@@ -3241,7 +3421,7 @@ function renderEd() {
   let bad = new Set(), dec = null, sbs = [], rts = [];
   if (ch) {
     bad = conflitos(ch.itens, m.comp, m.larg, P.corte, P.refilo);
-    if (!cnc && !bad.size) dec = decompor(ch.itens, m.comp, m.larg, P.corte, P.refilo, undefined, P.corteMin || 0, P.maquina === 'secc');
+    if (!cnc && !bad.size) dec = decomporPlano(ch.itens, m, P, ch.dir1);
     sbs = sobrasDe(ch, m, P, bad, dec); rts = retalhosDe(ch, m, P, bad);
     $('#edBox').innerHTML = svgChapa(ch, m, { k: P.corte, r: P.refilo, bad, sel: ED.sel, cotas: true, sobras: sbs, retalhos: rts, cortes: dec?.ok ? dec.cortes : null, faixas: dec?.ok ? dec.faixas : null, num: S.numerar, busca: BUSCA, cnc, attrs: `tabindex="0" role="application" aria-label="Layout ${j + 1} de ${esc(nomeMat(m))}, ${ch.itens.length} peças"` });
   } else $('#edBox').innerHTML = `<p class="hint" style="padding:30px;text-align:center">Nenhum layout disponível para este material. Confira as peças cadastradas e gere o plano novamente.</p>`;
@@ -3262,6 +3442,7 @@ function renderEd() {
     const sc = 150 / Math.max(f.w, f.h), dw = Math.max(32, Math.round(f.w * sc)), dh = Math.max(18, Math.round(f.h * sc));
     return `<button class="tchip" data-f="${i}" draggable="false" title="Arraste para o layout, ou clique para encaixar sozinho"><span class="tchip-sv" style="width:${dw}px;height:${dh}px">${miniPeca(f, m)}</span><span class="tchip-nm">${esc(nomeDe(f.pid))}<small>${mm(f.w)} × ${mm(f.h)}</small></span></button>`;
   }).join('') : '<span class="hint">Nenhuma peça fora do plano. Selecione uma peça e use “Tirar do plano” para separá-la.</span>';
+  $('#tray').closest('.tray').classList.toggle('vazia', !pm.fora.length);
   $('#lpc').innerHTML = ch && ch.itens.length ? tabPecasCh(ch, N, true) : '<p class="hint" style="margin-bottom:16px">Nenhuma peça nesta chapa.</p>';
   $('#lpcT').textContent = N > 1 ? `Peças desta chapa (produzir ${N}×)` : 'Peças desta chapa';
   const s = $('#seq');
@@ -3336,7 +3517,7 @@ function renderResumo() {
   for (const id of mids) {
     const m = mat(id), pm = P.mats[id], gs = grupos(pm), a = pm.chapas.reduce((t, c) => t + areaCh(c), 0), tt = pm.chapas.length * m.comp * m.larg;
     let todas = [];
-    for (const ch of pm.chapas) { const bad = conflitos(ch.itens, m.comp, m.larg, P.corte, P.refilo); const dec = P.maquina !== 'cnc' && !bad.size ? decompor(ch.itens, m.comp, m.larg, P.corte, P.refilo, undefined, P.corteMin || 0, P.maquina === 'secc') : null; todas = todas.concat(sobrasDe(ch, m, P, bad, dec)); }
+    for (const ch of pm.chapas) { const bad = conflitos(ch.itens, m.comp, m.larg, P.corte, P.refilo); const dec = P.maquina !== 'cnc' && !bad.size ? decomporPlano(ch.itens, m, P, ch.dir1) : null; todas = todas.concat(sobrasDe(ch, m, P, bad, dec)); }
     const sb = sobrasAprov(todas), rtt = P.maquina === 'cnc' ? pm.chapas.flatMap(ch => retalhosDe(ch, m, P, conflitos(ch.itens, m.comp, m.larg, P.corte, P.refilo))) : null;
     h += `<tr><td>${esc(nomeMat(m))}</td><td class="r">${m.comp} × ${m.larg}</td><td class="r">${pm.chapas.length}</td><td class="r">${gs.length}</td><td class="r">${pm.chapas.reduce((t, c) => t + c.itens.length, 0)}</td><td class="r">${fmt(tt ? a / tt * 100 : 0, 1)}%</td><td>${rtt ? (rtt.length ? `${rtt.length} · ${fmt(rtt.reduce((t, q) => t + q.area, 0) / 1e6, 2)} m²` : '-') : sb.length ? sb.map(x => `${mm(x.w)} × ${mm(x.h)}${x.n > 1 ? ` (${x.n}×)` : ''}`).join(' · ') : '-'}</td></tr>`;
     lays += `<h4>${esc(nomeMat(m))}</h4><div class="rl">${gs.map((g, j) => `<button class="rlay" data-mat="${esc(id)}" data-ch="${g[0]}">${svgChapa(pm.chapas[g[0]], m, { txt: false })}<span>Layout ${j + 1} · produzir ${g.length}× · ${fmt(pct(pm.chapas[g[0]], m), 0)}%</span></button>`).join('')}</div>`;
@@ -3416,6 +3597,7 @@ function trayPrevDesenha(svg, x, y, w, h, ok) {
   svg.appendChild(r);
 }
 $('#tray').addEventListener('pointerdown', e => {
+  if (!editando()) return;
   const b = e.target.closest('[data-f]'); if (!b || !CH()) return;
   e.preventDefault();
   const idx = +b.dataset.f, f = PM().fora[idx]; if (!f) return;
@@ -3459,7 +3641,7 @@ $('#eRef').addEventListener('click', refazer);
 $('#eReot').addEventListener('click', () => {
   const m = MM(); if (!m) return;
   const P = S.plano, its = instancias(S.pecas, m);
-  mudar(() => { const rr = otimizar(its, m, { corte: P.corte, refilo: P.refilo, modo: P.modo, corteMin: P.corteMin || 0 }, P.maquina, 900); P.mats[m.id] = rr.perfis[P.opcao] || rr.perfis.aprov; if (P.opcoes) { for (const q of PERFIS) P.opcoes[q][m.id] = rr.perfis[q]; if (P.opcoes.pacote) { const pk = planoPacote(its, m, { corte: P.corte, refilo: P.refilo, modo: P.modo, corteMin: P.corteMin || 0 }, P.maquina); P.opcoes.pacote[m.id] = pk && pk.chapas.length <= rr.perfis.aprov.chapas.length + (rr.perfis.aprov.chapas.length >= 4 ? 1 : 0) ? pk : rr.perfis.aprov; } if (P.opcao === 'pacote') P.mats[m.id] = P.opcoes.pacote[m.id]; } ED.ch = 0; ED.sel = null; });
+  mudar(() => { const rr = otimizar(its, m, { corte: P.corte, refilo: P.refilo, modo: P.modo, corteMin: P.corteMin || 0, sentido: P.sentido || '' }, P.maquina, 900); P.mats[m.id] = rr.perfis[P.opcao] || rr.perfis.aprov; if (P.opcoes) { for (const q of PERFIS) P.opcoes[q][m.id] = rr.perfis[q]; for (const q of SENTIDOS) if (P.opcoes[q] && rr.perfis[q]) P.opcoes[q][m.id] = rr.perfis[q]; if (P.opcoes.pacote) { const pk = planoPacote(its, m, { corte: P.corte, refilo: P.refilo, modo: P.modo, corteMin: P.corteMin || 0 }, P.maquina); P.opcoes.pacote[m.id] = pk && pk.chapas.length <= rr.perfis.aprov.chapas.length + (rr.perfis.aprov.chapas.length >= 4 ? 1 : 0) ? pk : rr.perfis.aprov; } if (P.opcao === 'pacote') P.mats[m.id] = P.opcoes.pacote[m.id]; } ED.ch = 0; ED.sel = null; });
   aviso(`Chapas de ${nomeMat(m)} otimizadas de novo.`, 'Desfazer', desfazer);
 });
 function nomeDxf(m, j, n) { return `${slug(S.nome)}-${slug(nomeMat(m))}-layout-${j + 1}${n > 1 ? `-x${n}` : ''}.dxf`; }
@@ -3483,6 +3665,7 @@ function grudar(it, x, y, outros, C, L, k, r, tol) {
   return [Math.min(Math.max(bx, 0), C - it.w), Math.min(Math.max(by, 0), L - it.h)];
 }
 box.addEventListener('pointerdown', e => {
+  if (!editando()) return; // no modo visualizar o layout não se mexe
   const svg = box.querySelector('svg'); if (!svg) return;
   const g = e.target.closest('.pc');
   if (!g) { ED.sel = null; marcarSel(); info(); return; }
@@ -3514,7 +3697,7 @@ function soltar() {
 box.addEventListener('pointerup', soltar);
 box.addEventListener('pointercancel', soltar);
 document.addEventListener('keydown', e => {
-  if (rotaAtual !== 'plano' || e.target.closest('input,select,textarea') || document.querySelector('dialog[open]')) return;
+  if (rotaAtual !== 'modificar' || e.target.closest('input,select,textarea') || document.querySelector('dialog[open]')) return;
   const k = e.key, ctrl = e.ctrlKey || e.metaKey;
   if (ctrl && k.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? refazer() : desfazer(); return; }
   if (ctrl && k.toLowerCase() === 'y') { e.preventDefault(); refazer(); return; }
@@ -3577,7 +3760,7 @@ function relatorio(opcoes = {}) {
       gs.forEach((g, j) => {
         const ch = pm.chapas[g[0]], N = g.length;
         const bad = conflitos(ch.itens, m.comp, m.larg, P.corte, P.refilo);
-        const dec = P.maquina !== 'cnc' && !bad.size ? decompor(ch.itens, m.comp, m.larg, P.corte, P.refilo, undefined, P.corteMin || 0, P.maquina === 'secc') : null;
+        const dec = P.maquina !== 'cnc' && !bad.size ? decomporPlano(ch.itens, m, P, ch.dir1) : null;
         h += `<section class="rsheet"><h3>${esc(nomeMat(m))} · layout ${j + 1} de ${gs.length}</h3>`;
         h += `<div class="lk"><span class="prod">Produzir <b>${N}×</b></span><span>Peças por chapa <b>${ch.itens.length}</b></span><span>Aproveitamento <b>${fmt(pct(ch, m), 1)}%</b></span>${dec?.ok ? `<span>Cortes <b>${dec.cortes.length}</b></span>` : ''}</div>`;
         h += svgChapa(ch, m, { linhas: !!O.linhas, k: P.corte, r: P.refilo, bad, cotas: true, sobras: sobrasDe(ch, m, P, bad, dec), retalhos: retalhosDe(ch, m, P, bad), cortes: dec?.ok ? dec.cortes : null, faixas: dec?.ok ? dec.faixas : null, num: S.numerar, cnc: P.maquina === 'cnc' });
@@ -3688,10 +3871,71 @@ $('#rDxf').addEventListener('click', () => {
 
 $('#bSalvar').addEventListener('click', () => baixar(`${slug(S.nome)}.json`, JSON.stringify({ ...S, app: 'espacomarceneiro.com.br' }, null, 1)));
 $('#bAbrir').addEventListener('click', () => $('#fAbrir').click());
+function perguntarJunta() {
+  if (!S.pecas.some(p => num(p.comp) > 0)) return Promise.resolve('nova');
+  const d = $('#dJunta'), n = qtdPecas(S);
+  $('#jInfo').textContent = `${S.nome || 'Plano sem nome'} · ${n} peça${n === 1 ? '' : 's'}${S.plano ? ' · plano gerado' : ''}`;
+  return new Promise(res => {
+    const fim = v => { d.removeEventListener('click', clk); d.removeEventListener('close', fc); if (d.open) d.close(); res(v); };
+    const clk = e => { const b = e.target.closest('[data-j]'); if (b) fim(b.dataset.j || null); };
+    const fc = () => fim(null);
+    d.addEventListener('click', clk); d.addEventListener('close', fc);
+    d.showModal();
+  });
+}
+function novaLista() { guardarRecente(); S.pid = uid(); S.plano = null; UNDO = []; REDO = []; ED = { mat: null, ch: 0, sel: null }; selectedPieces.clear(); selRow = -1; }
+function pecasDoProjeto(o) {
+  const n = normalizar(o), mM = {}, mF = {};
+  for (const m of n.mats) {
+    const ex = S.mats.find(x => chaveNome(x.nome) === chaveNome(m.nome) && Math.abs(x.esp - m.esp) < E && +x.comp === +m.comp && +x.larg === +m.larg);
+    if (ex) mM[m.id] = ex.id; else { const id = S.mats.some(x => x.id === m.id) ? uid() : m.id; S.mats.push({ ...m, id }); mM[m.id] = id; }
+  }
+  for (const f of n.fitas) {
+    const ex = S.fitas.find(x => chaveNome(x.nome) === chaveNome(f.nome));
+    if (ex) mF[f.id] = ex.id; else { const id = S.fitas.some(x => x.id === f.id) ? uid() : f.id; S.fitas.push({ ...f, id }); mF[f.id] = id; }
+  }
+  return n.pecas.filter(p => num(p.comp) > 0).map(p => ({ ...p, id: uid(), mat: mM[p.mat] || S.mats[0].id, fitaId: mF[p.fitaId] || S.fitas[0].id }));
+}
 $('#fAbrir').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  try { const o = JSON.parse(await f.text()); if (!o || !Array.isArray(o.pecas)) throw 0; S = normalizar(o); S.exemplo = false; UNDO = []; REDO = []; ED = { mat: null, ch: 0, sel: null }; salvar(); location.hash = 'pecas'; renderPecas(); aviso('Projeto aberto: ' + (S.nome || f.name)); }
-  catch (x) { alerta('Este arquivo não é um projeto do Espaço Marceneiro.'); }
+  let o;
+  try { o = JSON.parse(await f.text()); if (!o || !Array.isArray(o.pecas)) throw 0; }
+  catch (x) { alerta('Este arquivo não é um projeto do Espaço Marceneiro.'); return; }
+  const modo = await perguntarJunta(); if (!modo) return;
+  if (modo === 'juntar') {
+    S.pecas = S.pecas.filter(p => num(p.comp) > 0 || String(p.nome).trim()).concat(pecasDoProjeto(o));
+    selRow = -1; mexeu();
+  } else {
+    guardarRecente();
+    S = normalizar(o); S.exemplo = false; UNDO = []; REDO = []; ED = { mat: null, ch: 0, sel: null }; selectedPieces.clear(); selRow = -1; salvar();
+  }
+  $('#pNome').value = S.nome || '';
+  if (location.hash !== '#pecas') location.hash = 'pecas'; else renderPecas();
+});
+
+function quando(t) {
+  const d = new Date(t), h = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const dia = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), dd = Math.round((dia(new Date()) - dia(d)) / 864e5);
+  return dd === 0 ? `hoje, ${h}` : dd === 1 ? `ontem, ${h}` : `${d.toLocaleDateString('pt-BR')}, ${h}`;
+}
+const IC_REC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 11h10v8M13 11V5"/></svg>';
+function abrirRecentes() {
+  const a = lerRecentes().filter(r => r.pid !== S.pid).slice(0, 3);
+  $('#recLista').innerHTML = a.length ? a.map(r => `<button class="rec" type="button" data-rec="${esc(r.pid)}">${IC_REC}<span class="rec-t"><b>${esc(r.nome || 'Plano sem nome')}</b><small>${r.pecas} peça${r.pecas === 1 ? '' : 's'}${r.plano ? ' · plano gerado' : ''} · ${quando(r.quando)}</small></span><span class="rec-a">Abrir</span></button>`).join('')
+    : '<p class="rec-vazio">Nenhum plano guardado ainda. Quando você começar um plano novo, abrir um projeto ou trocar a lista por outra, o plano que estava na tela aparece aqui.</p>';
+  $('#dRec').showModal();
+}
+$('#bRecup').addEventListener('click', abrirRecentes);
+$('#recLista').addEventListener('click', e => {
+  const b = e.target.closest('[data-rec]'); if (!b) return;
+  const r = lerRecentes().find(x => x.pid === b.dataset.rec); if (!r) return;
+  gravarRecentes(lerRecentes().filter(x => x.pid !== r.pid));
+  guardarRecente();
+  S = normalizar(r.s); S.pid = r.pid; S.exemplo = false;
+  UNDO = []; REDO = []; ED = { mat: null, ch: 0, sel: null }; selectedPieces.clear(); selRow = -1; salvar();
+  $('#dRec').close(); $('#pNome').value = S.nome || '';
+  const destino = S.plano ? 'plano' : 'pecas';
+  if (location.hash !== '#' + destino) location.hash = destino; else rota();
 });
 
 let IMP = { passo: 1, rows: [], map: [], cab: false, grp: {} };
@@ -3927,7 +4171,10 @@ function acharMat(nome, esp) {
   m = { id: uid(), nome: b ? b.nome : String(nome).trim().toUpperCase(), comp: b?.comp || 2750, larg: b?.larg || 1850, esp, veio: b ? b.veio : /freij|carvalho|nogueira|nogal|madeir|veio|louro|cedro|imbuia|jequitib|tauari|teca|amendo|cumaru|ipe|pau |trend|wood|noce|rovere/i.test(norm(nome) + ' ') };
   S.mats.push(m); return m;
 }
-function criarImp() {
+async function criarImp() {
+  if ($('#dJunta').open) return;
+  const modo = await perguntarJunta(); if (!modo) return;
+  if (modo === 'nova') novaLista();
   const L = linhasImp().filter(x => x.ok), antes = JSON.stringify([S.mats, S.pecas]), fitaId = $('#iFita').value || S.fitas[0].id, novos = {}, nov = [];
   L.forEach((x, i) => {
     const g = IMP.grp[x.key]; if (!g || g.ign) return;
@@ -3936,7 +4183,7 @@ function criarImp() {
     const nomeFinal = $('#iLimpa').checked ? nomePeca(x.nome, x.matTxt) : String(x.nome ?? '').trim();
     nov.push({ id: uid(), nome: nomeFinal || `Peça ${i + 1}`, comp: x.c, larg: x.l, qtd: x.q, mat: m.id, veio: x.veio ?? m.veio, fita: x.fita, fitaId });
   });
-  S.pecas = $('#iSubst').checked ? nov : S.pecas.filter(p => num(p.comp) > 0 || String(p.nome).trim()).concat(nov);
+  S.pecas = modo === 'nova' ? nov : S.pecas.filter(p => num(p.comp) > 0 || String(p.nome).trim()).concat(nov);
   selRow = -1; mexeu(); fechar(); renderPecas();
   aviso(`${nov.length} ${nov.length === 1 ? 'peça criada' : 'peças criadas'}.`, 'Desfazer', () => { [S.mats, S.pecas] = JSON.parse(antes); salvar(); renderPecas(); });
 }
@@ -4084,7 +4331,7 @@ function xmlInmes(porChapa = false) {
     const m = mat(id); if (!m) continue; const pm = P.mats[id];
     grupos(pm).forEach(g => {
       const ch = pm.chapas[g[0]];
-      const dec = decompor(ch.itens, m.comp, m.larg, P.corte, P.refilo, undefined, P.corteMin || 0, P.maquina === 'secc');
+      const dec = decomporPlano(ch.itens, m, P, ch.dir1);
       const dir1 = dec?.cortes?.[0]?.dir || 'H';
       const ids = new Map(); let pn = 0;
       const itens = ch.itens.map(it => { const key = String(it.pid); if (!ids.has(key)) ids.set(key, ++pn); return { ...it, pidN: ids.get(key) }; });
@@ -4132,7 +4379,7 @@ $('#mExp').addEventListener('click', e => {
   const r = $(b.dataset.exp), d = r.disabled; r.disabled = false; r.click(); r.disabled = d;
 });
 $('#bPedido2').addEventListener('click', () => $('#bPedido').click());
-$('#bVoltar').addEventListener('click', () => { const h = location.hash.replace('#', ''); location.hash = h === 'relatorio' ? '#plano' : h === 'plano' ? '#pecas' : '#inicio'; });
+$('#bVoltar').addEventListener('click', () => { const h = location.hash.replace('#', ''); location.hash = h === 'relatorio' || h === 'modificar' ? '#plano' : h === 'plano' ? '#pecas' : '#inicio'; });
 $('#bCloud2').addEventListener('click', () => $('#bCloud').click());
 (() => {
   const vv = window.visualViewport; if (!vv) return;
@@ -4364,9 +4611,11 @@ $('#leiLista').addEventListener('click', e => {
   const b = e.target.closest('[data-del]'); if (!b) return; const row = b.closest('.lei-row');
   REV.linhas.splice(+row.dataset.l, 1); desenhaLei();
 });
-$('#leiAdd').addEventListener('click', () => {
-  const pend = REV.linhas.filter(l => l.ok && valida(l)); if (!pend.length) return;
+$('#leiAdd').addEventListener('click', async () => {
+  const pend = REV.linhas.filter(l => l.ok && valida(l)); if (!pend.length || $('#dJunta').open) return;
   const fitaBase = S.pecas[S.pecas.length - 1]?.fitaId || S.fitas[0].id;
+  const modo = await perguntarJunta(); if (!modo) return;
+  if (modo === 'nova') { novaLista(); S.pecas = []; }
   for (const l of pend) {
     const m = mat(l.mat) || mat(matPadrao());
     S.pecas.push({ id: uid(), nome: l.nome || '', comp: String(l.comp), larg: String(l.larg), qtd: +l.qtd, mat: m.id, veio: m.veio, fita: [0, 0, 0, 0], fitaId: fitaBase });
@@ -4616,7 +4865,8 @@ input,select,textarea{font-family:inherit;border-radius:9px}
 .tst{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border:1px dashed var(--line);border-radius:12px;background:transparent;color:var(--mut);opacity:.7;font:600 13px/1.2 EMSans,sans-serif;cursor:pointer;text-align:left}
 .tst:hover,.tst:focus-visible{opacity:1}
 .tst svg{width:24px;height:20px;flex:none}
-.tst span{flex:1;min-width:0}
+.tst span{flex:1;min-width:0;white-space:nowrap}
+@media (max-width:560px){.tst-row{grid-template-columns:minmax(0,1fr)}}
 .tst em,.tst-tag{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.06em;border:1px solid var(--line);border-radius:999px;padding:2px 6px;color:var(--mut);white-space:nowrap}
 .tst-tag{font-size:11px;padding:3px 8px;align-self:center;margin-left:8px}
 .lei-ordem{font-size:14px;line-height:1.5;background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:12px;color:var(--ink)}
@@ -4725,8 +4975,11 @@ html body table :is(th){font-weight:600}
 html body .lnk{font:600 13.5px var(--f-ui)}
 html body #plOn .plan-actions .btn.p{background:var(--p-bg);border-color:var(--p-bd);color:var(--p-tx);box-shadow:none;font-weight:600;height:var(--h-md);min-height:var(--h-md)}
 html body #plOn .plan-actions .btn.p:hover{background:var(--p-hv);border-color:var(--p-hv)}
-html body #dIni .opcs{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media (max-width:560px){html body #dIni .opcs{grid-template-columns:minmax(0,1fr)}}
+html body #dIni .opcs{grid-template-columns:minmax(0,1fr)}
+html body #dIni .opc b{white-space:nowrap!important;font-size:clamp(13.5px,4vw,22px)!important}
+html body #dIni .opc.cont b{font-size:clamp(13px,3.7vw,20px)!important}
+html body #dIni .opc.cont{order:-1;border-style:solid;border-color:#8fbf9c;background:light-dark(#eef5ef,#16262b)}
+html body #dIni .opc svg{width:clamp(38px,11vw,58px)!important;height:auto!important}
 html body dialog .x:focus:not(:focus-visible),html body dialog [data-x]:focus:not(:focus-visible){outline:none}
 html body dialog .ch{flex-wrap:nowrap;align-items:flex-start;gap:12px}
 @media (max-width:560px){html body dialog h2{font-size:19px}}
@@ -4916,6 +5169,8 @@ html body .rod .rod-l b{font:700 1em EMSans,sans-serif;letter-spacing:.06em;colo
 
  html body .card .ch .tb{position:relative}
  html body .card .ch .tb .menu{position:static}
+ html body #pVazio .empty-actions{position:relative}
+ html body #pVazio .empty-actions .promob-menu{position:static}
  html body .menu .mn{position:absolute!important;left:0!important;right:0!important;top:calc(100% + 6px)!important;bottom:auto!important;transform:none!important;width:auto!important;min-width:0!important;margin:0!important;max-height:none!important;overflow:visible!important;z-index:30;border-radius:12px;box-shadow:0 14px 34px -10px rgba(0,0,0,.35)!important}
 
  html body #a-relatorio .rtb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 12px}
