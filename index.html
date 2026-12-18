@@ -1022,7 +1022,11 @@ html body .gsent-op small{font-size:12.5px;color:var(--mut);line-height:1.3}
 @media (max-width:480px){ html body .gsent-op{grid-template-columns:minmax(0,1fr)} }
 @media (min-width:821px){ html body #opcLista.q4{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (min-width:1240px){ html body #opcLista.q4{grid-template-columns:repeat(4,minmax(0,1fr))} html body #opcLista.q4 .on2{grid-template-columns:minmax(0,1fr)} html body #opcLista.q4 .ot{flex-wrap:wrap;gap:0 8px} html body #opcLista.q4 .ot b{font-size:15.5px;white-space:nowrap} }
-html body .rec-lista{display:grid;gap:8px}
+html body .rec-lista{display:grid;gap:8px;max-height:min(52vh,460px);overflow-y:auto;padding:2px}
+html body .rec-l{display:flex;gap:6px;align-items:stretch}
+html body .rec-l .rec{flex:1;min-width:0}
+html body .rec-x{flex:none;width:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--mut);display:flex;align-items:center;justify-content:center;cursor:pointer}
+html body .rec-x:hover{color:#8d3027;border-color:#e7c3bd}
 html body .rec{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
 html body .rec:hover,html body .rec:focus-visible{border-color:#8fbf9c;background:light-dark(#eef5ef,#16262b)}
 html body .rec>svg{width:30px;height:30px;flex:none;color:#4f7a5c}
@@ -1116,8 +1120,10 @@ html body #dJunta .jopc button:hover,html body #dJunta .jopc button:focus-visibl
       <h2 id="dRecT">Recuperar plano de corte</h2>
       <button class="ic" data-x aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </div>
-    <p class="hint" style="margin:0">Os últimos 3 planos que saíram da tela ficam guardados neste aparelho. Ao abrir um deles, o plano atual também fica guardado aqui.</p>
+    <p class="hint" style="margin:0">Os últimos 30 planos que saíram da tela ficam guardados aqui, de graça, só neste aparelho e neste navegador. Ao abrir um deles, o plano atual também fica guardado. Para guardar um plano de vez ou levar para outro aparelho, use Salvar projeto.</p>
+    <label class="fld" id="recBuscaL" hidden style="margin:0"><span class="sr">Buscar plano pelo nome</span><input type="search" id="recBusca" placeholder="Buscar pelo nome do plano" autocomplete="off"></label>
     <div class="rec-lista" id="recLista"></div>
+    <p class="hint" id="recN" style="margin:0;font-size:13px"></p>
     <div class="dact"><button class="btn" data-x type="button">Fechar</button></div>
   </div>
 </dialog>
@@ -2127,22 +2133,58 @@ try {
 S.pecas = S.pecas.filter(p => num(p.comp) > 0 || num(p.larg) > 0 || String(p.nome ?? '').trim());
 let tS;
 function salvar() { clearTimeout(tS); tS = setTimeout(() => { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) {} }, 250); }
-const RECENTES_K = 'espaco-marceneiro-recentes';
-function lerRecentes() { try { const a = JSON.parse(localStorage.getItem(RECENTES_K) || '[]'); return Array.isArray(a) ? a.filter(r => r && r.s && Array.isArray(r.s.pecas)) : []; } catch (e) { return []; } }
-function gravarRecentes(a) {
+const RECENTES_K = 'espaco-marceneiro-recentes', REC_MAX = 30;
+let recDb = null;
+function abrirDb() {
+  if (recDb) return recDb;
+  recDb = new Promise(res => {
+    try {
+      const rq = indexedDB.open('espaco-marceneiro', 1);
+      rq.onupgradeneeded = () => rq.result.createObjectStore('recentes', { keyPath: 'pid' });
+      rq.onsuccess = () => res(rq.result);
+      rq.onerror = rq.onblocked = () => res(null);
+    } catch (e) { res(null); }
+  }).then(async db => {
+    if (!db) return null;
+    // traz os que estavam na gaveta antiga
+    try { const velhos = JSON.parse(localStorage.getItem(RECENTES_K) || '[]'); if (Array.isArray(velhos) && velhos.length) { const t = db.transaction('recentes', 'readwrite'); for (const r of velhos) if (r && r.pid && r.s) t.objectStore('recentes').put(r); await new Promise(ok => { t.oncomplete = t.onerror = ok; }); } localStorage.removeItem(RECENTES_K); } catch (e) {}
+    try { navigator.storage?.persist?.(); } catch (e) {}
+    return db;
+  });
+  return recDb;
+}
+function lerRecLocal() { try { const a = JSON.parse(localStorage.getItem(RECENTES_K) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function gravarRecLocal(a) {
   const tenta = x => { try { localStorage.setItem(RECENTES_K, JSON.stringify(x)); return true; } catch (e) { return false; } };
   if (tenta(a)) return;
-  // sem espaço no aparelho: guarda as listas sem o desenho do plano, e se ainda faltar, menos projetos
   const leve = a.map(r => r.s.plano ? { ...r, s: { ...r.s, plano: null } } : r);
   for (let n = leve.length; n > 0; n--) if (tenta(leve.slice(0, n))) return;
 }
+async function lerRecentes() {
+  const db = await abrirDb();
+  let a;
+  if (!db) a = lerRecLocal();
+  else a = await new Promise(res => { try { const rq = db.transaction('recentes').objectStore('recentes').getAll(); rq.onsuccess = () => res(rq.result || []); rq.onerror = () => res([]); } catch (e) { res([]); } });
+  return a.filter(r => r && r.s && Array.isArray(r.s.pecas)).sort((x, y) => y.quando - x.quando);
+}
+async function apagarRecente(pid) {
+  const db = await abrirDb();
+  if (!db) { gravarRecLocal(lerRecLocal().filter(r => r.pid !== pid)); return; }
+  await new Promise(res => { try { const t = db.transaction('recentes', 'readwrite'); t.objectStore('recentes').delete(pid); t.oncomplete = t.onerror = () => res(); } catch (e) { res(); } });
+}
+async function porRecente(rec) {
+  const db = await abrirDb();
+  if (!db) { gravarRecLocal([rec, ...lerRecLocal().filter(r => r.pid !== rec.pid)].slice(0, REC_MAX)); return; }
+  await new Promise(res => { try { const t = db.transaction('recentes', 'readwrite'); t.objectStore('recentes').put(rec); t.oncomplete = t.onerror = () => res(); } catch (e) { res(); } });
+  const todos = await lerRecentes();
+  for (const r of todos.slice(REC_MAX)) await apagarRecente(r.pid);
+}
 const qtdPecas = s => s.pecas.reduce((t, p) => t + (num(p.comp) > 0 ? Math.round(num(p.qtd)) || 0 : 0), 0);
 function guardarRecente() {
-  if (!S || S.exemplo || !S.pecas.some(p => num(p.comp) > 0)) return;
+  if (!S || S.exemplo || !S.pecas.some(p => num(p.comp) > 0)) return Promise.resolve();
   if (!S.pid) S.pid = uid();
-  const a = lerRecentes().filter(r => r.pid !== S.pid);
-  a.unshift({ pid: S.pid, nome: S.nome || '', quando: Date.now(), pecas: qtdPecas(S), plano: !!S.plano, s: JSON.parse(JSON.stringify(S)) });
-  gravarRecentes(a.slice(0, 3));
+  // a cópia é feita agora, antes de o plano da tela mudar; a gravação termina depois
+  return porRecente({ pid: S.pid, nome: S.nome || '', quando: Date.now(), pecas: qtdPecas(S), plano: !!S.plano, s: JSON.parse(JSON.stringify(S)) });
 }
 const mat = id => S.mats.find(m => m.id === id);
 const fita = id => S.fitas.find(f => f.id === id) || S.fitas[0];
@@ -3919,18 +3961,31 @@ function quando(t) {
   return dd === 0 ? `hoje, ${h}` : dd === 1 ? `ontem, ${h}` : `${d.toLocaleDateString('pt-BR')}, ${h}`;
 }
 const IC_REC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 11h10v8M13 11V5"/></svg>';
-function abrirRecentes() {
-  const a = lerRecentes().filter(r => r.pid !== S.pid).slice(0, 3);
-  $('#recLista').innerHTML = a.length ? a.map(r => `<button class="rec" type="button" data-rec="${esc(r.pid)}">${IC_REC}<span class="rec-t"><b>${esc(r.nome || 'Plano sem nome')}</b><small>${r.pecas} peça${r.pecas === 1 ? '' : 's'}${r.plano ? ' · plano gerado' : ''} · ${quando(r.quando)}</small></span><span class="rec-a">Abrir</span></button>`).join('')
-    : '<p class="rec-vazio">Nenhum plano guardado ainda. Quando você começar um plano novo, abrir um projeto ou trocar a lista por outra, o plano que estava na tela aparece aqui.</p>';
-  $('#dRec').showModal();
+let RECS = [];
+function desenhaRecentes() {
+  const q = norm($('#recBusca').value || '').trim();
+  const a = q ? RECS.filter(r => norm(r.nome || 'Plano sem nome').includes(q)) : RECS;
+  $('#recLista').innerHTML = !RECS.length
+    ? '<p class="rec-vazio">Nenhum plano guardado ainda. Quando você começar um plano novo, abrir um projeto ou trocar a lista por outra, o plano que estava na tela aparece aqui.</p>'
+    : !a.length ? '<p class="rec-vazio">Nenhum plano com esse nome.</p>'
+    : a.map(r => `<div class="rec-l"><button class="rec" type="button" data-rec="${esc(r.pid)}">${IC_REC}<span class="rec-t"><b>${esc(r.nome || 'Plano sem nome')}</b><small>${r.pecas} peça${r.pecas === 1 ? '' : 's'}${r.plano ? ' · plano gerado' : ''} · ${quando(r.quando)}</small></span><span class="rec-a">Abrir</span></button><button class="ic rec-x" type="button" data-recdel="${esc(r.pid)}" aria-label="Apagar ${esc(r.nome || 'Plano sem nome')} da lista"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>`).join('');
+}
+async function abrirRecentes() {
+  RECS = (await lerRecentes()).filter(r => r.pid !== S.pid);
+  $('#recBusca').value = ''; $('#recBuscaL').hidden = RECS.length < 6;
+  $('#recN').textContent = RECS.length ? `${RECS.length} de ${REC_MAX} guardados` : '';
+  desenhaRecentes();
+  if (!$('#dRec').open) $('#dRec').showModal();
 }
 $('#bRecup').addEventListener('click', abrirRecentes);
-$('#recLista').addEventListener('click', e => {
+$('#recBusca').addEventListener('input', desenhaRecentes);
+$('#recLista').addEventListener('click', async e => {
+  const del = e.target.closest('[data-recdel]');
+  if (del) { await apagarRecente(del.dataset.recdel); abrirRecentes(); return; }
   const b = e.target.closest('[data-rec]'); if (!b) return;
-  const r = lerRecentes().find(x => x.pid === b.dataset.rec); if (!r) return;
-  gravarRecentes(lerRecentes().filter(x => x.pid !== r.pid));
-  guardarRecente();
+  const r = RECS.find(x => x.pid === b.dataset.rec); if (!r) return;
+  await apagarRecente(r.pid);
+  await guardarRecente();
   S = normalizar(r.s); S.pid = r.pid; S.exemplo = false;
   UNDO = []; REDO = []; ED = { mat: null, ch: 0, sel: null }; selectedPieces.clear(); selRow = -1; salvar();
   $('#dRec').close(); $('#pNome').value = S.nome || '';
