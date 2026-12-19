@@ -1143,12 +1143,13 @@ html body #dJunta .jopc button:hover,html body #dJunta .jopc button:focus-visibl
 <dialog id="dZipAv" aria-labelledby="dZipAvT" style="width:min(520px,calc(100% - 24px))">
   <div class="dlg">
     <div class="ch" style="margin:0">
-      <h2 id="dZipAvT">O XML vai sair em .zip</h2>
+      <h2 id="dZipAvT">Como baixar os XMLs?</h2>
       <button class="ic" data-z="" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </div>
-    <p style="margin:0">Este plano tem <b id="zipN"></b> chapas. A partir de 4 chapas, os arquivos XML da INMES são baixados juntos num arquivo <b>.zip</b>.</p>
-    <p style="margin:0">Antes de levar para a máquina, <b>descompacte o .zip</b> e copie os arquivos XML soltos na <b>raiz do pen drive</b>, fora de qualquer pasta. A seccionadora não abre o .zip.</p>
-    <div class="dact"><button class="btn" data-z="" type="button">Cancelar</button><button class="btn p" data-z="ok" type="button">Baixar o .zip</button></div>
+    <p style="margin:0">Este plano tem <b id="zipN"></b> chapas. A partir de 4 chapas, o melhor é baixar os arquivos XML da INMES juntos num arquivo <b>.zip</b>.</p>
+    <p style="margin:0">Se baixar o .zip, <b>descompacte</b> antes de levar para a máquina e copie os arquivos XML soltos na <b>raiz do pen drive</b>, fora de qualquer pasta. A seccionadora não abre o .zip.</p>
+    <p class="hint" style="margin:0;font-size:13.5px">Se preferir baixar um por um, o navegador pode pedir permissão para baixar vários arquivos, e com muitas chapas o download demora e pesa no computador.</p>
+    <div class="dact"><button class="btn" data-z="" type="button">Cancelar</button><button class="btn" data-z="solto" type="button">Baixar individualmente</button><button class="btn p" data-z="ok" type="button">Baixar o .zip</button></div>
   </div>
 </dialog>
 <dialog id="dRec" aria-labelledby="dRecT" style="width:min(560px,calc(100% - 24px))">
@@ -4454,15 +4455,15 @@ async function baixarInmes() {
   if (arqs.length > 3) {
     $('#zipN').textContent = arqs.length;
     const d = $('#dZipAv');
-    const ok = await new Promise(res => {
+    const esc = await new Promise(res => {
       const fim = v => { d.removeEventListener('click', clk); d.removeEventListener('close', fc); if (d.open) d.close(); res(v); };
-      const clk = e => { const b = e.target.closest('[data-z]'); if (b) fim(b.dataset.z === 'ok'); };
-      const fc = () => fim(false);
+      const clk = e => { const b = e.target.closest('[data-z]'); if (b) fim(b.dataset.z || null); };
+      const fc = () => fim(null);
       d.addEventListener('click', clk); d.addEventListener('close', fc); d.showModal();
     });
-    if (!ok) return;
-    baixar(`${slug(S.nome || 'plano') || 'plano'}-inmes.zip`, zipar(arqs.map(a => ({ nome: a.nome, dados: a.dados }))));
-    return;
+    if (!esc) return;
+    if (esc === 'ok') baixar(`${slug(S.nome || 'plano') || 'plano'}-inmes.zip`, zipar(arqs.map(a => ({ nome: a.nome, dados: a.dados }))));
+    if (esc === 'ok') return;
   }
   for (let i = 0; i < arqs.length; i++) {
     baixar(arqs[i].nome, new Blob([arqs[i].dados], { type: 'application/xml;charset=utf-8' }));
